@@ -1,0 +1,16 @@
+import { F } from './fuentes.js';
+export default {
+  slug: 'hvac-answering-service', actualizado: '2026-12-28', titulo: 'HVAC answering service: how to handle peak-season calls',
+  descripcion: 'How an HVAC answering service should sort no-heat and no-cool calls, what to put in your rules, and how to size a plan for your busiest month.',
+  entrada: 'HVAC phones are quiet in April and jammed on the first freezing night. Choose a service for the worst week of your year, not for the average one.',
+  secciones: [
+    { titulo: 'Sort calls by risk, not by who shouts', parrafos: ['A short set of questions separates a dangerous situation from an uncomfortable one.'],
+      tabla: { cabecera: ['Situation', 'What to ask', 'Usual path'], filas: [['No heat, freezing outside', 'Is anyone in the home very young, elderly or ill? Any other heat?', 'Contact the on-call technician'], ['Carbon monoxide alarm', 'Is everyone outside?', 'Tell them to get to fresh air and call 911. No booking until responders clear the home'], ['Smell of gas', 'Are you outside, away from the house?', 'Tell them to leave and call 911 from a safe place'], ['No cooling in extreme heat', 'Is anyone at health risk?', 'Contact now if yes, otherwise first available'], ['Noise, thermostat, tune-up', 'Unit type, age if known, best time', 'Request a regular appointment']], nota: 'Safety steps follow the CPSC and U.S. DOT pages listed below.' } },
+    { titulo: 'Size the plan with your own phone log', parrafos: ['Do this once with your busiest month. It takes ten minutes.'],
+      pasos: ['Count the calls that went to voicemail or rang out in that month.', 'Multiply by the average length of a call. If you do not know it, time ten calls.', 'Add a margin for wrong numbers and sales calls, which also use minutes.', 'Compare the total with the plan, and ask what happens when you pass it.'] },
+    { titulo: 'An example', parrafos: ['A shop that misses 90 calls in July, at 3 minutes each, needs 270 minutes. In October it may need 60. A plan with a fixed fee and a bill per extra minute behaves very differently in those two months, so work out both.'] },
+    { titulo: 'What to put in your instructions', parrafos: [], lista: ['Towns or ZIP codes you serve, and what to say to callers outside them.', 'Brands or systems you do not work on.', 'Your service call fee, word for word, or the instruction not to quote prices.', 'Who is on call each night and how to reach them.', 'What never to promise: arrival times, repair prices, or a diagnosis over the phone.'] },
+    { titulo: 'Person, AI or both', parrafos: ['A person handles an upset caller or an odd request better. An AI service answers several calls at the same moment, which matters on the first cold night, and usually costs less per minute. It can also misunderstand an address or an accent, so read the call notes for the first weeks. Any AI service should tell callers that it is one.'] },
+    { titulo: 'Check it before the season', parrafos: ['Set up forwarding in a slow month. Call from another phone, let your office line ring out, and time how long it takes until someone answers. Then turn forwarding off and on again so you know how.'] },
+  ], fuentes: [F.co, F.gas],
+};

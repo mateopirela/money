@@ -1,0 +1,22 @@
+{
+  "name": "recepcionista-ia",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/servidor.js",
+    "migrar": "node src/nucleo/migrar.js",
+    "op": "node src/operador/cli.js",
+    "test": "node --test --test-concurrency=4 \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "imapflow": "^2.15.2",
+    "mailparser": "^3.15.16",
+    "nodemailer": "^11.4.1",
+    "pg": "^8.23.1"
+  }
+}
