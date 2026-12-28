@@ -145,6 +145,8 @@ async function main() {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const pc = join(dir, 'claves.json'), pg = join(dir, 'generado.json');
   const c = leer(pc, {}), g = secretos(leer(pg, {}));
+  // La primera publicación automática trae el dominio en el entorno; uno ya guardado manda.
+  if (!c.DOMINIO && CAMPOS[0][2].test(process.env.DOMINIO ?? '')) c.DOMINIO = process.env.DOMINIO;
   if (!auto) await preguntar(c);
   if (!c.DOMINIO) { console.log('Falta el dominio.'); process.exitCode = 1; return; }
   guardar(pc, JSON.stringify(c, null, 1)); guardar(pg, JSON.stringify(g, null, 1));
