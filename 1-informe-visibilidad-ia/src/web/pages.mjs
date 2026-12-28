@@ -12,7 +12,7 @@ const P = Object.fromEntries(Object.entries(PRICES).map(([k, v]) => [k, usd(v.ce
 const mark = raw('<svg class="mark" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#cfd8d3"><rect width="7" height="7" rx="1.6"/><rect x="9.5" width="7" height="7" rx="1.6"/><rect y="9.5" width="7" height="7" rx="1.6"/><rect x="19" y="9.5" width="7" height="7" rx="1.6"/><rect x="9.5" y="19" width="7" height="7" rx="1.6"/><rect x="19" y="19" width="7" height="7" rx="1.6"/></g><g fill="#0a6b52"><rect x="19" width="7" height="7" rx="1.6"/><rect x="9.5" y="9.5" width="7" height="7" rx="1.6"/><rect y="19" width="7" height="7" rx="1.6"/></g></svg>');
 
 /** page: {title, description, path, body, index, ld, refresh}. Las privadas llevan noindex. */
-export function layout(ctx, { title, description, path, body, index = false, ld, refresh, cssHref }) {
+export function layout(ctx, { title, description, path, body, index = false, ld, refresh, cssHref, script, sceneHref, cls }) {
   const { brand, baseUrl } = ctx.config;
   const link = (href, text) => html`<li><a href="${href}"${path === href ? raw(' aria-current="page"') : ''}>${text}</a></li>`;
   return html`<!doctype html>
@@ -21,8 +21,8 @@ export function layout(ctx, { title, description, path, body, index = false, ld,
 ${description && html`<meta name="description" content="${description}">`}
 ${index ? html`<link rel="canonical" href="${baseUrl}${path === '/' ? '/' : path}"><meta property="og:title" content="${title}"><meta property="og:type" content="website"><meta property="og:url" content="${baseUrl}${path}">${description && html`<meta property="og:description" content="${description}">`}` : html`<meta name="robots" content="noindex, nofollow">`}
 ${refresh && html`<meta http-equiv="refresh" content="${refresh}">`}
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${cssHref}">${ld && jsonLd(ld)}</head>
-<body><a class="skip" href="#main">Skip to content</a>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${cssHref}">${script && html`<script src="${sceneHref}" defer></script>`}${ld && jsonLd(ld)}</head>
+<body class="${cls}"><a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="/">${mark}<span>${brand.name}</span></a>
 <nav aria-label="Main"><ul>${link('/pricing', 'Pricing')}${link('/cities', 'City results')}${link('/agencies', 'Agencies')}</ul></nav><a class="btn small" href="/check">Free check</a></div></header>
 <main id="main">${body}</main>
@@ -51,55 +51,61 @@ const exampleGrid = (() => {
   return { rows, count };
 })();
 
-function hero() {
+const EJEMPLO = 'Example with invented clinics';
+
+/** El viaje en 3D (escenas/visibilidad.js). Sin JavaScript o sin WebGL queda la imagen fija y se lee igual. */
+function journey(ctx) {
+  const { count } = exampleGrid, m = ctx.config.market.cities[0] || { city: 'Tampa', state: 'FL' };
+  const pin = (id) => { const e = EXAMPLE.find((x) => x.id === id); return html`<div class="pin ${id === 'a' && 'you'}" data-rotulo="${id}" data-n="${count[id]}"><b>${e.name}</b><span>${count[id]} of 200</span></div>`; };
+  return html`<section class="viaje" data-viaje>
+<div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="/assets/citym.webp"><img src="/assets/city.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
+<div class="rotulos"><div class="bocadillo" data-rotulo="pregunta">Who is the best dental implant dentist in ${m.city}, ${m.state}?</div>${pin('b')}${pin('c')}${pin('a')}
+<div class="nota" data-rotulo="arreglo"><b>Fix 1 of 6</b>Your implant page never says which city you are in.</div></div></div>
+<div class="cap primero" data-capitulo><div class="txt"><h1>Does ChatGPT send patients to you?</h1><p class="lead">We collect 200 answers from ChatGPT and Gemini and count how often they name your clinic.</p>
+<form class="empezar" action="/check" method="get"><label class="vh" for="h-name">Clinic name</label><input id="h-name" name="name" type="text" required maxlength="120" placeholder="Your clinic’s name" autocomplete="organization"><button class="btn">Check it free</button></form><p class="fine">No card. We email you the result.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>A patient asks</h2><p>Not “dentist near me”. A whole question, typed to an assistant that answers with a few names.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>It names a few clinics</h2><p>We ask 10 questions, 10 times each, in both assistants. Every chip is one answer that named the clinic below it.</p><p class="fine">${EJEMPLO}.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>You were named ${count.a} times</h2><p>${EXAMPLE[1].name} came up ${count.b} times out of 200. Most patients who ask never hear your name.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>Then we read your website</h2><p>The report lists what is unclear or missing, and gives you the exact text to add.</p><p class="actions"><a class="btn" href="/check">Check my clinic free</a></p></div></div>
+</section>`;
+}
+
+function answers() {
   const { rows, count } = exampleGrid;
   const cells = (list) => list.map((c) => raw(`<i${c ? ` class="${c}"` : ''}></i>`));
-  return html`<section class="hero"><div class="wrap">
-<div class="pitch"><h1>When someone asks ChatGPT for an implant dentist, does it name you?</h1>
-<div><p class="lead">We ask ChatGPT and Gemini what your next patient would ask, 200 times. You see how often they name you, who they name instead, and what to fix on your website.</p>
-<p class="actions"><a class="btn" href="/check">Check my business free</a><a href="/pricing">Full report, ${P.report}</a></p></div></div>
-<div class="board">
-<fieldset><legend>Example with invented clinics. Pick one to see the answers that name it.</legend>
-${EXAMPLE.map((e, i) => html`<input type="radio" name="clinic" id="x${e.id}" class="r${e.id}"${i === 0 && raw(' checked')}><label for="x${e.id}"><b>${e.name}</b><span>named in ${count[e.id]} of 200 answers</span></label>`)}
-<div class="sheet" aria-hidden="true"><div class="row head"><span></span><span>ChatGPT, 10 times each</span><span>Gemini, 10 times each</span></div>
-${rows.map((r) => html`<div class="row"><span>${r.q}</span><span class="cells">${cells(r.cells.slice(0, 10))}</span><span class="cells">${cells(r.cells.slice(10))}</span></div>`)}</div>
-<p class="key" aria-hidden="true"><span><i class="on"></i> Answer names the clinic</span><span><i></i> Answer doesn't</span></p></fieldset></div>
-</div></section>`;
+  return html`<section class="answers"><div class="wrap"><div class="head"><h2>Every answer, counted</h2><p>One screenshot proves nothing, because the answers change each time. Pick a clinic to see the 200 answers.</p></div>
+<div class="board"><fieldset><legend class="vh">${EJEMPLO}. Pick one to see the answers that name it.</legend>
+${EXAMPLE.map((e, i) => html`<input type="radio" name="clinic" id="x${e.id}" class="r${e.id}"${i === 0 && raw(' checked')}><label for="x${e.id}"><b>${e.name}</b><span><strong>${count[e.id] / 2}%</strong> ${count[e.id]} of 200</span></label>`)}
+<div class="sheet" aria-hidden="true"><div class="row head"><span></span><span>ChatGPT</span><span>Gemini</span></div>
+${rows.map((r) => html`<div class="row"><span>${r.q}</span><span class="cells">${cells(r.cells.slice(0, 10))}</span><span class="cells">${cells(r.cells.slice(10))}</span></div>`)}</div></fieldset></div>
+<p class="fine">${EJEMPLO}. A filled square is an answer that names the clinic.</p></div></section>`;
 }
 
 export function home(ctx) {
-  const { count } = exampleGrid;
   const m = ctx.config.market;
   const questions = questionsFor({ vertical: m.vertical, ...(m.cities[0] || { city: 'Tampa', state: 'FL' }) });
-  const rows = [...EXAMPLE].sort((x, y) => count[y.id] - count[x.id]);
   return {
-    path: '/', index: true, title: `${ctx.config.brand.name}: does ChatGPT name your business?`,
+    path: '/', index: true, script: true, cls: 'portada', title: `${ctx.config.brand.name}: does ChatGPT name your business?`,
     description: `We ask ChatGPT and Gemini what your customers would ask, 200 times, and show how often they name your business, who they name instead and what to fix.`,
     ld: { '@context': 'https://schema.org', '@type': 'Organization', name: ctx.config.brand.name, url: `${ctx.config.baseUrl}/`, ...(ctx.config.brand.supportEmail ? { email: ctx.config.brand.supportEmail } : {}) },
-    body: html`${hero()}
-<section class="wrap split"><div><h2>The report answers three questions</h2><p>It is one page on the web that you can print or forward. The figures here belong to the invented clinics above.</p></div>
-<div class="stack">
-<article><h3>How often are you named?</h3><p>Marrow Lane Implants: <strong>${count.a} of 200 answers</strong>. Every figure comes with the number of answers behind it and its margin of error, split by assistant and by question.</p></article>
-<article><h3>Who is named instead?</h3>
-<table class="bars"><caption class="vh">Example: answers that name each invented clinic</caption><tbody>${rows.map((e) => html`<tr${e.id === 'a' && raw(' class="me"')}><th scope="row">${e.name}</th><td><svg aria-hidden="true" width="100%" height="16"><rect width="100%" height="16" rx="3" class="t"/><rect width="${count[e.id] / 2}%" height="16" rx="3"/></svg></td><td class="n">${count[e.id] / 2}%</td></tr>`)}</tbody></table>
-<p>With quotes from the answers, so you can read what was said.</p></article>
-<article><h3>What should you fix?</h3><p>We read your website and list what is missing, with the evidence and the exact text or code to add. For example: “Your implant page never says which city you are in. Add this sentence and this address block.”</p></article></div></section>
-
-<section class="band"><div class="wrap split"><div><h2>We ask what a patient would ask</h2><p>AI answers change every time, so one screenshot proves nothing. We ask 10 questions, 10 times each, in both assistants. That makes 200 answers. The questions never mention you by name.</p></div>
-<ol class="questions">${questions.map((q) => html`<li>${q}</li>`)}</ol></div></section>
-
-<section class="wrap split"><div><h2>What we can't do</h2></div><div class="stack plain"><p>Nobody controls what ChatGPT or Gemini say, and nobody can sell you a place in their answers. We don't promise that you will appear, or by when.</p><p>We measure, show you what is unclear or missing on your website, and can measure again. If the difference is small enough to be chance, the report says so.</p></div></section>
-
+    body: html`${journey(ctx)}${answers()}
+<section class="asked"><div class="wrap"><h2>What we ask</h2><ol>${questions.map((q) => html`<li>${q}</li>`)}</ol></div></section>
+<section class="get"><div class="wrap"><div class="head"><h2>One page you can act on</h2><p>Read it online, print it, or forward it to whoever runs your website.</p></div>
+<div class="tres"><article><div class="cifra">${exampleGrid.count.a}<span>/200</span></div><h3>How often you are named</h3><p>By assistant and by question, with the margin of error.</p></article>
+<article><ul class="barras" aria-hidden="true">${[...EXAMPLE].sort((x, y) => exampleGrid.count[y.id] - exampleGrid.count[x.id]).map((e) => html`<li${e.id === 'a' && raw(' class="me"')}><svg width="100%" height="30"><rect class="t" width="100%" height="30" rx="6"/><rect width="${exampleGrid.count[e.id] / 2}%" height="30" rx="6"/></svg><span>${e.name}</span></li>`)}</ul><h3>Who is named instead</h3><p>With quotes, so you can read what was said about them.</p></article>
+<article><blockquote class="copiar">Marrow Lane Implants places dental implants in Tampa, FL. Our office is on Marrow Lane.</blockquote><h3>What to add to your site</h3><p>Each fix comes with the evidence and the text, ready to paste.</p></article></div>
+<p class="fine">${EJEMPLO}.</p></div></section>
+<section class="honest"><div class="wrap"><p class="frase">Nobody can sell you a place in ChatGPT’s answers.</p><p>We don’t promise that you will appear, or by when. We measure, show you what to fix, and can measure again. If the difference is small enough to be chance, the report says so.</p></div></section>
 ${plansSection()}
-<section class="wrap closing"><h2>Start with the free check</h2><p>Give us the business name, city and website. The free version uses fewer answers and shows at most one finding from your website. No card needed.</p><p class="actions"><a class="btn" href="/check">Check my business free</a></p></section>`,
+<section class="cierre"><div class="wrap"><h2>See where you stand</h2><form class="empezar" action="/check" method="get"><label class="vh" for="c-name">Clinic name</label><input id="c-name" name="name" type="text" required maxlength="120" placeholder="Your clinic’s name" autocomplete="organization"><button class="btn">Check it free</button></form><p class="fine">The free check uses fewer answers and shows at most one finding from your website.</p></div></section>`,
   };
 }
 
-const plansSection = () => html`<section class="wrap"><h2>Prices</h2><div class="plans">
-<article><h3>Report</h3><p class="price">${P.report} <span>once</span></p><p>200 answers, the clinics named instead of you, and the fixes for your website, written out so you or your web person can add them.</p><p><a href="/pricing?plan=report">Order the report</a></p></article>
-<article><h3>Monthly plan</h3><p class="price">${P.monthly} <span>a month</span></p><p>A new measurement each month. The report marks which fixes are new, still pending or done. Once you approve it, we publish your questions-and-answers page on your WordPress site. If you bought the report, its ${P.report} comes off your first month, and we start from that measurement if it is recent.</p><p><a href="/pricing?plan=monthly">Start the plan</a></p></article>
-<article><h3>For agencies</h3><p class="price">${P.whitelabel} <span>per report</span></p><p>The full report on one of your clients, with your agency's name on it instead of ours.</p><p><a href="/agencies">Order for a client</a></p></article></div>
-<p class="note">Any charge can be refunded within ${REFUND_DAYS} days from your account page. No call, no form to send in.</p></section>`;
+const plansSection = () => html`<section class="precios"><div class="wrap"><h2>Pay once, or keep measuring</h2><div class="planes">
+<article class="uno"><h3>Report</h3><p class="price">${P.report} <span>once</span></p><p>200 answers, who is named instead of you, and every fix written out.</p><a class="btn" href="/pricing?plan=report">Get the report</a></article>
+<article class="dos"><h3>Monthly plan</h3><p class="price">${P.monthly} <span>a month</span></p><p>A new measurement each month. Once you approve it, we publish your questions-and-answers page on WordPress.</p><p class="fine">Bought the report first? Its ${P.report} comes off your first month.</p><a class="btn quiet" href="/pricing?plan=monthly">Start the plan</a></article></div>
+<p class="agencia"><b>Agency?</b> Put your name on a client’s report for ${P.whitelabel}. <a href="/agencies">Order for a client</a></p>
+<p class="fine">Any charge can be refunded within ${REFUND_DAYS} days from your account page.</p></div></section>`;
 
 // ---------- Formularios ----------
 

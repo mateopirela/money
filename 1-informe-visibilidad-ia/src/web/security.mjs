@@ -97,11 +97,11 @@ export async function readForm(req) {
   return out;
 }
 
-/** Sin JavaScript en ninguna página. Los informes traen su hoja de estilo dentro, y solo ellos la pueden usar. */
-export function headersFor(ctx, { inlineStyle = false } = {}) {
+/** Sin JavaScript salvo en la portada, que carga la escena en 3D desde este mismo sitio. Los informes traen su hoja de estilo dentro, y solo ellos la pueden usar. */
+export function headersFor(ctx, { inlineStyle = false, script = false } = {}) {
   return {
     // form-action incluye Stripe porque Chrome aplica la regla también a la redirección que sigue al formulario.
-    'Content-Security-Policy': `default-src 'none'; script-src 'none'; style-src 'self'${inlineStyle ? " 'unsafe-inline'" : ''}; img-src 'self' data:; font-src 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; base-uri 'none'; frame-ancestors 'none'`,
+    'Content-Security-Policy': `default-src 'none'; script-src ${script ? "'self'" : "'none'"}; style-src 'self'${inlineStyle ? " 'unsafe-inline'" : ''}; img-src 'self' data:; font-src 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; base-uri 'none'; frame-ancestors 'none'`,
     'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin', 'Cross-Origin-Opener-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
     ...(ctx.config.baseUrl.startsWith('https:') ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),

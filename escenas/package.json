@@ -1,0 +1,13 @@
+{
+  "name": "escenas",
+  "private": true,
+  "type": "module",
+  "description": "Los mundos en 3D que abren las cinco webs. `npm run build` deja cada uno ya empaquetado en su producto.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
