@@ -1,0 +1,58 @@
+# Turno diario de los agentes de 4-lista-semanal-empresas.
+# Apagado hasta que exista la variable de repositorio LSE_ACTIVO=si. Los registros son públicos: solo salen recuentos.
+name: Lista semanal de empresas
+on:
+  schedule:
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: lista-semanal
+  cancel-in-progress: false
+jobs:
+  turno:
+    if: vars.LSE_ACTIVO == 'si'
+    runs-on: ubuntu-latest
+    environment: lista-semanal
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 4-lista-semanal-empresas
+    env:
+      NODE_ENV: production
+      BRAND: ${{ vars.BRAND }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      MAIL_FROM: ${{ vars.MAIL_FROM }}
+      OPERATOR_NAME: ${{ secrets.OPERATOR_NAME }}
+      POSTAL_ADDRESS: ${{ secrets.POSTAL_ADDRESS }}
+      LSE_SECRET: ${{ secrets.LSE_SECRET }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      TREG_TOKEN: ${{ secrets.TREG_TOKEN }}
+      TREG_DAILY_USD: ${{ vars.TREG_DAILY_USD }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+      LINKEDIN_ORG: ${{ vars.LINKEDIN_ORG }}
+      X_API_KEY: ${{ secrets.X_API_KEY }}
+      X_API_SECRET: ${{ secrets.X_API_SECRET }}
+      X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+      X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node src/cli.mjs doctor
+      - run: node src/cli.mjs turno
+      # GitHub apaga los horarios tras 60 días sin cambios en el repositorio; volver a activarlo lo evita.
+      - if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/4-lista-semanal.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

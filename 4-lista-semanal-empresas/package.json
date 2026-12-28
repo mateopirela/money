@@ -1,0 +1,11 @@
+{
+  "name": "lista-semanal-empresas",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "cli": "node src/cli.mjs",
+    "dev": "node src/web/dev.mjs"
+  }
+}
