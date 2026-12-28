@@ -1,0 +1,36 @@
+# Certificados automáticos. En Cloudflare los registros van en «DNS only»: con la nube naranja todos los visitantes
+# parecerían venir de Cloudflare y compartirían los límites.
+(producto) {
+	encode zstd gzip
+	reverse_proxy {args[0]} {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+{$DOMINIO} {
+	handle /avisos/resend {
+		reverse_proxy portero:8099
+	}
+	handle {
+		root * /srv
+		file_server
+	}
+}
+www.{$DOMINIO} {
+	redir https://{$DOMINIO}{uri} permanent
+}
+visibility.{$DOMINIO} {
+	import producto informe:8080
+}
+phone.{$DOMINIO} {
+	import producto recepcionista:3000
+}
+ads.{$DOMINIO} {
+	import producto anuncios:8080
+}
+leads.{$DOMINIO} {
+	import producto lista:3000
+}
+rivals.{$DOMINIO} {
+	import producto vigilancia:8787
+}

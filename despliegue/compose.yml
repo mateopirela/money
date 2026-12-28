@@ -1,0 +1,69 @@
+# Los cinco productos en un solo servidor. Las claves están en $DATOS (fuera del repo) y las escribe configurar.mjs.
+name: money
+
+x-app: &app
+  restart: unless-stopped
+  networks: [interna]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  caddy:
+    <<: *app
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { DOMINIO: "${DOMINIO:-localhost}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web:/srv:ro
+      - caddy:/data
+
+  informe:
+    <<: *app
+    build: ../1-informe-visibilidad-ia
+    env_file: [{ path: "${DATOS:-/etc/money}/informe.env", format: raw }]
+    volumes: ["informe:/data"]
+
+  recepcionista:
+    <<: *app
+    build: { context: ../2-recepcionista-ia, dockerfile: ../despliegue/recepcionista.Dockerfile }
+    env_file: [{ path: "${DATOS:-/etc/money}/recepcionista.env", format: raw }]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  anuncios:
+    <<: *app
+    build: ../3-anuncios-shopify
+    env_file: [{ path: "${DATOS:-/etc/money}/anuncios.env", format: raw }]
+    volumes: ["anuncios:/data"]
+    # Chromium solo dibuja con su sandbox, y el perfil por defecto de Docker se lo impide.
+    security_opt: ["seccomp=./seccomp-chromium.json"]
+    shm_size: 256m
+
+  lista:
+    <<: *app
+    build: ../4-lista-semanal-empresas
+    env_file: [{ path: "${DATOS:-/etc/money}/lista.env", format: raw }]
+    volumes: ["lista:/data"]
+
+  vigilancia:
+    <<: *app
+    build: ../5-vigilancia-competidores
+    env_file: [{ path: "${DATOS:-/etc/money}/vigilancia.env", format: raw }]
+    volumes: ["vigilancia:/app/data"]
+
+  portero:
+    <<: *app
+    image: node:22-slim
+    user: node
+    command: [node, /portero.mjs]
+    env_file: [{ path: "${DATOS:-/etc/money}/portero.env", format: raw }]
+    volumes: ["./portero.mjs:/portero.mjs:ro"]
+
+  postgres:
+    <<: *app
+    image: postgres:17-alpine
+    env_file: [{ path: "${DATOS:-/etc/money}/postgres.env", format: raw }]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "money"], interval: 5s, timeout: 5s, retries: 20 }
+
+networks: { interna: {} }
+volumes: { caddy: {}, informe: {}, anuncios: {}, lista: {}, vigilancia: {}, postgres: {} }

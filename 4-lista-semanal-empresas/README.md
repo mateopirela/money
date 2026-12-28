@@ -37,6 +37,8 @@ npm run dev                  # web local, con datos en .local/store.json
 
 ## Puesta en marcha
 
+Lo recomendado es el servidor común de [`despliegue/`](../despliegue/README.md): web, turno diario y datos (SQLite, `LSE_SQLITE`) en un solo proceso, sin Supabase, Vercel ni GitHub Actions. En ese caso no pongas `LSE_ACTIVO`. Lo que sigue es la alternativa.
+
 Solo la primera vez. Los nombres exactos de las variables están en `CONTRATO.md` y en el flujo de GitHub.
 
 1. **Supabase:** crear el proyecto y ejecutar `db/schema.sql`.

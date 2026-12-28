@@ -211,7 +211,7 @@ async function orderRoutes(req, url, [token, action, ...rest]) {
     }
     if (action === 'portal') {
       const customer = O.stripeCustomerOf(o) || (await stripe('GET', `/v1/subscriptions/${subId}`)).customer;
-      return redirect((await stripe('POST', '/v1/billing_portal/sessions', { customer, return_url: orderUrl(o.id) })).url);
+      return redirect((await stripe('POST', '/v1/billing_portal/sessions', { customer, return_url: orderUrl(o.id), ...(process.env.STRIPE_PORTAL_CONFIG ? { configuration: process.env.STRIPE_PORTAL_CONFIG } : {}) })).url);
     }
   } catch (e) {
     logEvent('alert', 'billing_action_failed', { action, code: e.code });

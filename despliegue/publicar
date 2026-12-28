@@ -1,0 +1,36 @@
+#!/bin/bash
+# publicar            pregunta las claves que falten y pone los cinco productos en línea
+# publicar actualizar trae lo último de GitHub y, si cambió algo, lo publica (lo llama el servidor cada 10 minutos)
+# publicar estado     qué funciona ahora mismo
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo --preserve-env=DATOS "$(readlink -f "$0")" "$@"
+export DATOS=${DATOS:-/etc/money}
+REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+dc() { docker compose --env-file "$DATOS/compose.env" -f "$REPO/despliegue/compose.yml" ${COMPOSE_EXTRA:-} "$@"; }
+configurar() { docker run --rm $1 --network host -e DATOS=/datos -e DATOS_FUERA="$DATOS" -v "$DATOS:/datos" -v "$REPO/despliegue/configurar.mjs:/configurar.mjs:ro" node:22-slim node /configurar.mjs ${2:-}; }
+subir() { dc build --quiet && dc up -d --remove-orphans && docker image prune -f >/dev/null; }
+
+estado() {
+  local d; d=$(sed -n 's/^DOMINIO=//p' "$DATOS/compose.env")
+  dc ps --format 'table {{.Service}}\t{{.Status}}'
+  echo
+  for s in visibility phone ads leads rivals; do
+    code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "https://$s.$d/" || true)
+    [ "$code" = 200 ] && echo "EN LÍNEA   https://$s.$d" || echo "NO ABRE    https://$s.$d (respuesta $code; si acabas de poner el DNS, espera unos minutos)"
+  done
+  dc exec -T anuncios setpriv --reuid=node --regid=node --init-groups node -e "import('/app/src/creative/render.mjs').then(async m=>{const r=await m.checkStudio();console.log(r?.ok===false?'FALLA      El dibujo de anuncios: '+r.error:'BIEN       El dibujo de anuncios funciona');process.exit()})" || true
+}
+
+case "${1:-}" in
+  "") mkdir -p "$DATOS"; chmod 700 "$DATOS"; configurar -it; echo; echo "Publicando. La primera vez tarda unos minutos."; subir; sleep 20; estado ;;
+  actualizar)
+    exec 9>/run/lock/money; flock -n 9 || exit 0
+    [ -f "$DATOS/compose.env" ] || exit 0
+    git -C "$REPO" fetch -q origin main
+    nuevo=$(git -C "$REPO" rev-parse origin/main)
+    [ "$nuevo" = "$(cat "$DATOS/publicado" 2>/dev/null)" ] && exit 0
+    git -C "$REPO" reset -q --hard origin/main
+    configurar "" --sin-preguntas; subir; echo "$nuevo" > "$DATOS/publicado" ;;
+  estado) estado ;;
+  *) echo "Uso: publicar [estado|actualizar]"; exit 1 ;;
+esac

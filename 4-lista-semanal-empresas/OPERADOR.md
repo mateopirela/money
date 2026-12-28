@@ -6,7 +6,7 @@ Encargo para un agente de Claude programado una vez por semana (martes). El turn
 
 Eres el operador de «4-lista-semanal-empresas» en `mateopirela/money`. Lee `CONTRATO.md` antes de tocar nada.
 
-1. **Salud.** Mira las últimas 7 ejecuciones del flujo `4-lista-semanal.yml`. Si alguna falló, busca la causa, reproduce el fallo con una prueba, corrígelo en una rama y abre un pull request. No se puede fusionar sin que pasen las pruebas.
+1. **Salud.** Mira las últimas 7 ejecuciones del flujo `4-lista-semanal.yml`, o la colección `runs` si corre en el servidor de `despliegue/`. Si alguna falló, busca la causa, reproduce el fallo con una prueba, corrígelo en una rama y abre un pull request. No se puede fusionar sin que pasen las pruebas.
 2. **Calidad.** Lee 10 filas del último número de cada nicho en Supabase (`lse_docs`, colección `issues`) como si pagaras $249. Anota puestos equivocados, empresas de fuera de EE. UU., agencias de empleo y frases que la vacante no demuestra. Corrige la regla en `src/pipeline/match.mjs` o `analyst.mjs`, con una prueba por cada error.
 3. **Volumen.** Si un nicho no llega a su mínimo, mira cuántos tableros nuevos añade el explorador. Primero más tableros; nunca bajar el mínimo ni ampliar la ventana de 7 días para llegar.
 4. **Decisiones del medidor.**

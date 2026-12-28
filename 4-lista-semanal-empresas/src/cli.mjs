@@ -48,10 +48,10 @@ export function agentsFor(command, ctx) {
 
 async function main(command) {
   if (command === 'doctor') {
-    const missing = REQUIRED.filter((k) => !process.env[k]);
+    const missing = REQUIRED.filter((k) => !process.env[k] && !(process.env.LSE_SQLITE && k.startsWith('SUPABASE_')));
     console.log(missing.length ? `Faltan: ${missing.join(', ')}` : 'Configuración completa.');
     console.log(`Opcionales sin poner: ${OPTIONAL.filter((k) => !process.env[k]).join(', ') || 'ninguna'}`);
-    if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY) { await openStore().get('flags', 'doctor'); console.log('Almacén: responde.'); }
+    if (process.env.LSE_SQLITE || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY)) { await openStore().get('flags', 'doctor'); console.log('Almacén: responde.'); }
     return missing.length ? 1 : 0;
   }
   const ctx = makeCtx({ store: openStore() });
