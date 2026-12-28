@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "regions": ["iad1"],
+  "functions": {
+    "api/index.mjs": { "maxDuration": 300, "includeFiles": "src/**" }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "schedules": {
+    "daily-tick": { "schedule": "15 12 * * *", "path": "/api/tick", "requestMethod": "GET" },
+    "monday-tick": { "schedule": "45 12-20 * * 1", "path": "/api/tick", "requestMethod": "GET" }
+  }
+}

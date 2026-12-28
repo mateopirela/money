@@ -1,0 +1,117 @@
+{
+ "data": {
+  "meta": {
+   "warnings": [
+    "module: trustpilot-reviews: nativepet.com \u00b7 TrustScore 2.5 from 7 reviews",
+    "module: trustpilot-reviews: 7 reviews kept (page 1 of 1, 7 reviews match; 1+ stars)"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "author": "(omitido)",
+   "author_country": "US",
+   "author_review_count": 1,
+   "date": "2026-09-29T16:15:41.000Z",
+   "experience_date": "2026-09-28T00:00:00.000Z",
+   "lang": "en",
+   "likes": 0,
+   "rating": 1,
+   "review_id": "rev0",
+   "text": "The tin I opened was past its date and full of webs. Contaminated product.",
+   "title": "Bad product",
+   "url": "https://www.trustpilot.com/reviews/rev0",
+   "verified": false
+  },
+  {
+   "author": "(omitido)",
+   "author_country": "US",
+   "author_review_count": 1,
+   "date": "2026-09-07T15:43:02.000Z",
+   "experience_date": "2026-09-01T00:00:00.000Z",
+   "lang": "en",
+   "likes": 0,
+   "rating": 1,
+   "review_id": "rev1",
+   "text": "Order never arrived and no response to my emails about the refund.",
+   "title": "Never arrived",
+   "url": "https://www.trustpilot.com/reviews/rev1",
+   "verified": false
+  },
+  {
+   "author": "(omitido)",
+   "author_country": "US",
+   "author_review_count": 2,
+   "date": "2026-06-18T17:31:16.000Z",
+   "experience_date": "2026-06-05T00:00:00.000Z",
+   "lang": "en",
+   "likes": 0,
+   "rating": 1,
+   "review_id": "rev2",
+   "text": "Charged for several items, order not fulfilled. Two weeks waiting for my refund.",
+   "title": "Refund pending",
+   "url": "https://www.trustpilot.com/reviews/rev2",
+   "verified": false
+  },
+  {
+   "author": "(omitido)",
+   "author_country": "IE",
+   "author_review_count": 1,
+   "date": "2026-01-01T01:42:19.000Z",
+   "experience_date": "2025-12-31T00:00:00.000Z",
+   "lang": "en",
+   "likes": 0,
+   "rating": 5,
+   "review_id": "rev3",
+   "text": "Customer service does not answer. Item was returned and no refund yet.",
+   "title": "No reply",
+   "url": "https://www.trustpilot.com/reviews/rev3",
+   "verified": false
+  },
+  {
+   "author": "(omitido)",
+   "author_country": "US",
+   "author_review_count": 3,
+   "date": "2025-03-20T18:27:07.000Z",
+   "experience_date": "2025-03-20T00:00:00.000Z",
+   "lang": "en",
+   "likes": 1,
+   "rating": 1,
+   "review_id": "rev4",
+   "text": "My dog likes it. Works well.",
+   "title": "Good",
+   "url": "https://www.trustpilot.com/reviews/rev4",
+   "verified": false
+  },
+  {
+   "author": "(omitido)",
+   "author_country": "US",
+   "author_review_count": 2,
+   "date": "2024-07-25T15:02:31.000Z",
+   "experience_date": "2024-06-25T00:00:00.000Z",
+   "lang": "en",
+   "likes": 1,
+   "rating": 1,
+   "review_id": "rev5",
+   "text": "Shipping took three weeks and support was no help.",
+   "title": "Slow",
+   "url": "https://www.trustpilot.com/reviews/rev5",
+   "verified": false
+  },
+  {
+   "author": "(omitido)",
+   "author_country": "US",
+   "author_review_count": 6,
+   "date": "2022-10-05T01:49:31.000Z",
+   "experience_date": "2022-10-04T00:00:00.000Z",
+   "lang": "en",
+   "likes": 2,
+   "rating": 1,
+   "review_id": "rev6",
+   "text": "Could not cancel my subscription and was charged again.",
+   "title": "Subscription",
+   "url": "https://www.trustpilot.com/reviews/rev6",
+   "verified": false
+  }
+ ]
+}

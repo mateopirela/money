@@ -1,0 +1,16 @@
+{
+  "name": "vigilancia-competidores",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "cli": "NODE_USE_ENV_PROXY=1 node --no-warnings src/cli.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}
