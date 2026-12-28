@@ -61,19 +61,19 @@ function journey(ctx) {
 <div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="/assets/citym.webp"><img src="/assets/city.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
 <div class="rotulos"><div class="bocadillo" data-rotulo="pregunta">Who is the best dental implant dentist in ${m.city}, ${m.state}?</div>${pin('b')}${pin('c')}${pin('a')}
 <div class="nota" data-rotulo="arreglo"><b>Fix 1 of 6</b>Your implant page never says which city you are in.</div></div></div>
-<div class="cap primero" data-capitulo><div class="txt"><h1>Does ChatGPT send patients to you?</h1><p class="lead">We collect 200 answers from ChatGPT and Gemini and count how often they name your clinic.</p>
+<div class="cap primero" data-capitulo><div class="txt"><h1>Does ChatGPT send patients to you?</h1><p class="lead">We ask ChatGPT and Gemini 200 times and count how often they name your clinic.</p>
 <form class="empezar" action="/check" method="get"><label class="vh" for="h-name">Clinic name</label><input id="h-name" name="name" type="text" required maxlength="120" placeholder="Your clinic’s name" autocomplete="organization"><button class="btn">Check it free</button></form><p class="fine">No card. We email you the result.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>A patient asks</h2><p>Not “dentist near me”. A whole question, typed to an assistant that answers with a few names.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>It names a few clinics</h2><p>We ask 10 questions, 10 times each, in both assistants. Every chip is one answer that named the clinic below it.</p><p class="fine">${EJEMPLO}.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>You were named ${count.a} times</h2><p>${EXAMPLE[1].name} came up ${count.b} times out of 200. Most patients who ask never hear your name.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>Then we read your website</h2><p>The report lists what is unclear or missing, and gives you the exact text to add.</p><p class="actions"><a class="btn" href="/check">Check it free</a></p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>A patient asks</h2><p>A whole question, typed to an assistant instead of a search box.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>It names a few clinics</h2><p>Every chip is one answer that named the clinic below it.</p><p class="fine">${EJEMPLO}.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>You were named ${count.a} times</h2><p>${EXAMPLE[1].name} came up ${count.b} times.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>Then we read your website</h2><p>You get what is missing and the exact text to add.</p><p class="actions"><a class="btn" href="/check">Check it free</a></p></div></div>
 </section>`;
 }
 
 function answers() {
   const { rows, count } = exampleGrid;
   const cells = (list) => list.map((c) => raw(`<i${c ? ` class="${c}"` : ''}></i>`));
-  return html`<section class="answers"><div class="wrap"><div class="head"><h2>Every answer, counted</h2><p>One screenshot proves nothing, because the answers change each time. Pick a clinic to see the 200 answers.</p></div>
+  return html`<section class="answers"><div class="wrap"><div class="head"><h2>Every answer, counted</h2><p>Pick a clinic to see where it was named.</p></div>
 <div class="board"><fieldset><legend class="vh">${EJEMPLO}. Pick one to see the answers that name it.</legend>
 ${EXAMPLE.map((e, i) => html`<input type="radio" name="clinic" id="x${e.id}" class="r${e.id}"${i === 0 && raw(' checked')}><label for="x${e.id}"><b>${e.name}</b><span><strong>${count[e.id] / 2}%</strong> ${count[e.id]} of 200</span></label>`)}
 <div class="sheet" aria-hidden="true"><div class="row head"><span></span><span>ChatGPT</span><span>Gemini</span></div>
@@ -89,21 +89,21 @@ export function home(ctx) {
     description: `We ask ChatGPT and Gemini what your customers would ask, 200 times, and show how often they name your business, who they name instead and what to fix.`,
     ld: { '@context': 'https://schema.org', '@type': 'Organization', name: ctx.config.brand.name, url: `${ctx.config.baseUrl}/`, ...(ctx.config.brand.supportEmail ? { email: ctx.config.brand.supportEmail } : {}) },
     body: html`${journey(ctx)}${answers()}
-<section class="asked"><div class="wrap"><h2>What we ask</h2><ol>${questions.map((q) => html`<li>${q}</li>`)}</ol></div></section>
-<section class="get"><div class="wrap"><div class="head"><h2>One page you can act on</h2><p>Read it online, print it, or forward it to whoever runs your website.</p></div>
-<div class="tres"><article><div class="cifra">${exampleGrid.count.a}<span>/200</span></div><h3>How often you are named</h3><p>By assistant and by question, with the margin of error.</p></article>
-<article><ul class="barras" aria-hidden="true">${[...EXAMPLE].sort((x, y) => exampleGrid.count[y.id] - exampleGrid.count[x.id]).map((e) => html`<li${e.id === 'a' && raw(' class="me"')}><svg width="100%" height="30"><rect class="t" width="100%" height="30" rx="6"/><rect width="${exampleGrid.count[e.id] / 2}%" height="30" rx="6"/></svg><span>${e.name}</span></li>`)}</ul><h3>Who is named instead</h3><p>With quotes, so you can read what was said about them.</p></article>
-<article><blockquote class="copiar">Marrow Lane Implants places dental implants in Tampa, FL. Our office is on Marrow Lane.</blockquote><h3>What to add to your site</h3><p>Each fix comes with the evidence and the text, ready to paste.</p></article></div>
+<section class="asked"><div class="wrap"><details><summary><h2>The 10 questions we ask</h2></summary><ol>${questions.map((q) => html`<li>${q}</li>`)}</ol></details></div></section>
+<section class="get"><div class="wrap"><h2>One page you can act on</h2>
+<div class="tres"><article><div class="cifra">${exampleGrid.count.a}<span>/200</span></div><h3>How often you are named</h3><p>By assistant and by question.</p></article>
+<article><ul class="barras" aria-hidden="true">${[...EXAMPLE].sort((x, y) => exampleGrid.count[y.id] - exampleGrid.count[x.id]).map((e) => html`<li${e.id === 'a' && raw(' class="me"')}><svg width="100%" height="30"><rect class="t" width="100%" height="30" rx="6"/><rect width="${exampleGrid.count[e.id] / 2}%" height="30" rx="6"/></svg><span>${e.name}</span></li>`)}</ul><h3>Who is named instead</h3><p>With the words used about them.</p></article>
+<article><blockquote class="copiar">Marrow Lane Implants places dental implants in Tampa, FL. Our office is on Marrow Lane.</blockquote><h3>What to add to your site</h3><p>Evidence and text, ready to paste.</p></article></div>
 <p class="fine">${EJEMPLO}.</p></div></section>
-<section class="honest"><div class="wrap"><p class="frase">Nobody can sell you a place in ChatGPT’s answers.</p><p>We don’t promise that you will appear, or by when. We measure, show you what to fix, and can measure again. If the difference is small enough to be chance, the report says so.</p></div></section>
+<section class="honest"><div class="wrap"><p class="frase">Nobody can sell you a place in ChatGPT’s answers.</p><p>We measure, show you what to fix, and can measure again.</p></div></section>
 ${plansSection()}
-<section class="cierre"><div class="wrap"><h2>See where you stand</h2><form class="empezar" action="/check" method="get"><label class="vh" for="c-name">Clinic name</label><input id="c-name" name="name" type="text" required maxlength="120" placeholder="Your clinic’s name" autocomplete="organization"><button class="btn">Check it free</button></form><p class="fine">The free check uses fewer answers and shows at most one finding from your website.</p></div></section>`,
+<section class="cierre"><div class="wrap"><h2>See where you stand</h2><form class="empezar" action="/check" method="get"><label class="vh" for="c-name">Clinic name</label><input id="c-name" name="name" type="text" required maxlength="120" placeholder="Your clinic’s name" autocomplete="organization"><button class="btn">Check it free</button></form><p class="fine">Fewer answers than the report, and at most one finding from your website.</p></div></section>`,
   };
 }
 
 const plansSection = () => html`<section class="precios"><div class="wrap"><h2>Pay once, or keep measuring</h2><div class="planes">
-<article class="uno"><h3>Report</h3><p class="price">${P.report} <span>once</span></p><p>200 answers, who is named instead of you, and every fix written out.</p><a class="btn" href="/pricing?plan=report">Get the report</a></article>
-<article class="dos"><h3>Monthly plan</h3><p class="price">${P.monthly} <span>a month</span></p><p>A new measurement each month. Once you approve it, we publish your questions-and-answers page on WordPress.</p><p class="fine">Bought the report first? Its ${P.report} comes off your first month.</p><a class="btn quiet" href="/pricing?plan=monthly">Start the plan</a></article></div>
+<article class="uno"><h3>Report</h3><p class="price">${P.report} <span>once</span></p><p>200 answers and every fix written out.</p><a class="btn" href="/pricing?plan=report">Get the report</a></article>
+<article class="dos"><h3>Monthly plan</h3><p class="price">${P.monthly} <span>a month</span></p><p>A new measurement each month, and a page for your WordPress site that we publish once you approve it.</p><p class="fine">Bought the report first? Its ${P.report} comes off your first month.</p><a class="btn quiet" href="/pricing?plan=monthly">Start the plan</a></article></div>
 <p class="agencia"><b>Agency?</b> Put your name on a client’s report for ${P.whitelabel}. <a href="/agencies">Order for a client</a></p>
 <p class="fine">Any charge can be refunded within ${REFUND_DAYS} days from your account page.</p></div></section>`;
 

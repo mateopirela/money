@@ -16,13 +16,13 @@ const viaje = (k, m, numero) => `<section class="viaje" data-viaje>
 <p class="dicho ia" data-rotulo="contesta">Thanks for calling Example Plumbing, you've reached our AI assistant and this call is transcribed.</p>
 <div class="sms" data-rotulo="aviso"><b>Urgent call <span>11:44 PM</span></b>Dana, (813) 555-0142<br>Water heater leaking<br>18 Example Ave, Tampa<br><small>Example, not a real customer</small></div>
 <div class="sms" data-rotulo="manana"><b>Visit request <span>Example</span></b>Kitchen drain running slow<br>Thursday, 8 to 10 AM</div></div></div>
-<div class="cap primero" data-capitulo><div class="txt"><h1>Closed for the night. <br>Still answering.</h1><div><p class="entrada">${m} is an AI phone receptionist for plumbing and HVAC companies. It takes the calls you miss and texts you when one can't wait.</p>
+<div class="cap primero" data-capitulo><div class="txt"><h1>Closed for the night. <br>Still answering.</h1><div><p class="entrada">${m} is an AI phone receptionist for plumbing and HVAC companies. It answers the calls you miss.</p>
 <p class="accion"><a class="boton" href="/start">Start ${k.diasPrueba}-day trial</a>${numero ? `<span class="linea-demo">Or call the demo line<br>${llamar(numero)}</span>` : ''}</p>
 <p class="nota">$0 today, card required. ${usd(k.precioMensualUsd)} a month after the trial, plus ${usd(k.precioInstalacionUsd)} setup. Cancel online.</p></div></div></div>
-${[['11:42 PM', 'A water heater gives out', 'Dana calls your number. You closed at 5:30, so the call forwards to your receptionist.'],
-    ['11:43 PM', 'Your line picks up', 'It says it is an AI, asks what is going on, and gets the name, number and address.'],
-    ['11:44 PM', 'Your phone buzzes', 'Burst pipes, sewage and the other emergencies you choose go to your mobile right away, with a number to call back.'],
-    ['7:30 AM', 'The rest is waiting', 'Messages, visit requests and full transcripts are in your account. You confirm the visits you want.']]
+${[['11:42 PM', 'A water heater gives out', 'Dana calls. You closed at 5:30.'],
+    ['11:43 PM', 'Your line picks up', 'It says it is an AI, then takes the details.'],
+    ['11:44 PM', 'Your phone buzzes', 'Emergencies go to your mobile right away.'],
+    ['7:30 AM', 'The rest is waiting', 'Visit requests are in your account. You confirm them.']]
     .map(([h, t, p]) => `<div class="cap" data-capitulo><div class="txt"><h2><time>${h}</time> ${t}</h2><p>${p}</p></div></div>`).join('\n')}
 </section>`;
 
@@ -30,48 +30,41 @@ async function portada(ctx) {
   const k = ctx.config, m = e(k.marca), o = terminosOferta(ctx), numero = await demo(ctx);
   const parte = [['Caller', 'Dana, (813) 555-0142'], ['Problem', 'Water heater leaking, garage floor wet'], ['Address', '18 Example Ave, Tampa'], ['Status', '<span class="sello">Urgent</span>'], ['Done', 'Owner alerted by text and email']];
   const faq = [
-    ['Do I have to change my phone number?', 'No. You keep your number and turn on call forwarding for the calls you miss. We send you the steps for your carrier. You can turn it off at any time from your own phone.'],
-    ['Will callers know it is an AI?', 'Yes. The first sentence of every call says that it is an AI assistant and that the call is transcribed.'],
-    ['Does it put appointments on my calendar?', 'Not directly. It offers times inside your office hours, saves the request and tells you. Your office confirms the visit, because we cannot see your calendar.'],
-    ['What does it say about prices?', 'Only the prices you give us, word for word. If you have not published a price, it says the office will go over it.'],
-    ['What if someone reports a gas smell or another danger?', 'It tells the caller to get to safety and call 911 or the gas company first. It is not an emergency service and never replaces 911.'],
-    [`What happens after ${k.minutosMes} minutes in a month?`, `We don't bill extra minutes. We keep answering up to ${Math.floor(k.minutosMes * 1.5)} minutes, then the receptionist pauses until the 1st of the next month. We email you as you get close. The trial includes ${k.minutosPrueba} minutes, and stops answering if you use them all.`],
-    ['How do I cancel?', 'Online, from your account or from the link in our emails. Two clicks, no phone call. During the trial it ends right away and you pay nothing. After that, service runs until the end of the month you paid for.'],
+    ['Do I have to change my phone number?', 'No. You forward the calls you miss, and you can turn that off at any time.'],
+    ['Does it put appointments on my calendar?', 'No. It takes a request inside your office hours, and your office confirms it.'],
+    ['What if someone reports a gas smell or another danger?', 'It tells them to get to safety and call 911 or the gas company first. It is not an emergency service.'],
+    [`What happens after ${k.minutosMes} minutes in a month?`, `No extra charge. It keeps answering up to ${Math.floor(k.minutosMes * 1.5)} minutes, then pauses until the 1st. The trial stops at ${k.minutosPrueba} minutes.`],
+    ['How do I cancel?', 'Online, in two clicks. In the trial it ends right away and you pay nothing. After that, it runs to the end of the month you paid for.'],
   ];
   const cuerpo = `${viaje(k, m, numero)}
 
 <section class="tramo oir"><div class="ancho"><div class="fija"><h2>How a call sounds</h2>
-<p>This one can wait, so it ends with a visit request and nobody gets a text at midnight.</p>
-<p class="nota">We wrote this example to show the flow. It is not a recording of a real customer. Real calls vary.</p></div>
+<p class="nota">We wrote this example. It is not a real customer, and real calls vary.</p></div>
 <div class="charla"><span class="ejemplo">Example call</span><ol>
 ${turno('Desk', "Thanks for calling Example Plumbing, you've reached our AI assistant and this call is transcribed. How can I help you today?")}
-${turno('Caller', "Hi, my kitchen sink's been draining slow all week. Now it's barely moving.")}
-${turno('Desk', "I can get a visit requested for that. Is water backing up anywhere else in the house?")}
-${turno('Caller', 'No, just the kitchen. How much is it to come out?')}
-${turno('Desk', "The service call is $89, and it's waived if you go ahead with the repair. The technician will go over the repair price on site.")}
-${turno('Caller', 'Okay. Can somebody come Thursday?')}
-${turno('Desk', "I have Thursday between 8 and 10, or between 10 and noon. The office will confirm the one you pick.")}
+${turno('Caller', 'My kitchen sink is barely draining. How much is it to come out?')}
+${turno('Desk', 'The service call is $89. I have Thursday, 8 to 10 or 10 to noon.')}
 ${turno('Caller', 'Eight to ten.')}
-${turno('Desk', "Got it. What's your name, the address, and the best number to reach you?")}
+${turno('Desk', "Got it. The office will confirm. What's your name and address?")}
 </ol></div></div></section>
 
-<section class="tramo recibe"><div class="ancho"><div><h2>What you get</h2><p>Every call becomes a slip like this one. You read the job, not a voicemail.</p><p class="nota">Example, not a real customer.</p></div>
+<section class="tramo recibe"><div class="ancho"><div><h2>What you get</h2><p>A slip for every call.</p><p class="nota">Example, not a real customer.</p></div>
 <div class="parte" role="group" aria-label="Example of a call record"><div class="cab"><strong>Tuesday, 11:42 PM</strong><span>Example</span></div><dl>${parte.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div></section>
 
 <section class="mitades"><div class="si"><h2>It will</h2><ul>
-<li>Answer when you can't, day or night.</li><li>Tell every caller it is an AI.</li><li>Take the name, callback number, address and problem.</li><li>Request visits inside the hours you set.</li><li>Send urgent calls to your phone and email.</li><li>Speak English and Spanish.</li></ul></div>
+<li>Answer day and night.</li><li>Tell every caller it is an AI.</li><li>Request visits in your hours.</li><li>Speak English and Spanish.</li></ul></div>
 <div class="no"><h2>It won't</h2><ul>
-<li>Quote a price you haven't published.</li><li>Promise an arrival time. Your office confirms every visit, unless you choose otherwise.</li><li>Call people. It only answers calls that come in.</li><li>Send marketing texts to your callers.</li><li>Diagnose a problem or give repair instructions.</li><li>Replace 911 or the gas company.</li></ul></div></section>
+<li>Quote a price you haven't given it.</li><li>Give repair instructions.</li><li>Send marketing to your callers.</li><li>Replace 911 or the gas company.</li></ul></div></section>
 
 <section class="tramo precio" id="pricing"><div class="ancho"><h2>One plan, month to month</h2>
-<ol class="plazos"><li><span>Today</span><b>$0</b><p>Add a card and set up your line. The trial includes ${k.minutosPrueba} minutes of calls.</p></li>
-<li><span>When the ${k.diasPrueba}-day trial ends</span><b>${o.total}</b><p>${usd(k.precioInstalacionUsd)} setup, one time, plus ${usd(k.precioMensualUsd)} for the first month.</p></li>
-<li><span>Every month after</span><b>${usd(k.precioMensualUsd)}</b><p>${k.minutosMes} minutes of calls a month. It renews until you cancel.</p></li></ol>
-<div class="pago"><p>Setup covers your number, your services and hours loaded, and the forwarding steps. Cancel during the trial and you pay nothing.</p><a class="boton" href="/start">Start ${k.diasPrueba}-day trial</a></div></div></section>
+<ol class="plazos"><li><span>Today</span><b>$0</b><p>Card required. Includes ${k.minutosPrueba} minutes of calls.</p></li>
+<li><span>When the ${k.diasPrueba}-day trial ends</span><b>${o.total}</b><p>${usd(k.precioInstalacionUsd)} setup, once, plus the first month.</p></li>
+<li><span>Every month after</span><b>${usd(k.precioMensualUsd)}</b><p>${k.minutosMes} minutes a month. Renews until you cancel.</p></li></ol>
+<div class="pago"><p>Cancel during the trial and you pay nothing.</p><a class="boton" href="/start">Start ${k.diasPrueba}-day trial</a></div></div></section>
 
 <section class="tramo dudas"><div class="ancho"><h2>Questions owners ask</h2><div>${faq.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('')}</div></div></section>
 
-<section class="cierre"><div class="ancho"><h2>Set it up before you close tonight.</h2><div><p>Fill in your services and hours, add a card, and forward your missed calls.</p><p class="accion"><a class="boton" href="/start">Start ${k.diasPrueba}-day trial</a>${numero ? `<span class="linea-demo">Hear it first<br>${llamar(numero)}</span>` : ''}</p></div></div></section>`;
+<section class="cierre"><div class="ancho"><h2>Set it up before you close tonight.</h2><div><p>Add your hours, a card, and forward your missed calls.</p><p class="accion"><a class="boton" href="/start">Start ${k.diasPrueba}-day trial</a>${numero ? `<span class="linea-demo">Hear it first<br>${llamar(numero)}</span>` : ''}</p></div></div></section>`;
   return { html: pagina({ titulo: `${k.marca}: AI phone receptionist for plumbing and HVAC companies`, descripcion: 'An AI receptionist that answers the calls your plumbing or HVAC company misses, takes the details, requests visits and texts you about emergencies.', cuerpo, ruta: '/', config: k, clase: 'inicio', guion: activo('escena.js') }), cabeceras: { 'cache-control': 'public, max-age=300' } };
 }
 

@@ -15,7 +15,7 @@ details[open]>summary::after{background-size:1rem var(--trazo),0 0}
 /* sistema:fin */
 :root{--radio:12px;--radio-l:20px;--radio-b:999px}
 :root {
-  --sun: #ffcb45; --ink: #3a0d19; --wine: #4a1020; --soft: #6d4a50; --rule: #e6d3c8; --wash: #fff3d6; --tomato: #d4350f; --tomato-dark: #a82a0c;
+  --sun: #ffcb45; --ink: #3a0d19; --wine: #4a1020; --soft: #5a383f; --rule: #e6d3c8; --wash: #fff3d6; --tomato: #b32a0a; --tomato-dark: #8c2008;
   --leaf: #1f6b4a; --rose: #ffd3cb; --bad: #a82a0c; --ok: #14603a;
   color-scheme: light;
 }
@@ -81,9 +81,7 @@ a:hover { text-decoration-thickness: 2px; }
 .cap.primero .txt { padding-top: var(--e128); }
 .cap h1, .cap h2 { margin: 0; }
 .cap h2 { font-size: var(--t7); }
-.cap:not(.primero) .txt { grid-template-columns: auto minmax(0, 5fr); }
-@media (min-width: 901px) { .cap h2 { white-space: nowrap; min-width: 54vw; } }
-@media (min-width: 1280px) { .cap h2 { min-width: 698px; } }
+.cap:not(.primero) .txt { top: var(--e32); display: block; width: fit-content; max-width: 640px; margin-left: var(--margen); background: #fff; border-radius: var(--radio-l); padding: var(--e24) var(--e32); }
 .cap p { font-size: var(--t4); line-height: 1.4; margin: var(--e8) 0 0; max-width: 40ch; }
 .cap .fine { font-size: var(--t1); max-width: none; margin-top: var(--e12); color: var(--ink); }
 .cap a:not(.btn) { color: var(--ink); }
@@ -108,7 +106,7 @@ a:hover { text-decoration-thickness: 2px; }
 .reads li h3 { font-size: var(--t5); margin: 0; }
 .reads li p { margin: 0; color: var(--soft); max-width: 40ch; }
 .valor { font-weight: 800; font-size: var(--t7); line-height: 1; letter-spacing: -.035em; text-align: right; font-variant-numeric: tabular-nums; }
-.valor s { color: #a98a8f; text-decoration-thickness: 3px; text-decoration-color: var(--tomato); }
+.valor s { color: var(--soft); text-decoration-thickness: 3px; text-decoration-color: var(--tomato); }
 .valor b { font-weight: inherit; }
 .valor span { display: block; font: 400 var(--t1)/1.35 Gabarito, Arial, sans-serif; letter-spacing: 0; color: var(--soft); margin-top: var(--e12); }
 .reads .fine { margin: var(--e24) 0 0; }
@@ -225,6 +223,7 @@ blockquote { margin: 0 0 var(--e16); padding: var(--e24) var(--e24); background:
   .mast nav a:not(.btn) { display: none; }
   .brand { ; }
   .cap .txt, .cap:not(.primero) .txt { grid-template-columns: minmax(0, 1fr); gap: var(--e8); padding: var(--e32) var(--lado) 0; }
+  .cap:not(.primero) .txt { top: var(--e16); width: auto; margin: 0 var(--lado); padding: var(--e24); }
   .cap.primero .txt { padding-top: var(--e64); }
   .cap h1 { font-size: var(--t7); }
   .cap h2 { font-size: var(--t6); }
