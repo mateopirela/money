@@ -1,6 +1,6 @@
 // Contacto uno a uno por señal: solo a una marca cuyo competidor directo hizo esta semana un cambio
 // de gravedad 3 que vimos en nuestros datos de nicho, y con ese hecho y su enlace en el mensaje.
-// Apagado de fábrica. Un mensaje y como mucho un recordatorio en la vida de cada marca.
+// Apagado de fábrica y sin proveedor de envío: Resend prohíbe el correo en frío. Un mensaje y como mucho un recordatorio en la vida de cada marca.
 import { addDays, esc, normEmail, sha, weekKey } from '../core/util.mjs';
 import { alert, call, dayOf, errName, listAll } from './deps.mjs';
 import { findContact } from './contacts.mjs';
@@ -25,6 +25,7 @@ const root = (host) => host.split('.').slice(-2).join('.');
 export function outreachBlockers({ outreach, email, postalAddress, baseUrl }) {
   const out = [];
   if (!outreach.enabled) out.push('disabled');
+  if (!outreach.transport) out.push('no_provider');
   if (!postalAddress) out.push('postal_address');
   if (!hostOf(outreach.from)) out.push('outreach_from');
   else if (root(hostOf(outreach.from)) === root(hostOf(email.from))) out.push('separate_domain');

@@ -11,7 +11,7 @@ const STALE_CLAIM_HOURS = 5 / 60;
 const IDEMPOTENCY_HOURS = 23; // Resend guarda la clave 24 h; se deja margen
 const MAX_AGE_HOURS = 7 * 24;
 const TRIES_PER_CALL = 3;
-const COMMERCIAL = new Set(['report', 'outreach']);
+const COMMERCIAL = new Set(['report']);
 const KINDS = new Set(['transactional', 'report', 'outreach']);
 const FINAL = new Set(['sent', 'failed']);
 
@@ -55,10 +55,11 @@ export const reportsPaused = (ctx, customer) => suppressionBlocks(ctx, normEmail
 // ---- Envío ----
 
 async function buildPayload(ctx, { to, subject, html, text, kind, headers = {} }) {
-  const { email, outreach, postalAddress, baseUrl } = ctx.config;
-  const from = kind === 'outreach' ? outreach.from : email.from;
-  if (kind === 'outreach' && !outreach.enabled) return { blocked: 'outreach_disabled' };
-  if (email.resendKey && !from) return { blocked: kind === 'outreach' ? 'no_outreach_from' : 'no_from' };
+  const { email, postalAddress, baseUrl } = ctx.config;
+  // Este módulo solo sabe enviar por Resend, cuya política prohíbe el correo no solicitado. No depende de ninguna variable.
+  if (kind === 'outreach') return { blocked: 'outreach_not_allowed_on_resend' };
+  const { from } = email;
+  if (email.resendKey && !from) return { blocked: 'no_from' };
   const h = {};
   for (const [k, v] of Object.entries(headers)) {
     if (/^(In-Reply-To|References|Auto-Submitted)$/.test(k)) h[k] = String(v).replace(/[\r\n]+/g, ' ').slice(0, 500);
@@ -225,8 +226,7 @@ export async function flushOutbox(ctx, { hasTime = () => true } = {}) {
     for (const doc of await listAll(ctx, 'outbox', { status })) {
       if (!hasTime()) return out;
       try {
-        // La captación en frío nunca sale acumulada: saltaría su tope diario.
-        if (doc.kind === 'outreach' && (status === 'dry_run' || !ctx.config.outreach.enabled)) continue;
+        if (doc.kind === 'outreach') continue; // nunca por Resend
         const why = staleReport(ctx, doc) ? 'old_week' : status === 'sending' || doc.uncertainSince ? null : await noLongerWanted(ctx, doc);
         if (why) {
           await ctx.store.update('outbox', doc.id, (cur) => (cur?.status === status ? { ...cur, status: 'failed', error: why, payload: null } : undefined));
@@ -234,7 +234,7 @@ export async function flushOutbox(ctx, { hasTime = () => true } = {}) {
           continue;
         }
         // Lo guardado sin clave puede no tener remitente.
-        const from = doc.kind === 'outreach' ? ctx.config.outreach.from : ctx.config.email.from;
+        const { from } = ctx.config.email;
         if (!doc.payload?.from && !from) continue;
         const c = await claim(ctx, doc.id, doc.payload && !doc.payload.from ? { payload: { ...doc.payload, from } } : null);
         if (!c.claimed) continue;

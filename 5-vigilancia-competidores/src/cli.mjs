@@ -87,7 +87,7 @@ export function preflight(c) {
     ['OWNER_ALERT_EMAIL', isEmail(c.email.ownerAlert), 'avisos al dueño (saldo, cuentas, legal)', false],
     ['STRIPE_PRICE_BUNDLE', c.stripe.priceBundle || !c.partnerCodes.length, 'el precio de $149 con código', false],
     ['ANTHROPIC_API_KEY', c.llm.key, 'textos pulidos y clasificación de correos (se usan textos fijos)', false],
-    ['OUTREACH_ENABLED + OUTREACH_FROM', c.outreach.enabled && c.outreach.from, 'contacto en frío; apagado hasta que el dueño lo apruebe', false],
+    ['Proveedor de contacto en frío', c.outreach.transport && c.outreach.enabled && c.outreach.from, 'contacto en frío; Resend no lo permite y falta conectar otro proveedor', false],
   ];
   return rows.map(([name, ok, affects, required]) => ({ name, ok: Boolean(ok), affects, required }));
 }

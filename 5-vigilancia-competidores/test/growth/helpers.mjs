@@ -17,6 +17,7 @@ export async function makeCtx({ env = LIVE_ENV, at = '2026-12-28T12:30:00Z', dep
     config: loadConfig(env), store: await sqliteStore(':memory:'), at: new Date(at), now() { return new Date(this.at); },
     fetch: async (u) => { throw new Error(`red no permitida: ${u}`); }, logs: [], mails: [], alerts: [],
   };
+  ctx.config.outreach.transport = 'prueba'; // el envío real aún no existe; aquí se prueba el resto del canal
   ctx.log = (event, data = {}) => ctx.logs.push({ event, ...data });
   ctx.now = ctx.now.bind(ctx);
   ctx.deps = {

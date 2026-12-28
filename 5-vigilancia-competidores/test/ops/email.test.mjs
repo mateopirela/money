@@ -78,14 +78,12 @@ test('informes y captación llevan baja en un clic y dirección; sin dirección 
   assert.equal((await sendEmail(bare.ctx, mail({ key: 'k2' }))).status, 'sent');
 });
 
-test('captación: apagada no sale; encendida usa su propio remitente', async () => {
-  const off = await world();
-  assert.equal((await sendEmail(off.ctx, mail({ kind: 'outreach' }))).reason, 'outreach_disabled');
-  const on = await world({ env: { OUTREACH_ENABLED: 'true' } });
-  assert.equal((await sendEmail(on.ctx, mail({ kind: 'outreach' }))).reason, 'no_outreach_from');
-  on.ctx.config.outreach.from = 'Sam <sam@other.com>';
-  assert.equal((await sendEmail(on.ctx, mail({ kind: 'outreach' }))).status, 'sent');
-  assert.equal(on.mails[0].from, 'Sam <sam@other.com>');
+test('captación: nunca sale por Resend, ni activada ni acumulada', async () => {
+  const w = await world({ env: { OUTREACH_ENABLED: 'true', OUTREACH_FROM: 'Sam <sam@other.com>' } });
+  assert.equal((await sendEmail(w.ctx, mail({ kind: 'outreach' }))).reason, 'outreach_not_allowed_on_resend');
+  await w.ctx.store.put('outbox', 'viejo', { kind: 'outreach', status: 'retry', nextAttemptAt: '2020-01-01T00:00:00Z', createdAt: w.ctx.now().toISOString(), payload: { from: 'sam@other.com', to: ['a@b.com'] } });
+  await flushOutbox(w.ctx);
+  assert.equal(w.requests.length, 0);
 });
 
 test('la baja frena informes y no lo transaccional; un rebote frena todo', async () => {

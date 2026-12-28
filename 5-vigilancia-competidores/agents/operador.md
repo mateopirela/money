@@ -43,7 +43,7 @@ En la nube de Claude, exporta antes `NODE_USE_ENV_PROXY=1`: sin eso Node no pasa
 
 - Cambiar precios, planes o la política de devoluciones.
 - Añadir saldo a treg, comprar nada o tocar cobros en Stripe.
-- Activar el contacto en frío (`OUTREACH_ENABLED`), subir su límite o reanudarlo tras un freno.
+- Activar el contacto en frío (`OUTREACH_ENABLED`; además necesita un proveedor distinto de Resend, que lo prohíbe), subir su límite o reanudarlo tras un freno.
 - Enviar correo o mensajes por fuera del sistema. Tampoco escribir a un cliente con una herramienta tuya.
 - Mostrar datos personales. Este repositorio es público: ni correos, ni nombres, ni tiendas de clientes, ni enlaces firmados en registros, commits, pull requests o resúmenes. Para referirte a un cliente usa su id `cus_…`.
 - Mostrar valores de variables o claves.

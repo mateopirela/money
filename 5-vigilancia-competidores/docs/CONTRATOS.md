@@ -68,7 +68,7 @@ refundLastCharge(ctx, customer) -> { amount } | null ; closeDuplicateSubscriptio
 // growth/niches.mjs
 runNicheWeek(ctx) -> resumen  ; nichePages(ctx): datos para /reports, /reports/{slug} y /reports/{slug}/{week}
 // growth/outreach.mjs
-runOutreachDay(ctx) -> resumen    // no hace nada si config.outreach.enabled es false
+runOutreachDay(ctx) -> resumen    // no hace nada si config.outreach.enabled es false o falta outreach.transport (Resend prohíbe el correo en frío)
 // growth/routes.mjs
 handleGrowthRequest(ctx, Request, layout) -> Response | null   // web/app.mjs la llama; layout({title, description, body, canonical, jsonLd}) -> html
 ```

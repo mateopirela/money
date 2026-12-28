@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { loadConfig } from '../../src/core/config.mjs';
 import { sha } from '../../src/core/util.mjs';
 import { findContact, publishedRoleAddress } from '../../src/growth/contacts.mjs';
 import { composeOutreach, outreachBlockers, recordOutcome, runOutreachDay, stopReason } from '../../src/growth/outreach.mjs';
@@ -28,6 +29,13 @@ test('apagado o a medio configurar: ni gasta ni escribe', async () => {
   }
   const ctx = await makeCtx({ env: { ...LIVE_ENV, OUTREACH_FROM: 'x@mail.rivalmonday.com' } });
   assert.deepEqual(outreachBlockers(ctx.config), ['separate_domain']);
+});
+
+test('con todas las variables puestas tampoco escribe mientras no haya proveedor que admita correo en frío', async () => {
+  const ctx = await ready({ deps: { tregCall: async () => assert.fail('no debía gastar') } });
+  ctx.config.outreach = loadConfig(LIVE_ENV).outreach;
+  const r = await runOutreachDay(ctx);
+  assert.deepEqual([r.status, r.blockers, ctx.mails.length], ['not_ready', ['no_provider'], 0]);
 });
 
 test('sin cambio de gravedad 3 esta semana no se escribe a nadie', async () => {

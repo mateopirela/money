@@ -34,7 +34,7 @@ npm run -s cli -- demo --store nativepet.com --rivals zestypaws.com --out inform
 4. Stripe: precios de $199 y $149, webhook y cancelar la suscripción al agotar reintentos.
 5. Resend: dominio verificado, recepción activada y webhook. Además, una dirección postal real, que exige la ley de EE. UU.
 6. Leer y aprobar `/terms` y `/privacy`, incluida la devolución automática en 7 días.
-7. Decidir si se activa el contacto en frío. Está apagado.
+7. Nada con el contacto en frío: está apagado y no puede enviar, porque Resend lo prohíbe. Si lo quieres, hay que conectar antes otro proveedor.
 8. Crear la rutina diaria con `agents/operador.md`.
 
 El detalle de cada paso está en [docs/OPERACION.md](docs/OPERACION.md). Además: [captación](docs/CAPTACION.md) y [contratos entre módulos](docs/CONTRATOS.md).

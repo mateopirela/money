@@ -39,6 +39,7 @@ export function loadConfig(env = process.env) {
     outreach: {
       enabled: env.OUTREACH_ENABLED === 'true', // apagado hasta que Mateo lo apruebe
       dailyMax: Math.min(num(env.OUTREACH_DAILY_MAX, 5), 10),
+      transport: null, // Resend prohíbe el correo en frío y aún no hay otro proveedor: el canal no puede enviar
       from: env.OUTREACH_FROM || '', // dominio aparte del que envía los informes
     },
     partnerCodes: list(env.PARTNER_CODES), // códigos del producto 3 con precio de $149

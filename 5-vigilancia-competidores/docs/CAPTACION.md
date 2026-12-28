@@ -5,7 +5,7 @@ Cuatro vías, todas en `src/growth`. El ciclo diario de `ops` lanza `runNicheWee
 | Vía | Dónde | Estado de fábrica | Coste |
 |---|---|---|---|
 | Informes públicos por nicho | `/reports`, RSS en `/reports/feed.xml` y `/reports/{nicho}/feed.xml` | encendida | unos $0.012 por nicho y semana; tope $0.04 |
-| Contacto por señal | `outreach.mjs` | **apagada** | hasta unos $0.01 por marca buscada |
+| Contacto por señal | `outreach.mjs` | **apagada, sin proveedor** | hasta unos $0.01 por marca buscada |
 | Clientes del producto 3 | `/ads-clients?code=CODIGO` | encendida si hay `PARTNER_CODES` | $0 |
 | Socios (agencias) | `/partners` | encendida, sin pagos | $0 |
 
@@ -20,7 +20,9 @@ Cuatro vías, todas en `src/growth`. El ciclo diario de `ops` lanza `runNicheWee
 
 ## Contacto por señal
 
-Exige, además de tu sí: `OUTREACH_ENABLED=true`, `OUTREACH_FROM` en un dominio distinto del de los informes, `POSTAL_ADDRESS`, `RESEND_API_KEY`, `EMAIL_REPLY_TO`, `EMAIL_WEBHOOK_SECRET` y `BASE_URL` con https. Si falta algo, no gasta ni escribe.
+**Hoy no puede enviar, aunque se active.** Los correos del producto salen por Resend, y su [política de uso](https://resend.com/legal/acceptable-use) prohíbe el correo no solicitado: usarlo aquí podría costar la cuenta que entrega los informes. `src/ops/email.mjs` lo rechaza siempre. Para abrir el canal hay que conectar otro proveedor que lo admita, con su propio envío y su aviso de rebotes y quejas, y poner su nombre en `outreach.transport` (`src/core/config.mjs`). Las otras tres vías no usan correo en frío.
+
+Con ese proveedor, exige además de tu sí: `OUTREACH_ENABLED=true`, `OUTREACH_FROM` en un dominio distinto del de los informes, `POSTAL_ADDRESS`, `RESEND_API_KEY`, `EMAIL_REPLY_TO`, `EMAIL_WEBHOOK_SECRET` y `BASE_URL` con https. Si falta algo, no gasta ni escribe.
 
 - Solo escribe a una marca del nicho si otra hizo esa semana un cambio de gravedad 3. Un mismo hecho llega como mucho a 2 marcas. De lunes a viernes, `OUTREACH_DAILY_MAX` al día (5; máximo 10), recordatorios incluidos.
 - Un recordatorio entre 5 y 21 días después. Luego, nunca más a esa empresa.
