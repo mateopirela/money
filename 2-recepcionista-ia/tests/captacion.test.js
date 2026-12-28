@@ -9,7 +9,7 @@ import { revisarContenido, topeDelDia, cupoHoy } from '../src/captacion/guardas.
 import { huella, suprimir, suprimido, tokenBaja, gastoMesUsd } from '../src/captacion/comun.js';
 import { filtrarOferta, enHorario } from '../src/captacion/reglas.js';
 import { perfilDesde } from '../src/captacion/roles.js';
-import { sinCita, reglaRapida, leerBuzon } from '../src/captacion/entrantes.js';
+import { sinCita, reglaRapida, leerBuzon, aplicarRespuesta } from '../src/captacion/entrantes.js';
 import { registrarInteres, leadPorToken, leadPorCodigo, rutasSeo, embudo } from '../src/captacion/index.js';
 import { comparar, decidir, aprender } from '../src/captacion/metricas.js';
 import { GUIAS, revisarGuia, recibirGuia, guiaVigente } from '../src/captacion/seo.js';
@@ -415,9 +415,10 @@ test('registrarInteres: un solo correo, para la secuencia y no sirve para bombar
 });
 
 test('guías y socios: páginas públicas, fuentes y formulario', async () => {
-  const p = await montarCap();
-  assert.equal(rutasSeo().length, GUIAS.length + 2);
-  for (const r of rutasSeo()) {
+  const p = await montarCap({ env: { SOCIOS_ACTIVO: 'si' } });
+  assert.ok(!rutasSeo({}).includes('/partners'));
+  assert.equal(rutasSeo(p.ctx.config).length, GUIAS.length + 2);
+  for (const r of rutasSeo(p.ctx.config)) {
     const x = await p.pedir('GET', r); assert.equal(x.estado, 200, r); assert.match(x.cuerpo, /<h1>/); assert.doesNotMatch(x.cuerpo, /undefined|\{(mensual|marca|instalacion|minutos|prueba)\}|<script/);
   }
   for (const g of GUIAS) { assert.ok(g.fuentes.length || g.propio, g.slug); assert.ok(g.descripcion.length <= 170, g.slug); assert.ok(g.fuentes.every((f) => f.url.startsWith('https://') && f.cita)); }
@@ -471,5 +472,42 @@ test('señal de reserva: fichas abiertas 24 horas', async () => {
   await investigar(p.ctx); await trabajar(p.ctx); await contactar(p.ctx);
   const l = await p.ctx.db.una('select * from leads');
   assert.equal(l.estado, 'con_contacto'); assert.ok(hechosDe(l).some((h) => h.id === 'abierto_24h'));
+  await p.cerrar();
+});
+
+const correoDe = (uid, o) => ({ cabeceras: {}, autenticacion: {}, html: null, rebote: null, uid, id: `<m${uid}@x.example>`, asunto: 'Re: hello', ...o });
+const conBuzon = (p, ms) => { p.ctx.buzon.leer = async (d) => ({ posicion: { validez: '1', uid: 99 }, mensajes: ms.filter((m) => m.uid > (d?.uid ?? 0)) }); };
+
+test('baja desde otra dirección o por una lista: se reconoce y calla a la empresa', async () => {
+  const p = await montarCap(), a = await listo(p), b = await listo(p);
+  await enviarUno(p.ctx, a.id); await enviarUno(p.ctx, b.id);
+  await p.ctx.db.filas(`update envios set proveedor_id='<orig@out.example.com>' where id=$1`, [a.id]);
+  conBuzon(p, [correoDe(5, { de: 'dana.personal@gmail.com', texto: 'Unsubscribe me', cabeceras: { 'in-reply-to': '<orig@out.example.com>' } }),
+    correoDe(6, { de: b.l.email, texto: 'Unsubscribe. Do not contact us again.', cabeceras: { precedence: 'list' } })]);
+  await leerBuzon(p.ctx);
+  for (const x of [a, b]) { assert.equal(await estadoLead(p, x.l.id), 'baja'); assert.ok(await suprimido(p.ctx.db, x.l.email)); }
+  await p.cerrar();
+});
+
+test('buzón: un emoji cortado o un correo que falla no tapan las bajas; sin leer el buzón no se envía', async () => {
+  const p = await montarCap(), { l, id } = await listo(p); await enviarUno(p.ctx, id);
+  conBuzon(p, [correoDe(5, { de: 'x@someone.example', texto: `${'a'.repeat(3999)}\u{1F600} hola` }),
+    { ...correoDe(6, { de: 'y@someone.example' }), get texto() { throw new Error('ilegible'); } }, correoDe(7, { de: l.email, texto: 'Unsubscribe' })]);
+  await assert.rejects(leerBuzon(p.ctx)); await assert.rejects(leerBuzon(p.ctx)); await leerBuzon(p.ctx);
+  assert.ok(await suprimido(p.ctx.db, l.email));
+  await p.ctx.db.filas(`insert into rutinas (nombre, ultima, ultima_ok) values ('captacion-buzon',$1,$2)`, [p.ctx.ahora(), new Date(p.ctx.ahora().getTime() - 2 * 3600000)]);
+  assert.equal((await enviar(p.ctx)).omitida, 'buzon_sin_leer');
+  await p.cerrar();
+});
+
+test('contestación: si se cae tras enviar, no se manda dos veces', async () => {
+  const p = await montarCap(), { l, id } = await listo(p); await enviarUno(p.ctx, id);
+  conBuzon(p, [correoDe(5, { de: l.email, texto: 'How much is it?' })]); await leerBuzon(p.ctx);
+  const f = await p.ctx.db.una('select * from respuestas'), r = { clasificacion: 'question', respuesta: 'Hi Dana, the setup is $299 and then $297 per month after a trial that asks for a card.', volver: null };
+  const filas = p.ctx.db.filas; let roto = true;
+  p.ctx.db.filas = async (q, v) => { if (roto && /set clasificacion=\$2, estado=\$3/.test(q)) { roto = false; throw new Error('conexión perdida'); } return filas(q, v); };
+  const n = p.correos().length;
+  await assert.rejects(aplicarRespuesta(p.ctx, f, r)); await aplicarRespuesta(p.ctx, f, r);
+  assert.equal(p.correos().length, n + 1);
   await p.cerrar();
 });

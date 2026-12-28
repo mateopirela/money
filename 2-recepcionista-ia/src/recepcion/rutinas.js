@@ -1,6 +1,6 @@
 // Trabajo periódico. Todo se puede repetir: los avisos llevan clave y las compras, clave de idempotencia.
 import { local, zonaValida } from './agenda.js';
-import { asegurarLineaDemo, aprovisionarCliente, leerNumero, liberarLinea, ponerCredito, sincronizarLinea, USD_NUMERO } from './aprovisionar.js';
+import { asegurarLineaDemo, aprovisionarCliente, leerNumero, liberarLinea, ponerCredito, sincronizarLinea, USD_NUMERO, numeroPerdido } from './aprovisionar.js';
 import { alertar, avisarDueno, urlPanel, lista, obtenerCliente, USD_MINUTO } from './comun.js';
 import { instruccionesDesvio } from './desvio.js';
 import { avisarCita, avisarRecado, invocar, REINTENTABLES } from './habilidades.js';
@@ -28,6 +28,9 @@ async function aprovisionarPendientes(ctx) {
     ...(await ctx.db.filas(`select l.* from lineas l left join clientes c on c.id=l.cliente_id where l.estado='activa' and (l.tipo='demo' or c.estado in ('prueba','activo'))`))
       .map((l) => ({ id: l.id, hacer: async () => (await sincronizarLinea(ctx, l, l.cliente_id ? await obtenerCliente(ctx, l.cliente_id) : null)).cambios })),
   ];
+  if (await ctx.ajuste('demo_activa', false) !== true) { // demo apagada: el número se conserva hasta que vence
+    for (const l of await ctx.db.filas(`select * from lineas where tipo='demo' and estado<>'liberada' and renueva_el < $1`, [ctx.ahora()])) tareas.push({ id: l.id, hacer: () => liberarLinea(ctx, l, null) });
+  }
   if (await ctx.ajuste('demo_activa', false) === true && !await ctx.db.una(`select 1 as x from lineas where tipo='demo' and estado='activa'`)) tareas.push({ id: 'demo', hacer: () => asegurarLineaDemo(ctx) });
   return cadaUno(tareas, (t) => t.hacer());
 }
@@ -55,8 +58,10 @@ async function procesarEventos(ctx) {
 async function cerrarLlamadas(ctx) {
   // Solo dos días atrás: más allá, una transcripción vacía es la limpieza por retención.
   const filas = await ctx.db.filas(`select * from llamadas where creado > $1 and ((estado='en_curso' and creado < $2)
-    or (estado='completada' and creado < $3 and (duracion_s is null or (transcripcion is null and duracion_s > 0)))) order by creado limit 40`, [hace(ctx, 2 * DIA), hace(ctx, 20 * MIN), hace(ctx, MIN)]);
+    or (estado='completada' and creado < $3 and (duracion_s is null or (transcripcion is null and duracion_s > 0)) and revisiones < 12)) order by revisada nulls first, creado limit 40`, [hace(ctx, 2 * DIA), hace(ctx, 20 * MIN), hace(ctx, MIN)]);
   return cadaUno(filas, async (f) => {
+    // Las que nunca tendrán transcripción (robots, cuelgues) no pueden tapar a las demás.
+    await ctx.db.filas('update llamadas set revisiones=revisiones+1, revisada=$2 where id=$1', [f.id, ctx.ahora()]);
     const linea = await ctx.db.una('select * from lineas where id=$1', [f.linea_id]);
     const { datos } = await ctx.treg.llamar('agentline.calls.get', { query: { call_id: f.id }, clienteId: f.cliente_id ?? undefined });
     const ll = { ...leerLlamada(datos?.call ?? datos ?? {}), id: f.id };
@@ -130,7 +135,7 @@ const creditoLineas = async (ctx) => {
     const usd = Math.min(20, Math.max(1, Math.ceil(objetivo - queda)));
     try { await ponerCredito(ctx, l, usd, 'uso'); return true; } catch (e) {
       const dia = ctx.ahora().toISOString().slice(0, 10);
-      await alertar(ctx, { clave: `credito:${l.id}:${dia}`, tipo: 'credito_linea', gravedad: cliente ? 'alta' : 'media', clienteId: l.cliente_id,
+      await alertar(ctx, { clave: `credito:${l.id}:${dia}`, tipo: 'credito_linea', gravedad: cliente ? 'alta' : 'media', necesitaDueno: Boolean(cliente) && queda < 1, clienteId: l.cliente_id,
         texto: `No se pudo reponer crédito en ${l.id}. Quedan $${queda.toFixed(2)}; por debajo de $0.12 se rechazan llamadas. ${e.message}` });
       throw e;
     }
@@ -148,15 +153,16 @@ const renovarNumeros = async (ctx) => {
       if (!actual) throw new Error('AgentLine no devolvió renews_at');
       let nueva = actual;
       if (new Date(actual) <= hace(ctx, -3 * DIA)) {
-        const r = await ctx.treg.llamar('agentline.numbers.renew', { ...op, metodo: 'POST', maxUsd: USD_NUMERO, idem: `renovar:${l.numero_id}:${new Date(actual).getTime()}`, datos: { current_renews_at: actual } });
+        const r = await ctx.treg.llamar('agentline.numbers.renew', { ...op, metodo: 'POST', maxUsd: USD_NUMERO, critico: Boolean(l.cliente_id), idem: `renovar:${l.numero_id}:${new Date(actual).getTime()}`, datos: { current_renews_at: actual } });
         nueva = r.pendiente ? null : r.datos?.renews_at ?? leerNumero((await ctx.treg.llamar('agentline.numbers.get', op)).datos).renueva;
         if (!nueva || new Date(nueva) <= new Date(actual)) throw new Error('La renovación no movió la fecha');
       }
       await ctx.db.filas('update lineas set renueva_el=$2 where id=$1', [l.id, new Date(nueva)]);
       return true;
     } catch (e) {
-      await alertar(ctx, { clave: `renovar:${l.numero_id}:${ctx.ahora().toISOString().slice(0, 10)}`, tipo: 'renovacion', gravedad: 'alta', clienteId: l.cliente_id,
+      await alertar(ctx, { clave: `renovar:${l.numero_id}:${ctx.ahora().toISOString().slice(0, 10)}`, tipo: 'renovacion', gravedad: 'alta', necesitaDueno: Boolean(l.cliente_id), clienteId: l.cliente_id,
         texto: `No se pudo renovar ${l.id}; vence el ${new Date(l.renueva_el).toISOString().slice(0, 10)}. ${e.message}` });
+      if (new Date(l.renueva_el) < ctx.ahora() && await numeroPerdido(ctx, l)) return true;
       throw e;
     }
   });

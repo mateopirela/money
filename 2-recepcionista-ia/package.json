@@ -9,7 +9,7 @@
     "start": "node src/servidor.js",
     "migrar": "node src/nucleo/migrar.js",
     "op": "node src/operador/cli.js",
-    "test": "node --test --test-concurrency=2 \"tests/*.test.js\""
+    "test": "node --test --test-concurrency=4 \"tests/*.test.js\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

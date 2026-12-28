@@ -104,7 +104,7 @@ async function comprarNumero(ctx, l, cliente) {
 export async function ponerCredito(ctx, l, usd, motivo) {
   const d = l.detalle, p = d.credito_pendiente ?? { clave: motivo === 'alta' ? `${l.numero_id}:alta` : `${l.numero_id}:${motivo}-${(d.recargas ?? 0) + 1}`, usd };
   if (!d.credito_pendiente) await anotarLinea(ctx, l.id, { credito_pendiente: p });
-  sinResolver(await ctx.treg.llamar('agentline.numbers.inbound_credit.add', { metodo: 'PUT', query: { number_id: l.numero_id }, maxUsd: p.usd, clienteId: l.cliente_id ?? undefined,
+  sinResolver(await ctx.treg.llamar('agentline.numbers.inbound_credit.add', { esencial: Boolean(l.cliente_id), metodo: 'PUT', query: { number_id: l.numero_id }, maxUsd: p.usd, clienteId: l.cliente_id ?? undefined,
     idem: `credito:${p.clave}`, datos: { increase_by_usd: p.usd, idempotency_key: p.clave } }));
   await anotarLinea(ctx, l.id, { credito_pendiente: null, recargas: (d.recargas ?? 0) + 1 });
   return p.usd;
@@ -113,7 +113,7 @@ export async function ponerCredito(ctx, l, usd, motivo) {
 async function avisarAlta(ctx, l, cliente) {
   const panel = urlPanel(ctx), d = l.numero.slice(2), legible = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
   await avisarDueno(ctx, cliente, { clave: `alta:${l.numero_id}`, lineaId: l.id, asunto: `Your AI receptionist is ready: ${legible}`,
-    texto: `Your receptionist number is ${legible}.\n\nKeep giving customers your usual business number. One step is left, and only you can do it.\n\n${instruccionesDesvio(l.numero)}\n\nWe will email you as soon as the first call reaches your receptionist.\n\nYour panel (hours, services, prices, calls): ${panel}`,
+    texto: `Your receptionist number is ${legible}.${l.detalle.numero_anterior && l.detalle.numero_anterior !== l.numero ? ` It replaces ${l.detalle.numero_anterior}, which no longer works: forward your calls to the new one.` : ''}\n\nKeep giving customers your usual business number. One step is left, and only you can do it.\n\n${instruccionesDesvio(l.numero)}\n\nWe will email you as soon as the first call reaches your receptionist.\n\nYour panel (hours, services, prices, calls): ${panel}`,
     textoSms: `${ctx.config.marca}: your AI receptionist number is ${legible}. Next step: forward unanswered calls to it. Steps are in your email. Urgent calls will be texted here. Reply STOP to opt out.` });
 }
 
@@ -156,6 +156,15 @@ export async function aprovisionarCliente(ctx, clienteId) {
   const l = await ctx.db.una('select id from lineas where cliente_id=$1', [clienteId]);
   await anotarLinea(ctx, l.id, { liberar: false });
   return completarLinea(ctx, l.id, cliente);
+}
+
+/** Si AgentLine ya no tiene el número vencido, deja la línea lista para comprar otro. Devuelve true si lo había perdido. */
+export async function numeroPerdido(ctx, l) {
+  const { datos } = await ctx.treg.llamar('agentline.numbers.list', { clienteId: l.cliente_id ?? undefined });
+  if (buscarLista(datos).some((n) => leerNumero(n).id === l.numero_id && !['released', 'inactive', 'cancelled'].includes(n.status))) return false;
+  await ctx.db.filas(`update lineas set estado='creando', numero_id=null, numero=null, renueva_el=null, detalle = detalle || $2::jsonb where id=$1`,
+    [l.id, JSON.stringify({ numero_anterior: l.numero, alta: (l.detalle.alta ?? 1) + 1, credito_pendiente: null, sin_prefijo: null })]);
+  return true;
 }
 
 /** Publica el perfil actual en la voz. Las llamadas en curso siguen con el anterior. */

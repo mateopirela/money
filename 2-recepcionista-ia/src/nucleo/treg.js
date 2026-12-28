@@ -9,10 +9,11 @@ const PROHIBIDAS = [/^agentline\.calls\.create/, /\.calls\.create$/];
 export function crearTreg(ctx) {
   const { config, db } = ctx;
 
-  async function gastadoMicro(desde, clienteId) {
+  async function gastadoMicro(desde, clienteId, soloDiscrecional = false) {
     const r = await db.una(
       `select coalesce(sum(micro_usd),0)::bigint as t from gasto where proveedor='treg' and creado >= $1
-       and ($2::text is null or cliente_id = $2)`, [desde, clienteId ?? null]);
+       and ($2::text is null or cliente_id = $2)
+       and not ($3 and cliente_id is not null and concepto in ('agentline.numbers.renew','agentline.numbers.inbound_credit.add'))`, [desde, clienteId ?? null, soloDiscrecional]);
     return Number(r.t);
   }
 
@@ -25,11 +26,12 @@ export function crearTreg(ctx) {
    * @param {number} o.maxUsd coste máximo de ESTA llamada; 0 = debe ser gratis
    * @param {string} [o.clienteId] etiqueta de cliente
    * @param {string} [o.idem] clave de idempotencia; obligatoria si cuesta dinero o tiene efectos
-   * @param {boolean} [o.critico] salta el tope diario y mensual (solo avisos de urgencia)
+   * @param {boolean} [o.critico] salta el tope diario y mensual (avisos de urgencia y renovar el número de quien paga)
+   * @param {boolean} [o.esencial] salta solo el diario: crédito de llamadas de clientes, ya acotado por sus minutos y su tope mensual
    * @returns {Promise<{datos:any, costeUsd:number, callId:string|null, vacio:boolean}>}
    */
   async function llamar(herramienta, o = {}) {
-    const { metodo = 'GET', query = {}, datos, maxUsd = 0, clienteId, idem, critico = false, tiempoMs = 30000 } = o;
+    const { metodo = 'GET', query = {}, datos, maxUsd = 0, clienteId, idem, critico = false, esencial = false, tiempoMs = 30000 } = o;
     if (PROHIBIDAS.some((p) => p.test(herramienta))) {
       throw new ErrorTreg('Las llamadas salientes con voz de IA están prohibidas en este producto', { codigo: 'prohibida' });
     }
@@ -41,7 +43,7 @@ export function crearTreg(ctx) {
       if (!critico) {
         const ahora = ctx.ahora();
         const dia = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate()));
-        if (await gastadoMicro(dia) + maxUsd * 1e6 > config.topeTregDiarioUsd * 1e6) {
+        if (!esencial && await gastadoMicro(dia, null, true) + maxUsd * 1e6 > config.topeTregDiarioUsd * 1e6) {
           throw new ErrorTreg('Tope diario de treg alcanzado', { codigo: 'tope_diario' });
         }
         if (clienteId) {

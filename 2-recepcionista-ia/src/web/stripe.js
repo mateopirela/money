@@ -39,8 +39,13 @@ export async function stripe(ctx, metodo, ruta, datos, idem) {
 
 // Deja un hallazgo para la vigilancia del operador (lee el ajuste alertas_operador).
 export async function alertar(ctx, clave, mensaje, gravedad = 'aviso', extra = {}) {
-  const lista = ((await ctx.ajuste('alertas_operador', [])) ?? []).filter((x) => x.clave !== clave);
-  await ctx.fijarAjuste('alertas_operador', [...lista.slice(-49), { clave, mensaje, gravedad, creado: ctx.ahora().toISOString(), ...extra }]);
+  await ctx.db.tx(async (t) => {
+    await t.filas(`insert into ajustes (clave, valor) values ('alertas_operador','[]') on conflict do nothing`);
+    const { valor } = await t.una(`select valor from ajustes where clave='alertas_operador' for update`);
+    const lista = (Array.isArray(valor) ? valor : []).filter((x) => x?.clave !== clave).slice(-199);
+    await t.filas(`update ajustes set valor=$1, actualizado=$2 where clave='alertas_operador'`,
+      [JSON.stringify([...lista, { clave, mensaje, gravedad, creado: ctx.ahora().toISOString(), ...extra }]), ctx.ahora()]);
+  });
 }
 
 const clientePorId = (ctx, id) => ctx.db.una('select * from clientes where id=$1', [id]);
@@ -110,7 +115,7 @@ function estadoPara(ctx, c, sub, impagoDesde) {
 }
 
 /** Lee la suscripción en Stripe y deja al cliente en el estado que corresponde. Repetible. */
-export async function sincronizar(ctx, subId, clienteId = null) {
+export async function sincronizar(ctx, subId, clienteId = null, intento = 1) {
   const sub = await stripe(ctx, 'GET', `subscriptions/${encodeURIComponent(subId)}`);
   let c = await ctx.db.una('select * from clientes where stripe_suscripcion=$1', [sub.id]);
   if (!c) c = await clientePorId(ctx, sub.metadata?.cliente_id ?? clienteId);
@@ -119,7 +124,7 @@ export async function sincronizar(ctx, subId, clienteId = null) {
     if (!VIVAS.includes(sub.status)) return { antigua: true };
     if (['prueba', 'activo', 'pausado'].includes(c.estado)) { // pagó dos veces: se queda la primera
       await stripe(ctx, 'DELETE', `subscriptions/${sub.id}`);
-      await alertar(ctx, `stripe:doble:${sub.id}`, `El cliente ${c.id} abrió dos suscripciones; se canceló la segunda. Revisar si hubo cobro que devolver.`, 'critica', { clienteId: c.id });
+      await alertar(ctx, `stripe:doble:${sub.id}`, `El cliente ${c.id} abrió dos suscripciones; se canceló la segunda. Revisar en Stripe si hubo cobro que devolver.`, 'critica', { clienteId: c.id, necesitaDueno: true });
       return { duplicada: true };
     }
   } else if (c.estado === 'cancelado' && c.stripe_suscripcion === sub.id && sub.status !== 'canceled') return { terminada: true }; // en Stripe cancelar es definitivo
@@ -136,17 +141,21 @@ export async function sincronizar(ctx, subId, clienteId = null) {
   // Solo quien consigue cambiar el estado ejecuta sus efectos, aunque lleguen dos eventos a la vez.
   const cambio = await ctx.db.una(
     `update clientes set estado=$3, stripe_cliente=$4, stripe_suscripcion=$5, prueba_hasta=$6, periodo_desde=$7, periodo_hasta=$8, cancela_el=$9, impago_desde=$10,
-       stripe_revisado=$11, actualizado=case when estado <> $3 then $11 else actualizado end where id=$1 and estado=$2 returning id`,
+       stripe_revisado=$11, stripe_sesion_url=null, actualizado=case when estado <> $3 then $11 else actualizado end where id=$1 and estado=$2 returning id`,
     [c.id, c.estado, estado, sub.customer, sub.id, seg(sub.trial_end), seg(p.current_period_start), seg(p.current_period_end), cancela, impago, ahora]);
-  if (!cambio) return { concurrente: true };
+  if (!cambio) { // otro evento cambió el estado mientras tanto: se vuelve a leer
+    if (intento >= 4) throw new Error(`Cambios a la vez en el cliente ${c.id}`);
+    return sincronizar(ctx, subId, clienteId, intento + 1);
+  }
+  const antes = c.estado;
   c = await clientePorId(ctx, c.id);
-  return { estado, cliente: c };
+  return { estado, antes, cliente: c };
 }
 
 // Lo que ocurre al entrar en cada estado. Un fallo de teléfono nunca devuelve error a Stripe: lo repiten las rutinas.
-async function efectos(ctx, antes, r) {
-  if (!r.cliente || antes === r.estado) return;
-  const c = r.cliente;
+async function efectos(ctx, r) {
+  if (!r.cliente || r.antes === r.estado) return;
+  const c = r.cliente, { antes } = r;
   if (['prueba', 'activo'].includes(r.estado) && !['prueba', 'activo'].includes(antes)) {
     if (c.lead_id) await ctx.db.filas(`update leads set estado='cliente', actualizado=$2 where id=$1`, [c.lead_id, ctx.ahora()]);
     if (antes === 'pausado') await avisarPorCorreo(ctx, c, `reanudado:${c.stripe_suscripcion}:${fecha(ctx.ahora())}`, 'Payment received, your line is coming back on',
@@ -176,9 +185,8 @@ const bienvenida = (ctx, c) => {
 };
 
 export async function sincronizarYActuar(ctx, subId, clienteId) {
-  const previo = await ctx.db.una('select estado from clientes where stripe_suscripcion=$1 or id=$2 order by (stripe_suscripcion=$1) desc nulls last limit 1', [subId, clienteId ?? '']);
   const r = await sincronizar(ctx, subId, clienteId);
-  await efectos(ctx, previo?.estado ?? 'pendiente_pago', r);
+  await efectos(ctx, r);
   return r;
 }
 
@@ -286,7 +294,7 @@ async function procesar(ctx, ev) {
       return;
     }
     case 'charge.dispute.created':
-      return alertar(ctx, `stripe:disputa:${o.id}`, `Disputa de cobro ${o.id} por ${usd((o.amount ?? 0) / 100)} (${o.reason ?? 'sin motivo'}). Hay que responder en Stripe antes de ${o.evidence_details?.due_by ? seg(o.evidence_details.due_by).toISOString().slice(0, 10) : 'la fecha límite'}.`, 'critica', { disputa: o.id, cargo: o.charge });
+      return alertar(ctx, `stripe:disputa:${o.id}`, `Disputa de cobro ${o.id} por ${usd((o.amount ?? 0) / 100)} (${o.reason ?? 'sin motivo'}). Hay que responder en Stripe antes de ${o.evidence_details?.due_by ? seg(o.evidence_details.due_by).toISOString().slice(0, 10) : 'la fecha límite'}.`, 'critica', { disputa: o.id, cargo: o.charge, necesitaDueno: true });
   }
 }
 

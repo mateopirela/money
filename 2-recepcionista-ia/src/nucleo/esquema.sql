@@ -210,5 +210,7 @@ create table if not exists guias (                                            --
 create index if not exists guias_slug on guias (slug, creado desc);
 -- recepcion
 alter table lineas add column if not exists bloqueada_hasta timestamptz;
+alter table llamadas add column if not exists revisiones integer not null default 0;
+alter table llamadas add column if not exists revisada timestamptz;
 create index if not exists eventos_por_llamada on eventos_externos ((payload->>'call_id')) where origen = 'habilidad';
 create index if not exists eventos_por_repetir on eventos_externos (creado) where estado <> 'procesado';

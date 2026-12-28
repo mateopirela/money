@@ -132,7 +132,7 @@ export const rutas = [
   // /demo no se bloquea aquí: para que un buscador obedezca el noindex tiene que poder leerlo.
   ['GET', '/robots.txt', (ctx) => ({ texto: `User-agent: *\nDisallow: /panel\nDisallow: /cancel\nDisallow: /start/\nSitemap: ${ctx.config.urlPublica}/sitemap.xml\n` })],
   ['GET', '/sitemap.xml', async (ctx) => {
-    const seo = await vecinos.rutasSeo();
+    const seo = await vecinos.rutasSeo(ctx.config);
     const todas = [...new Set(['/', '/start', '/terms', '/privacy', '/ai-disclosure', ...seo.map((r) => (typeof r === 'string' ? r : r.ruta))])];
     return { texto: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${todas.map((r) => `<url><loc>${e(ctx.config.urlPublica + r)}</loc></url>`).join('\n')}\n</urlset>\n`, cabeceras: { 'content-type': 'application/xml; charset=utf-8' } };
   }],

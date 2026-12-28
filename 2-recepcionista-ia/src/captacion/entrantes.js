@@ -80,7 +80,7 @@ export function reglaRapida(texto) {
   return null;
 }
 const esAutomatico = (de, h) => /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounces?)([+@-]|$)/i.test(de)
-  || (h['auto-submitted'] && !/^no$/i.test(h['auto-submitted'])) || /^(bulk|junk|list|auto_reply)$/i.test(h.precedence ?? '') || h['x-autoreply'] || h['x-autorespond'];
+  || (h['auto-submitted'] && !/^no$/i.test(h['auto-submitted'])) || /^(bulk|junk|auto_reply)$/i.test(h.precedence ?? '') || h['x-autoreply'] || h['x-autorespond'];
 
 async function recibirCorreo(ctx, d) {
   if (!d.email_id) return;
@@ -96,13 +96,21 @@ async function recibirCorreo(ctx, d) {
 /** Buzón de ventas por IMAP: respuestas y rebotes. La posición avanza solo cuando todo quedó guardado. */
 export async function leerBuzon(ctx) {
   if (!ctx.buzon) return { omitida: 'sin_buzon' };
-  const { posicion, mensajes, reiniciado } = await ctx.buzon.leer(await ctx.ajuste('buzon_posicion'));
+  const { posicion, mensajes, reiniciado } = await ctx.buzon.leer(await ctx.ajuste('buzon_posicion')).catch((e) => { throw new Error(`Buzón de ventas: ${e.message}`); });
   if (reiniciado) await alertar(ctx, { clave: `buzon:${posicion.validez}`, mensaje: 'El buzón de ventas se reinició: puede haber respuestas sin leer.' });
   for (const m of mensajes) {
     const id = m.id ?? `${posicion.validez}:${m.uid}`;
-    if (m.rebote) {
-      if (m.rebote.permanente || m.rebote.temporal) await resultadoEnvio(ctx, 'bounced', { email_id: m.rebote.original, to: m.rebote.para, bounce: { type: m.rebote.permanente ? 'permanent' : 'temporary', message: m.asunto } });
-    } else await recibirMensaje(ctx, { ...m, id, mensajeId: m.id });
+    try {
+      if (m.rebote) {
+        if (m.rebote.permanente || m.rebote.temporal) await resultadoEnvio(ctx, 'bounced', { email_id: m.rebote.original, to: m.rebote.para, bounce: { type: m.rebote.permanente ? 'permanent' : 'temporary', message: m.asunto } });
+      } else await recibirMensaje(ctx, { ...m, id, mensajeId: m.id });
+    } catch (e) {
+      // Un mensaje que falla tres veces se aparta: no puede tapar las bajas que vienen detrás.
+      const previo = await ctx.ajuste('buzon_fallo'), veces = previo?.uid === m.uid ? previo.veces + 1 : 1;
+      await ctx.fijarAjuste('buzon_fallo', { uid: m.uid, veces });
+      if (veces < 3) throw e;
+      await alertar(ctx, { clave: `buzon:${posicion.validez}:${m.uid}`, gravedad: 'critica', necesitaDueno: true, mensaje: `No se pudo tratar un correo del buzón de ventas (UID ${m.uid}). Hay que leerlo a mano por si pide la baja: ${e.message}` });
+    }
     await ctx.fijarAjuste('buzon_posicion', { validez: posicion.validez, uid: m.uid });
   }
   await ctx.fijarAjuste('buzon_posicion', posicion);
@@ -115,15 +123,19 @@ async function recibirMensaje(ctx, m) {
   const cab = m.cabeceras ?? {}, de = direccionDe(m.de), dom = dominioCorreo(de);
   if (!dom || [ctx.config.correoVentas, ctx.config.correoServicio].some((x) => direccionDe(x) === de)) return; // nunca contestarnos a nosotros mismos
   const texto = recortar(sinCita(m.texto || deHtml(m.html)), 6000), asunto = recortar(m.asunto, 200).replace(/[\r\n]+/g, ' ');
-  const lead = await ctx.db.una(`select * from leads where lower(email)=$1 or ($2::text is not null and dominio=$2) order by (lower(email)=$1) desc nulls last limit 1`, [de, esCorreoGratuito(dom) ? null : dom]);
+  // Quien contesta desde otra dirección se reconoce por el mensaje al que responde.
+  const hilo = [...`${cab['in-reply-to'] ?? ''} ${cab.references ?? ''}`.matchAll(/<[^<>\s]+>/g)].map((x) => x[0]);
+  const lead = await ctx.db.una(`select l.* from leads l join envios e on e.lead_id=l.id where e.proveedor_id = any($1) limit 1`, [hilo]) ?? await ctx.db.una(`select * from leads where lower(email)=$1 or ($2::text is not null and dominio=$2) order by (lower(email)=$1) desc nulls last limit 1`, [de, esCorreoGratuito(dom) ? null : dom]);
   const autentico = ['spf', 'dkim', 'dmarc'].some((k) => m.autenticacion?.[k] === 'pass') && m.autenticacion?.dmarc !== 'fail';
   const cliente = autentico ? await ctx.db.una(`select id, estado from clientes where lower(email)=$1 order by creado desc limit 1`, [de]) : null;
-  const auto = Boolean(esAutomatico(de, cab)), rapida = auto ? null : reglaRapida(`${/^re:/i.test(asunto) ? '' : asunto}\n${texto}`);
+  // Una baja vale aunque el correo parezca automático (listas y buzones de grupo añaden esas cabeceras).
+  const auto = Boolean(esAutomatico(de, cab)), regla = /^(mailer-daemon|postmaster)@/i.test(de) ? null : reglaRapida(`${/^re:/i.test(asunto) ? '' : asunto}\n${texto}`);
+  const rapida = auto && regla !== 'unsubscribe' ? null : regla;
   await ctx.db.filas(`insert into respuestas (id, lead_id, cliente_id, de, asunto, texto, proveedor_id, mensaje_id, creado) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (proveedor_id) do nothing`,
     [nuevoId('res'), lead?.id ?? null, cliente?.id ?? null, de, asunto, texto, m.id, recortar(m.mensajeId, 300) || null, ctx.ahora()]);
   const fila = await ctx.db.una('select * from respuestas where proveedor_id=$1', [m.id]);
   if (fila.clasificacion) return; // ya tratada
-  if (auto) return aplicarRespuesta(ctx, fila, { clasificacion: 'out_of_office', respuesta: null, volver: null });
+  if (auto && !rapida) return aplicarRespuesta(ctx, fila, { clasificacion: 'out_of_office', respuesta: null, volver: null });
   // Cualquier respuesta humana para la secuencia ya, antes de saber qué dice.
   if (lead) {
     await ctx.db.filas(`update leads set estado='respondio', proxima_accion=null, actualizado=$2 where id=$1 and estado in ('nuevo','calificado','con_contacto','en_secuencia','perdido')`, [lead.id, ctx.ahora()]);
@@ -131,7 +143,7 @@ async function recibirMensaje(ctx, m) {
   }
   if (rapida) return aplicarRespuesta(ctx, fila, { clasificacion: rapida, respuesta: null, volver: null });
   await ctx.encargar({ rol: 'respondedor', clave: `respondedor:${fila.id}`, prioridad: 2, entrada: {
-    respuestaId: fila.id, de, asunto, texto: texto.slice(0, 4000), es_cliente: Boolean(cliente), empresa: lead?.empresa ?? null, hoja: await hojaDeHechos(ctx) } });
+    respuestaId: fila.id, de, asunto, texto: recortar(texto, 4000), es_cliente: Boolean(cliente), empresa: lead?.empresa ?? null, hoja: await hojaDeHechos(ctx) } });
 }
 
 export async function hojaDeHechos(ctx) {
@@ -167,10 +179,15 @@ export async function aplicarRespuesta(ctx, fila, { clasificacion, respuesta, vo
   const ahora = ctx.ahora();
   const cerrar = (estado) => ctx.db.filas('update respuestas set clasificacion=$2, estado=$3 where id=$1', [f.id, clasificacion, estado]);
   const lead = (estado) => f.lead_id && ctx.db.filas(`update leads set estado=$2, proxima_accion=null, actualizado=$3 where id=$1 and estado not in ('cliente','baja')`, [f.lead_id, estado, ahora]);
-  if (clasificacion === 'unsubscribe') await suprimirEmpresa(ctx, f.de, 'baja_por_respuesta');
-  if (clasificacion === 'no') { await suprimir(ctx, f.de, 'no_interesado'); await lead('perdido'); }
+  const escrito = f.lead_id ? await ctx.db.una('select email, dominio from leads where id=$1', [f.lead_id]) : null;
+  const callar = async (motivo) => { // a quien contesta y también a la dirección y empresa a las que escribimos
+    for (const x of new Set([f.de, escrito?.email].filter(Boolean))) await suprimirEmpresa(ctx, x, motivo);
+    if (escrito?.dominio) await suprimir(ctx, escrito.dominio, motivo);
+  };
+  if (clasificacion === 'unsubscribe') await callar('baja_por_respuesta');
+  if (clasificacion === 'no') { for (const x of new Set([f.de, escrito?.email].filter(Boolean))) await suprimir(ctx, x, 'no_interesado'); await lead('perdido'); }
   if (clasificacion === 'angry_legal') {
-    await suprimirEmpresa(ctx, f.de, 'enfado_o_amenaza_legal');
+    await callar('enfado_o_amenaza_legal');
     await alertar(ctx, { clave: `legal:${f.id}`, mensaje: `Respuesta ${f.id} con enfado o amenaza legal. No se contesta. Hay que leerla.`, gravedad: 'critica', necesitaDueno: true });
   }
   if (clasificacion === 'out_of_office' && f.lead_id) {
@@ -201,14 +218,15 @@ export async function aplicarRespuesta(ctx, fila, { clasificacion, respuesta, vo
   if (n >= 4) motivos.push('demasiadas contestaciones en una semana');
   if (await ctx.ajuste('freno_general', false) === true) motivos.push('freno_general');
   if (f.cliente_id === null && await suprimido(ctx.db, f.de)) motivos.push('suprimido');
-  if (f.reservado && ahora - new Date(f.reservado) > 20 * HORA) motivos.push('envío de resultado desconocido');
+  // Por SMTP no hay clave de idempotencia: si ya se intentó y no consta que fallara, no se repite.
+  if (f.reservado && (!f.cliente_id || ahora - new Date(f.reservado) > 20 * HORA)) motivos.push('envío de resultado desconocido');
   if (motivos.length) {
     await alertar(ctx, { clave: `respuesta:${f.id}`, mensaje: `Respuesta ${f.id} (${clasificacion}) sin contestar: ${motivos.join(', ')}` });
     return cerrar('escalada');
   }
   await ctx.db.filas('update respuestas set clasificacion=$2, contestacion=$3, reservado=coalesce(reservado,$4) where id=$1', [f.id, clasificacion, respuesta, ahora]);
   try { await ctx.correo.enviar(await contestacion(ctx, { ...f, contestacion: f.contestacion ?? respuesta })); } catch (e) {
-    if (!e.desconocido && !e.definitivo && !e.rebote) throw e; // seguro que no salió: se repite
+    if (e.noSalio || (f.cliente_id && !e.definitivo)) { await ctx.db.filas('update respuestas set reservado=null where id=$1', [f.id]); throw e; } // seguro que no salió, o Resend no lo duplica: se repite
     await alertar(ctx, { clave: `respuesta:${f.id}`, mensaje: `Respuesta ${f.id}: el envío falló o quedó en duda y no se repite (${e.message})` });
     return cerrar('escalada');
   }

@@ -5,6 +5,7 @@ import { hmac, hash } from '../src/nucleo/util.js';
 import { tick } from '../src/nucleo/rutinas.js';
 import { vecinos } from '../src/web/vecinos.js';
 import { enlacePanel, pagina, crearPago } from '../src/web/index.js';
+import { terminosOferta } from '../src/web/oferta.js';
 
 const original = { ...vecinos };
 const DIA = 1440;
@@ -298,5 +299,25 @@ test('público: portada, legales, mapa y demostración de un posible cliente', a
   await p.post('/demo/tok', { email: 'pat@example.com', nota: 'hi', ok: '1' }); assert.equal(p.llamadas.at(-1).origen, 'demo_web');
   assert.match((await p.pedir('GET', '/start?lead=tok')).cuerpo, /value="pat@example.com"/);
   assert.match(pagina({ titulo: 'T', descripcion: 'D', cuerpo: '<p>x</p>', indexar: true, ruta: '/guides' }), /<link rel="canonical" href="[^"]+\/guides">/);
+  await p.cerrar();
+});
+
+test('quien vuelve paga el precio que se le enseña y recibe una página de pago nueva', async () => {
+  const p = await preparar({ env: { PRECIO_MENSUAL_USD: '347' } }), id = await p.crear('cli_v', { estado: 'pendiente_pago' });
+  const u1 = (await crearPago(p.ctx, id)).url, sub = p.nueva('sub_v', id, 0);
+  await p.evento('customer.subscription.updated', sub); p.avanzar(60); sub.status = 'canceled'; await p.evento('customer.subscription.deleted', sub);
+  await p.ctx.db.filas('update clientes set precio_centimos=29700 where id=$1', [id]); p.avanzar(60);
+  assert.match(terminosOferta(p.ctx, await p.cliente(id)).resumen, /\$347 every month/);
+  assert.notEqual((await crearPago(p.ctx, id)).url, u1);
+  assert.equal(Object.values(p.st.sesiones).at(-1).datos['line_items[0][price_data][unit_amount]'], '34700');
+  await p.cerrar();
+});
+
+test('dos eventos de Stripe a la vez: la instalación queda pagada', async () => {
+  const p = await preparar(), id = await p.crear(), sub = p.nueva('sub_1', id);
+  await p.evento('customer.subscription.created', sub); sub.status = 'past_due'; await p.evento('customer.subscription.updated', sub);
+  p.avanzar(8 * 1440); await tick(p.ctx, { solo: 'reconciliar-stripe', forzar: true }); sub.status = 'active';
+  await Promise.all([p.evento('customer.subscription.updated', sub), p.evento('invoice.paid', { id: 'in_1', subscription: 'sub_1', lines: { data: [{ metadata: { concepto: 'instalacion' } }] } })]);
+  const c = await p.cliente(id); assert.equal(c.estado, 'activo'); assert.ok(c.instalacion_pagada);
   await p.cerrar();
 });

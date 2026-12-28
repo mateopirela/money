@@ -19,11 +19,12 @@ const DECLARACIONES = {
     { name: 'find_appointment_windows', description: 'Returns the next open visit windows, today\'s date and whether the office is open now. Use before offering any time. Offer only the windows it returns.',
       input_schema: objeto({ preferred_day: texto('Day the caller wants: today, tomorrow, a weekday name or YYYY-MM-DD. Omit if no preference'),
         time_of_day: { type: 'string', enum: ['morning', 'afternoon', 'any'], description: 'Part of the day the caller prefers' } }), probe_input: { time_of_day: 'any' } },
-    { name: 'request_appointment', side_effects: true, description: 'Requests a visit in a window from find_appointment_windows. Needs name, callback number and address, already read back to the caller. The result says if it is requested or confirmed.',
+    { name: 'request_appointment', side_effects: true, description: 'Requests a visit in a window from find_appointment_windows. Needs name, callback number and address, already read back to the caller, unless moving an existing visit. The result says if it is requested or confirmed.',
       input_schema: objeto({ window_id: texto('The window_id exactly as returned by find_appointment_windows'), name: texto('Caller\'s name'), phone: texto('Callback number, ten digits'),
-        address: texto('Full service address with city and ZIP'), service: texto('What is wrong or what they need'), notes: texto('Anything else the technician should know'), text_consent: consentimiento },
-      ['window_id', 'name', 'phone', 'address', 'service']) },
-    { name: 'report_emergency', side_effects: true, description: 'Saves an urgent problem and alerts the owner at once by text and email. Use for burst pipes, sewage, no heat in freezing weather and similar. Works with partial details.',
+        address: texto('Full service address with city and ZIP'), service: texto('What is wrong or what they need'), notes: texto('Anything else the technician should know'), text_consent: consentimiento,
+        moving_appointment_id: texto('Only when moving a visit: the appointment_id from find_my_appointment. Details you leave out are copied from it') },
+      ['window_id', 'service']) },
+    { name: 'report_emergency', side_effects: true, description: 'Saves an urgent problem and alerts the owner at once by text and email. Use for burst pipes, sewage, no heat in cold weather, gas or fire danger and similar. Works with partial details.',
       input_schema: objeto({ problem: texto('What is happening, in a few words'), name: texto('Caller\'s name'), phone: texto('Callback number'), address: texto('Address of the emergency') }, ['problem']) },
     { name: 'take_message', side_effects: true, description: 'Saves a non-urgent message for the office: a call back request, billing, complaint, contract cancellation, or preferred visit times when no window is open.',
       input_schema: objeto({ message: texto('The message, complete and in English'), name: texto('Caller\'s name'), phone: texto('Callback number'), address: texto('Address, if relevant') }, ['message']) },
@@ -109,11 +110,13 @@ const MANEJADORES = {
   async find_appointment_windows({ ctx, cliente }, a) {
     const zona = zonaValida(cliente.zona_horaria), ahora = ctx.ahora();
     const v = await huecos(ctx, cliente, { dia: a.preferred_day, franja: a.time_of_day });
-    return { today: etiquetaDia(ahora, zona), today_date: local(ahora, zona).fecha, office_open_now: tieneHorario(cliente.perfil) ? abierto(cliente.perfil, zona, ahora) : null,
+    return { today: etiquetaDia(ahora, zona), today_date: local(ahora, zona).fecha, office_open_now: tieneHorario(cliente.perfil) ? abierto(cliente.perfil, zona, ahora) : 'unknown',
       windows: v.map((x) => ({ window_id: x.id, when: x.etiqueta, matches_request: x.pedida })),
       ...(v.length ? {} : { none_open: true, take_message_instead: true }) };
   },
-  async request_appointment(c, a) {
+  async request_appointment(c, args) {
+    const vieja = args.moving_appointment_id ? (await citasDe(c))?.find((x) => x.id === args.moving_appointment_id) : null;
+    const a = { ...args, name: args.name || vieja?.nombre, phone: args.phone || vieja?.telefono, address: args.address || vieja?.direccion };
     const { ctx, cliente } = c, telefono = e164(a.phone), nombre = limpiar(a.name, 100), direccion = limpiar(a.address, 250);
     if (!telefono) return { saved: false, reason: 'phone_not_valid_ask_again' };
     if (!nombre || !direccion) return { saved: false, reason: 'name_and_address_needed' };
@@ -135,7 +138,7 @@ const MANEJADORES = {
   async find_my_appointment(c) {
     const citas = await citasDe(c);
     if (!citas) return { found: false, reason: 'caller_number_not_available' };
-    return { found: citas.length > 0, appointments: citas.map((x) => verCita(x, zonaValida(c.cliente.zona_horaria))) };
+    return { found: citas.length > 0, today: etiquetaDia(c.ctx.ahora(), zonaValida(c.cliente.zona_horaria)), appointments: citas.map((x) => verCita(x, zonaValida(c.cliente.zona_horaria))) };
   },
   async cancel_my_appointment(c, a) {
     const { ctx, cliente } = c;

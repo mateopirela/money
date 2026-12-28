@@ -41,16 +41,16 @@ const COMPROBACIONES = {
   async aviso_urgente(ctx) {
     const ahora = ctx.ahora().getTime();
     const filas = await ctx.db.filas(
-      `select a.id, a.clave, a.canal, a.para, a.estado, a.texto, a.cliente_id, c.email, c.telefono_dueno from avisos a left join clientes c on c.id=a.cliente_id
-       where a.urgente and a.creado > $1 and (a.estado='fallido' or (a.estado in ('pendiente','enviando') and a.creado < $2))`,
+      `select a.id, a.clave, a.canal, a.para, a.estado, a.texto, a.urgente, a.cliente_id, c.email, c.telefono_dueno from avisos a left join clientes c on c.id=a.cliente_id
+       where (a.urgente or a.clave like 'alta:%') and a.creado > $1 and (a.estado='fallido' or (a.estado in ('pendiente','enviando') and a.creado < $2))`,
       [new Date(ahora - DIA), new Date(ahora - 10 * MIN)]);
     const r = [];
     for (const a of filas) r.push({
       clave: `aviso_urgente:${a.id}`, gravedad: 'critica', detalle: { avisoId: a.id, clienteId: a.cliente_id },
-      mensaje: `Aviso urgente ${a.id} (${a.canal}) sin entregar`,
+      mensaje: `Aviso ${a.urgente ? 'urgente' : 'de alta'} ${a.id} (${a.canal}) sin entregar`,
       alAbrir: async () => {
         // Un SMS al dueño del negocio que no sale se le manda por correo; un correo se reintenta una vez.
-        if (a.canal === 'sms' && a.email && a.para === a.telefono_dueno) {
+        if (a.urgente && a.canal === 'sms' && a.email && a.para === a.telefono_dueno) {
           await ctx.avisar({ clave: `respaldo:${a.id}`, canal: 'email', para: a.email, clienteId: a.cliente_id, urgente: true,
             asunto: 'Urgent call alert (text message failed)', texto: `We could not deliver this text message to your phone, so here it is by email:\n\n${a.texto}` });
         } else if (a.estado === 'fallido' && a.canal === 'email') {
@@ -71,8 +71,10 @@ const COMPROBACIONES = {
       const margen = Math.max(3 * cadaMin, cadaMin + 45) * MIN; // 45: el plan gratuito del reloj solo da un tic cada 15 min
       const atrasada = ahora - new Date(f.ultima_ok ?? f.ultima).getTime() > margen;
       if (!atrasada && f.fallos_seguidos < 3) continue;
-      r.push({ clave: `rutina:${nombre}`, gravedad: 'critica', detalle: { rutina: nombre, fallosSeguidos: f.fallos_seguidos, error: f.error },
-        mensaje: f.fallos_seguidos ? `La rutina ${nombre} falla (${f.fallos_seguidos} veces seguidas)` : `La rutina ${nombre} está atrasada` });
+      // Una clave caducada o una cuenta sin saldo no la arregla ningún agente.
+      const necesitaDueno = f.fallos_seguidos >= 3 && /^(Claude no disponible|Buzón de ventas)/.test(f.error ?? '') && ahora - new Date(f.ultima_ok ?? 0).getTime() > 60 * MIN;
+      r.push({ clave: `rutina:${nombre}`, gravedad: 'critica', necesitaDueno, detalle: { rutina: nombre, fallosSeguidos: f.fallos_seguidos, error: f.error },
+        mensaje: necesitaDueno ? `${f.error.slice(0, 160)}. Revisa la clave y el saldo de esa cuenta` : f.fallos_seguidos ? `La rutina ${nombre} falla (${f.fallos_seguidos} veces seguidas)` : `La rutina ${nombre} está atrasada` });
     }
     return r;
   },

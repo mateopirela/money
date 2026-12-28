@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { montar } from './ayuda.js';
 import { e164 } from '../src/nucleo/util.js';
-import { validar, reservar, completar } from '../src/nucleo/ia.js';
+import { encargar, resolverConClaude, validar, reservar, completar } from '../src/nucleo/ia.js';
 import { tick } from '../src/nucleo/rutinas.js';
 import { avisar, enviarPendientes } from '../src/nucleo/avisos.js';
 
@@ -65,5 +65,23 @@ test('SMS: el 409 de un número nuevo se espera, no agota los intentos', async (
   await avisar(p.ctx, { clave: 'u1', canal: 'sms', para: '+18135550111', texto: 'x', clienteId: 'cli_9', urgente: true });
   for (let i = 0; i < 9; i++) { p.avanzar(11); await enviarPendientes(p.ctx); }
   assert.equal((await p.ctx.db.una(`select estado from avisos where clave='u1'`)).estado, 'enviado');
+  await p.cerrar();
+});
+
+test('una caída de Claude no gasta los intentos de la tarea', async () => {
+  const p = await montar({ claude: { beta: { messages: { create: async () => { throw Object.assign(new Error('overloaded'), { status: 529 }); } } } } });
+  await encargar(p.ctx, { rol: 'auditor_llamadas', clave: 'x', entrada: {} });
+  for (let i = 0; i < 6; i++) await assert.rejects(resolverConClaude(p.ctx), /Claude no disponible/);
+  assert.deepEqual((await p.ctx.db.filas('select estado, intentos from tareas_agente')), [{ estado: 'pendiente', intentos: 0 }]);
+  await p.cerrar();
+});
+
+test('treg: el crédito y la renovación de quien paga no gastan el tope diario', async () => {
+  const p = await montar({ env: { TREG_TOPE_DIARIO_USD: '4' }, respuestas: { 'agentline.numbers.inbound_credit.add': { json: {}, coste: 5 }, 'agentline.numbers.renew': { json: {}, coste: 3 }, 'agentline.numbers.buy': { json: {}, coste: 3 } } });
+  const pagar = (h, o) => p.ctx.treg.llamar(h, { metodo: 'POST', maxUsd: 5, clienteId: 'cli_1', datos: {}, ...o });
+  await pagar('agentline.numbers.inbound_credit.add', { idem: 'a', esencial: true });
+  await pagar('agentline.numbers.renew', { idem: 'b', maxUsd: 3, critico: true });
+  await pagar('agentline.numbers.buy', { idem: 'c', maxUsd: 3 });
+  await assert.rejects(pagar('agentline.numbers.buy', { idem: 'd', maxUsd: 3 }), { codigo: 'tope_diario' });
   await p.cerrar();
 });

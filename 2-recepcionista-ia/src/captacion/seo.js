@@ -1,5 +1,5 @@
 // Guías públicas y página para agencias. Las guías son datos; las versiones nuevas de la base pasan los mismos controles.
-import { nuevoId, escapar, emailValido } from '../nucleo/util.js';
+import { nuevoId, escapar, emailValido, ErrorHttp } from '../nucleo/util.js';
 import { pagina } from '../web/plantilla.js'; // no desde index.js: web importa captación y el ciclo falla según quién cargue primero
 import { diaLocal, norm } from './reglas.js';
 import { alertar, comprar, parada } from './comun.js';
@@ -17,7 +17,7 @@ import guion from './guias/guion-hvac.js';
 // Orden y temas elegidos con volumen real de búsquedas en EE. UU. (treg, diciembre de 2026); ver docs/captacion.md.
 export const GUIAS = [fueraDeHorario, hvac, plomeria, costes, desvio, perdidas, guion];
 const e = escapar;
-export const rutasSeo = () => ['/guides', ...GUIAS.map((g) => `/guides/${g.slug}`), '/partners'];
+export const rutasSeo = (config) => ['/guides', ...GUIAS.map((g) => `/guides/${g.slug}`), ...(config?.sociosActivo ? ['/partners'] : [])];
 
 const s = { type: 'string' }, varios = (items) => ({ type: 'array', items }), obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 export const ESQUEMA_GUIA = obj({ slug: s, titulo: s, descripcion: s, entrada: s,
@@ -121,8 +121,10 @@ const terminos = (c) => `<p class="entrada">You build their website and bring in
 <li>At the current price of ${usd(c.precioMensualUsd)} a month, that is ${usd((c.precioMensualUsd * 0.2).toFixed(2))} a month per client.</li><li>The client signs up and pays us directly, at the public price. Refunded or unpaid months do not count.</li>
 <li>You must tell your client that you receive a fee. The FTC expects paid recommendations to be disclosed.</li><li>No calls or mass email in our name.</li></ul>
 <h2>How it starts</h2><p>Send the form and we will email you this page and a couple of questions. The program applies only after both sides sign a written agreement, and we pay by hand each month; there is no automatic tracking or payout yet.</p>`;
-export const verSocios = async (ctx) => paginaSocios(ctx, terminos(ctx.config) + formulario());
+const cerrado = (ctx) => { if (!ctx.config.sociosActivo) throw new ErrorHttp(404, 'Page not found'); };
+export const verSocios = async (ctx) => cerrado(ctx) ?? paginaSocios(ctx, terminos(ctx.config) + formulario());
 export async function enviarSocios(ctx, req) {
+  cerrado(ctx);
   const f = req.formulario(), hecho = '<p class="entrada">Thank you. We have sent you an email. If it does not arrive, check the address and send the form again.</p>';
   if (f.url2) return paginaSocios(ctx, hecho);
   if (!f.name?.trim() || !f.agency?.trim() || !emailValido(f.email)) return paginaSocios(ctx, terminos(ctx.config) + formulario(f, 'Please fill in your name, a valid email and your agency.'), 422);

@@ -47,6 +47,9 @@ export async function redactar(ctx) {
     await alertar(ctx, { clave: 'captacion_config', mensaje: `Captación encendida pero no puede enviar. Falta: ${falta.join(', ')}`, necesitaDueno: true });
     return { omitida: 'configuracion_incompleta', falta };
   }
+  // Quien se quedó sin texto tras todos los reintentos deja sitio a los demás.
+  await ctx.db.filas(`update leads l set estado='perdido', motivo_descarte='redaccion_fallida', proxima_accion=null, actualizado=$1 where l.estado in ('con_contacto','en_secuencia')
+    and exists (select 1 from tareas_agente t where t.rol='redactor' and t.estado='fallida' and t.reencolados >= 2 and t.entrada->>'leadId'=l.id)`, [ctx.ahora()]);
   const { tope } = await cupoHoy(ctx);
   const { n } = await ctx.db.una(`select count(*)::int as n from envios where estado in ('borrador','aprobado')`);
   const hueco = Math.max(0, tope * 2 - n);
@@ -55,6 +58,7 @@ export async function redactar(ctx) {
     `select l.*, (select max(paso) from envios e where e.lead_id=l.id) as ultimo from leads l
      where l.estado in ('con_contacto','en_secuencia') and l.proxima_accion <= $1 and l.email_verificado > $2
        and not exists (select 1 from envios e where e.lead_id=l.id and e.estado in ('borrador','aprobado','rechazado','enviando'))
+       and not exists (select 1 from tareas_agente t where t.rol='redactor' and t.entrada->>'leadId'=l.id and (t.entrada->>'paso')::int = 1 + coalesce((select max(paso) from envios e where e.lead_id=l.id), 0))
      order by (l.estado='en_secuencia') desc, l.puntuacion desc limit $3`,
     [new Date(ctx.ahora().getTime() + 12 * HORA), new Date(ctx.ahora().getTime() - VIGENCIA_VERIFICACION), hueco]);
   let encargados = 0;
@@ -180,6 +184,9 @@ export async function enviar(ctx) {
   if (p) return { omitida: p };
   if ((await faltaParaEnviar(ctx)).length) return { omitida: 'configuracion_incompleta' };
   if (await vigilarSalud(ctx)) return { omitida: 'salud_del_dominio' };
+  // Sin leer el buzón no sabemos quién ha pedido la baja: no se escribe a nadie.
+  const buzon = await ctx.db.una(`select ultima_ok from rutinas where nombre='captacion-buzon'`);
+  if (buzon && !(ctx.ahora() - new Date(buzon.ultima_ok ?? 0) < HORA)) return { omitida: 'buzon_sin_leer' };
   const recuperados = await recuperar(ctx);
   const filas = await ctx.db.filas(`select e.id from envios e join leads l on l.id=e.lead_id
     where e.estado='aprobado' and l.proxima_accion <= $1 order by e.paso desc, l.puntuacion desc limit 60`, [ctx.ahora()]);

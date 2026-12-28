@@ -152,3 +152,26 @@ test('demo: sin citas, códigos limitados y ningún SMS', async () => {
   assert.equal(p.f.sms.length, 0);
   await p.cerrar();
 });
+
+test('llamadas sin transcripción no tapan a las demás', async () => {
+  const p = await montarLinea(), l = await p.crearLinea();
+  await p.sql(`insert into llamadas (id,linea_id,cliente_id,duracion_s,estado,creado,inicio) select 'v'||g,$1,$2,8,'completada',$3,$3 from generate_series(1,40) g`, [l.id, l.clienteId, p.ctx.ahora()]);
+  p.avanzar(5); await p.enviar(l.id, { event_type: 'call.completed', event_id: 'z', payload: { call_id: 'buena', from_number: '+18135550150', duration_seconds: 90, status: 'completed' } });
+  p.f.transcripciones.buena = { status: 'completed', duration_seconds: 90, transcript: [{ role: 'user', text: 'burst pipe' }] };
+  for (let i = 0; i < 2; i++) { p.avanzar(5); await tick(p.ctx, { solo: 'cerrar-llamadas', forzar: true }); }
+  assert.ok((await p.sql(`select transcripcion from llamadas where id='buena'`))[0].transcripcion);
+  await p.cerrar();
+});
+
+test('mover una cita copia los datos de la anterior', async () => {
+  const p = await montarLinea(), l = await p.crearLinea(), de = '+18135550150';
+  const usar = async (n, a) => { const r = await p.usar(l.id, n, a, { de }); return r.data ?? r; };
+  const v = (await usar('find_appointment_windows', {})).windows;
+  await usar('request_appointment', { window_id: v[0].window_id, name: 'Alex', phone: de, address: '1 Main St, Tampa', service: 'Leak' });
+  const { appointments: [a], today } = await usar('find_my_appointment', {});
+  assert.ok(today);
+  assert.equal((await usar('request_appointment', { window_id: v[1].window_id, service: 'Leak', moving_appointment_id: a.appointment_id })).saved, true);
+  assert.deepEqual((await p.sql('select nombre, direccion from citas')).map((x) => x.direccion), ['1 Main St, Tampa', '1 Main St, Tampa']);
+  assert.equal((await usar('request_appointment', { window_id: v[1].window_id, service: 'x' })).saved, false);
+  await p.cerrar();
+});

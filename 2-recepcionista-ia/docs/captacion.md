@@ -9,7 +9,7 @@ Agentes buscan empresas con una señal pública, escriben, revisan, envían, con
 2. Estén `CORREO_VENTAS` (nombre real o de la marca, no una persona inventada), `VENTAS_SMTP_URL`, `VENTAS_IMAP_URL`, `DIRECCION_POSTAL`, `RAZON_SOCIAL`, `URL_PUBLICA` con https, `CORREO_FRIO_AUTORIZADO=si` y `CAPTACION_ACTIVA=si`. Ningún agente puede cambiar estas variables.
 3. Para el correo que escriben los clientes, el webhook `/webhooks/resend` reciba `email.complained`, `.bounced` y `.received`.
 
-Las guías, `/partners`, los formularios y las respuestas a quien escribe funcionan sin esto.
+Las guías, los formularios y las respuestas a quien escribe funcionan sin esto.
 
 ## Recorrido
 
@@ -50,7 +50,7 @@ Cualquier respuesta humana para la secuencia en el acto. Baja y amenazas legales
 
 Siete guías en `src/captacion/guias/`, elegidas con búsquedas mensuales en EE. UU. (treg, serpstat): after hours answering service 3.600, hvac answering service 1.000, plumbing answering service 590, conditional call forwarding 390, answering service cost 260. Todas con dificultad baja salvo las de desvío. El rol `editor_seo` relee las fuentes cada mes; una versión nueva solo se publica si cada cita está en el texto leído y no aparecen cifras nuevas.
 
-`/partners`: 20 % de la cuota del primer año para agencias. Es una página con formulario. **No hay seguimiento ni pagos automáticos**: hace falta un acuerdo firmado y pagar a mano.
+`/partners` (apagada salvo `SOCIOS_ACTIVO=si`): 20 % de la cuota del primer año para agencias. Es una página con formulario. **No hay seguimiento ni pagos automáticos**: hace falta un acuerdo firmado y pagar a mano.
 
 ## Aprender
 

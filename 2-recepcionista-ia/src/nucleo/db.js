@@ -7,7 +7,8 @@ export async function crearDb({ url, carpeta } = {}) {
   let db;
   if (url) {
     const { default: pg } = await import('pg');
-    const pool = new pg.Pool({ connectionString: url, max: 5 });
+    const pool = new pg.Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10000 });
+    pool.on('error', (e) => console.error('Postgres cerró una conexión libre:', e.message)); // sin esto, Node termina el proceso
     const envolver = (c) => ({ filas: async (sql, p = []) => (await c.query(sql, p)).rows });
     db = {
       ...envolver(pool),

@@ -133,3 +133,16 @@ test('línea demo: solo con el ajuste encendido y una sola compra', async () => 
   assert.equal(p.f.sms.length, 0);
   await p.cerrar();
 });
+
+test('número vencido que AgentLine ya no tiene: se compra otro y se avisa', async () => {
+  const p = await montarLinea(), l = await p.crearLinea({ estado: 'activo', prueba_hasta: null }), viejo = p.f.numeros[0];
+  await p.sql(`update lineas set numero='+18135559999' where id=$1`, [l.id]);
+  viejo.status = 'released'; p.respuestas['agentline.numbers.get'] = { estado: 404 };
+  p.avanzar(40 * 1440); await tick(p.ctx, { solo: 'renovar-numeros', forzar: true });
+  delete p.respuestas['agentline.numbers.get'];
+  await tick(p.ctx, { solo: 'aprovisionar-pendientes', forzar: true });
+  const [x] = await p.sql('select * from lineas where id=$1', [l.id]);
+  assert.equal(x.estado, 'activa'); assert.notEqual(x.numero_id, viejo.id);
+  assert.match((await p.sql(`select texto from avisos where clave=$1`, [`alta:${x.numero_id}:email`]))[0].texto, /It replaces .* no longer works/);
+  await p.cerrar();
+});

@@ -39,12 +39,12 @@ export async function avisarDueno(ctx, cliente, { clave, asunto, texto, textoSms
 }
 
 /** Lista `alertas_calidad` que lee el operador. No repite clave y guarda las 200 últimas. */
-export async function alertar(ctx, { clave, tipo, gravedad = 'media', texto, clienteId = null, llamadaId = null }) {
+export async function alertar(ctx, { clave, tipo, gravedad = 'media', texto, clienteId = null, llamadaId = null, necesitaDueno = false }) {
   await ctx.db.tx(async (t) => {
     await t.filas(`insert into ajustes (clave, valor) values ('alertas_calidad','[]') on conflict do nothing`);
     const { valor } = await t.una(`select valor from ajustes where clave='alertas_calidad' for update`);
     if (lista(valor).some((a) => a.clave === clave)) return;
-    const nueva = [...lista(valor), { clave, tipo, gravedad, texto: limpiar(texto, 500), clienteId, llamadaId, fecha: ctx.ahora().toISOString() }].slice(-200);
+    const nueva = [...lista(valor), { clave, tipo, gravedad, texto: limpiar(texto, 500), clienteId, llamadaId, necesitaDueno, fecha: ctx.ahora().toISOString() }].slice(-200);
     await t.filas(`update ajustes set valor=$1, actualizado=$2 where clave='alertas_calidad'`, [JSON.stringify(nueva), ctx.ahora()]);
   });
 }

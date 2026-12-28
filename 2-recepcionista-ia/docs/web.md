@@ -13,7 +13,7 @@ Páginas dibujadas en el servidor, sin JavaScript. Pruebas: `node --test tests/w
 | `vecinos.js` | Única puerta a recepcion y captacion; las pruebas sustituyen sus funciones |
 
 ## Cobro
-- Checkout abre una suscripción con tarjeta obligatoria y 14 días de prueba. El precio va en la petición: no hay que crear productos en Stripe. Cada cliente conserva el precio que aceptó.
+- Checkout abre una suscripción con tarjeta obligatoria y 14 días de prueba. El precio va en la petición: no hay que crear productos en Stripe. Cada cliente conserva el precio que aceptó mientras no se dé de baja.
 - **Instalación al acabar la prueba.** Una partida única en Checkout se cobra en la primera factura, o sea el primer día ([Checkout](https://docs.stripe.com/api/checkout/sessions/create)). Por eso, tras el alta se crea una partida pendiente atada a la suscripción, que entra en su siguiente factura ([facturas](https://docs.stripe.com/billing/invoices/subscription)).
 - **Al cancelar en prueba se borra esa partida.** Si no, Stripe podría cobrarla en la factura final ([bajas](https://docs.stripe.com/billing/subscriptions/cancel)). Por lo mismo, el portal de Stripe se crea desde el código y solo permite tarjeta y facturas: la baja va siempre por nuestro panel.
 - El webhook no se fía del orden: ante cualquier evento lee la suscripción actual y ajusta el estado. Los eventos repetidos se descartan. Si Stripe no responde, devuelve 500 hasta cinco veces y sigue la rutina. Un fallo al crear la línea nunca devuelve error a Stripe.

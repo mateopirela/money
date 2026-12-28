@@ -5,7 +5,8 @@ import { usd, fecha } from './plantilla.js';
 export function terminosOferta(ctx, c = null, fin = null) {
   const k = ctx.config;
   const prueba = Boolean(fin) || !(c?.prueba_hasta || c?.stripe_suscripcion);
-  const conocido = c?.stripe_suscripcion && c.precio_centimos;
+  // El precio guardado solo vale mientras viva su suscripción: quien vuelve acepta y paga el de hoy.
+  const conocido = c?.stripe_suscripcion && c.precio_centimos && ['prueba', 'activo', 'pausado'].includes(c.estado);
   const mes = usd(conocido ? c.precio_centimos / 100 : k.precioMensualUsd);
   const inst = conocido && prueba ? c.instalacion_centimos / 100 : k.precioInstalacionUsd;
   const instalacion = !c?.instalacion_pagada && inst > 0;

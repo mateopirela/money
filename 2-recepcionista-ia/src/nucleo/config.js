@@ -14,7 +14,7 @@ export function leerConfig(env = process.env) {
     tregToken: env.TREG_TOKEN || '',
     tregPorProxy: si(env.TREG_POR_PROXY),      // entorno que inyecta el token en la red
     topeTregDiarioUsd: num(env.TREG_TOPE_DIARIO_USD, 25),
-    topeTregClienteMesUsd: num(env.TREG_TOPE_CLIENTE_MES_USD, 95),
+    topeTregClienteMesUsd: num(env.TREG_TOPE_CLIENTE_MES_USD, 110),
     // Claude
     anthropicKey: env.ANTHROPIC_API_KEY || '',
     modelo: env.MODELO_CLAUDE || 'claude-opus-5-6',
@@ -42,6 +42,7 @@ export function leerConfig(env = process.env) {
     minutosMes: num(env.MINUTOS_MES, 500),
     // Captación: apagada hasta que Mateo la encienda una vez.
     captacionActiva: si(env.CAPTACION_ACTIVA),
+    sociosActivo: si(env.SOCIOS_ACTIVO),         // promete comisiones que se pagan a mano: apagado salvo decisión del dueño
     maxCorreosDia: Math.min(num(env.MAX_CORREOS_DIA, 10), 15),
     topeCaptacionMesUsd: num(env.TOPE_CAPTACION_MES_USD, 12),
   };

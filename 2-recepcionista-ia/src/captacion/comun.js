@@ -2,7 +2,7 @@ import { hash, hmac, iguales, emailValido, e164, nuevoToken } from '../nucleo/ut
 import { randomInt } from 'node:crypto';
 import { CLIENTE_GASTO, ROLES_CAPTACION, dominioCorreo, dominioDe, esCorreoGratuito } from './reglas.js';
 
-export const recortar = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, n);
+export const recortar = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, n).toWellFormed(); // cortar un emoji por la mitad deja un texto que jsonb rechaza
 export const huella = (asunto, cuerpo) => hash(`${asunto}\n${cuerpo}`);
 export const nuevoCodigo = () => String(randomInt(100000, 1000000));
 export { nuevoToken };

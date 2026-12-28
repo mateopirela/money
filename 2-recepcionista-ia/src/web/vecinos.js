@@ -11,5 +11,5 @@ export const vecinos = {
   operadoras: (n) => recepcion.operadoras?.(n) ?? [],
   leadPorToken: async (...a) => (await captacion.leadPorToken?.(...a)) ?? null,
   registrarInteres: (...a) => (captacion.registrarInteres ?? (() => falta('registrarInteres')))(...a),
-  rutasSeo: () => captacion.rutasSeo?.() ?? [],
+  rutasSeo: (config) => captacion.rutasSeo?.(config) ?? [],
 };
