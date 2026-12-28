@@ -6,4 +6,7 @@
   --ancho:80rem;--lado:var(--e48);--seccion:var(--e128);--caja:calc(var(--ancho) + var(--lado)*2);--margen:max(var(--lado),calc((100vw - var(--ancho))/2));
 }
 @media (max-width:900px){:root{--cabecera:4rem;--lado:var(--e16);--seccion:var(--e64)}}
+summary{position:relative;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:0;top:50%;width:var(--e24);height:var(--e24);margin-top:calc(var(--e12)*-1);background:linear-gradient(currentColor,currentColor) center/1rem var(--trazo) no-repeat,linear-gradient(currentColor,currentColor) center/var(--trazo) 1rem no-repeat}
+details[open]>summary::after{background-size:1rem var(--trazo),0 0}
 /* sistema:fin */

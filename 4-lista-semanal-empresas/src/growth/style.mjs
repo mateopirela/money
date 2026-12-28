@@ -9,6 +9,9 @@ export const CSS = `
   --ancho:80rem;--lado:var(--e48);--seccion:var(--e128);--caja:calc(var(--ancho) + var(--lado)*2);--margen:max(var(--lado),calc((100vw - var(--ancho))/2));
 }
 @media (max-width:900px){:root{--cabecera:4rem;--lado:var(--e16);--seccion:var(--e64)}}
+summary{position:relative;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:0;top:50%;width:var(--e24);height:var(--e24);margin-top:calc(var(--e12)*-1);background:linear-gradient(currentColor,currentColor) center/1rem var(--trazo) no-repeat,linear-gradient(currentColor,currentColor) center/var(--trazo) 1rem no-repeat}
+details[open]>summary::after{background-size:1rem var(--trazo),0 0}
 /* sistema:fin */
 :root{--radio:4px;--radio-l:4px;--radio-b:var(--radio)}
 :root{color-scheme:light;--ink:#171612;--soft:#5d594f;--model:#e6e2d9;--paper:#fff;--line:#d9d4c8;--mark:#ffd90f;--warn:#a3260a}
@@ -67,10 +70,10 @@ button.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 var(--trazo
 
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--e16) var(--e64);margin-bottom:var(--e48)}.head p{font-size:19px;color:var(--soft);max-width:38ch;margin:0}
 .cols,.sheet summary{display:grid;grid-template-columns:1.25fr 1.35fr .8fr 88px 64px;gap:0 var(--e24);align-items:baseline}
-.cols{font-size:15px;color:var(--soft);padding:0 var(--e16) var(--e12)}.cols span:last-child,.sheet .n{text-align:right}
+.cols{font-size:15px;color:var(--soft);padding:0 var(--e64) var(--e12) var(--e16)}.cols span:last-child,.sheet .n{text-align:right}
 .sheet details{border-top:var(--linea) solid var(--ink)}.sheet details:last-of-type{border-bottom:var(--linea) solid var(--ink)}
-.sheet summary{list-style:none;padding:var(--e16) var(--e16) var(--e24);cursor:pointer;font-size:18px;min-height:64px;text-decoration:none;font-weight:400;transition:background-color .15s}
-.sheet summary::-webkit-details-marker{display:none}
+.sheet summary{padding:var(--e24) var(--e64) var(--e24) var(--e16);font-size:18px;min-height:64px;text-decoration:none;font-weight:400;transition:background-color .15s}
+.sheet summary::after{right:var(--e16)}
 .sheet summary b{font-size:25px;letter-spacing:-.03em;line-height:1.1}
 .sheet .n{font-weight:700;font-variant-numeric:tabular-nums;font-size:22px}.sheet .where,.sheet .date{color:var(--soft)}
 .sheet [open] summary{background:var(--mark)}.sheet [open] :is(.where,.date){color:var(--ink)}
@@ -145,7 +148,7 @@ input[type=email],input[type=text],select{width:100%;min-height:var(--control);p
 .single{max-width:760px;min-height:46vh}
 .bar{display:flex;flex-wrap:wrap;gap:var(--e16) var(--e32);align-items:center;margin-top:var(--e32)}
 .weeks{display:flex;flex-wrap:wrap;gap:var(--e4) var(--e24);margin-top:var(--e16)}.weeks a,.weeks strong{display:inline-flex;align-items:center;min-height:var(--control-s)}
-.block details summary{cursor:pointer;font-weight:600;min-height:var(--control-s);display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.block details summary{width:fit-content;font-weight:600;min-height:var(--control-s);display:flex;align-items:center;padding-right:var(--e32)}
 .block h2{font-size:30px;letter-spacing:-.03em}
 .block{border-top:var(--linea) solid var(--ink);padding:var(--e32) 0}.single>p+.block{margin-top:var(--e48)}
 
@@ -164,7 +167,7 @@ input[type=email],input[type=text],select{width:100%;min-height:var(--control);p
 .terms,.try,.nope,.hero,.split,.offer .split,.charts,.faq,.ledger,.row{grid-template-columns:minmax(0,1fr)}
 .head{margin-bottom:var(--e32)}.head p{font-size:18px}
 .cols{display:none}
-.sheet summary{grid-template-columns:minmax(0,1fr) auto;gap:var(--e4) var(--e16);padding:var(--e16) var(--e12) var(--e16);margin:0 calc(var(--e12)*-1);font-size:16px}.sheet summary b{font-size:22px}.sheet .n{grid-area:1/2}.sheet .job{grid-column:1/-1}.sheet .date{text-align:right}
+.sheet summary{grid-template-columns:minmax(0,1fr) auto;gap:var(--e4) var(--e16);padding:var(--e16) var(--e48) var(--e16) var(--e12);margin:0 calc(var(--e12)*-1);font-size:16px}.sheet summary::after{right:var(--e12)}.sheet summary b{font-size:22px}.sheet .n{grid-area:1/2}.sheet .job{grid-column:1/-1}.sheet .date{text-align:right}
 .sheet dl{grid-template-columns:minmax(0,1fr);gap:var(--e16);padding:var(--e24) 0 var(--e32)}
 .lists a{grid-template-columns:minmax(0,1fr);padding:var(--e16) var(--e24) var(--e24)}.lists i{text-align:left}.lists b{font-size:38px;margin-bottom:var(--e4)}
 .terms,.try{gap:var(--e48)}.cost h2{font-size:clamp(120px,40vw,200px)}
