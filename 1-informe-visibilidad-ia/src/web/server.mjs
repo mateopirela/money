@@ -238,9 +238,13 @@ export function createApp(ctx) {
     }],
 
     ['POST', /^\/webhooks\/stripe$/, async (req, res) => {
+      // El límite va antes de leer el cuerpo y solo lo gastan las firmas malas: Stripe nunca lo agota.
+      if (!req.headers['stripe-signature']) throw new HttpError(400, 'sin firma');
+      limit(req, 'webhook', 100, 5 * MIN);
       const rawBody = await readBody(req, 1_048_576);
       let event;
       try { event = ctx.stripe.verifyWebhook(rawBody, req.headers['stripe-signature']); } catch { return send(req, res, 400, '{"error":"invalid signature"}', { 'Content-Type': 'application/json' }); }
+      allow.giveBack(`webhook:${clientIp(ctx, req)}`);
       try {
         const result = await handleStripeEvent(ctx, event);
         return send(req, res, 200, JSON.stringify({ received: true, result }), { 'Content-Type': 'application/json' });
@@ -273,7 +277,8 @@ export function createApp(ctx) {
     if (!matches.length) return missing(req, res);
     const hit = matches.find(([m]) => m === method);
     if (!hit) return send(req, res, 405, '', { Allow: matches.map(([m]) => m).join(', ') });
-    if (method === 'GET' && path !== '/healthz') limit(req, 'get', 600, 5 * MIN);
+    // El webhook lleva su propio límite.
+    if (path !== '/healthz' && path !== '/webhooks/stripe') limit(req, 'get', 600, 5 * MIN);
     return hit[2](req, res, path.match(hit[1]).slice(1), url.searchParams);
   }
 
@@ -288,7 +293,7 @@ export function createApp(ctx) {
       // Se anota la ruta sin el token.
       if (status === 500) { ctx.log(`error web en ${req.method} /${String(req.url).split(/[/?]/)[1] || ''}: ${err.name}`); }
       if (res.headersSent) return res.destroy();
-      if (status === 413) res.setHeader('Connection', 'close');
+      if (!req.complete) res.setHeader('Connection', 'close');
       const [title, text] = SAY[status] || ['Something went wrong on our side', 'Please try again in a few minutes.'];
       say(req, res, status, title, text);
     });

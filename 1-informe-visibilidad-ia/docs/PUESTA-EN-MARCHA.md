@@ -5,7 +5,7 @@ Todo esto se hace una vez. Después funcionan solos los agentes. Las variables e
 1. **Servidor.** Cualquiera que ejecute un Dockerfile con un disco permanente en `/data`. Una sola instancia: la base es SQLite. Poner `NODE_ENV=production`, `BASE_URL`, `ENCRYPTION_KEY` y `TRUSTED_PROXIES`. El plan gratuito de Vercel no sirve: no admite uso comercial ni un proceso continuo.
 2. **treg.** Crear un token de equipo, recargar y poner `TREG_TOKEN`.
 3. **Stripe.** Poner `STRIPE_SECRET_KEY`, ejecutar `npm run doctor -- --stripe-webhook` y guardar el secreto que imprime. Activar el portal de clientes. Empezar en modo de prueba y pagar un informe con una tarjeta de prueba.
-4. **Correo.** Un dominio aparte con SPF, DKIM y DMARC, y un buzón con SMTP e IMAP.
+4. **Correo.** Un dominio aparte con SPF, DKIM y DMARC, y un buzón con SMTP e IMAP. Si no es de Gmail, poner también `MAIL_AUTH_SERVER`. Sin él, quien pida por correo una devolución o una cancelación recibe el enlace a su cuenta, donde se hace con un botón.
 5. **Datos legales.** `SENDER_NAME` y `POSTAL_ADDRESS`. Sin ellos no sale ningún correo comercial.
 6. **Comprobar.** `npm run doctor` tiene que terminar en «Todo listo» o señalar solo lo opcional.
 7. **Encender la captación.** `OUTREACH_ENABLED=true`. Para pararla, `false` y reiniciar.

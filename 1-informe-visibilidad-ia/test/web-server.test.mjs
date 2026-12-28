@@ -157,7 +157,7 @@ test('cuerpos enormes, tipos raros y URL rotas', async (t) => {
   const { call } = await start(t);
   assert.equal((await call('/checkout', { method: 'POST', form: { name: 'x'.repeat(20000) } })).status, 413);
   assert.equal((await call('/checkout', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } })).status, 415);
-  assert.equal((await call('/webhooks/stripe', { method: 'POST', headers: { 'content-length': 2e6 }, body: 'x' }).catch(() => ({ status: 413 }))).status, 413);
+  assert.equal((await call('/webhooks/stripe', { method: 'POST', headers: { 'content-length': 2e6, 'stripe-signature': 't=1,v1=00' }, body: 'x' }).catch(() => ({ status: 413 }))).status, 413);
   for (const p of ['/r/../../etc/passwd', '/assets/..%2fserver.mjs', '/assets/constructor', '/r/%00', '//evil.example/']) assert.ok([404, 400].includes((await call(p)).status), p);
 });
 
@@ -194,6 +194,18 @@ test('webhook: solo con firma sobre el cuerpo exacto; 503 si hay que repetir', a
   assert.equal(JSON.parse((await post(e)).text).result, 'duplicate');
   assert.equal((await post({ id: 'evt_2', type: 'invoice.paid', data: { object: { id: 'in_x', billing_reason: 'subscription_cycle', parent: { subscription_details: { subscription: 'sub_n', metadata: { app: APP } } } } } })).status, 503);
   assert.equal((await post({ foo: 1 })).status, 400);
+});
+
+test('webhook: las firmas malas se cortan antes de leer el cuerpo y Stripe no gasta límite', async (t) => {
+  const { call, ctx } = await start(t);
+  ctx.stripe = createStripe(ctx.config, null, { now: ctx.now });
+  const ts = Math.floor(ctx.now().getTime() / 1000), body = JSON.stringify({ id: 'evt_ok', type: 'ping', data: { object: {} } });
+  const post = (sig) => call('/webhooks/stripe', { method: 'POST', body, headers: { 'content-type': 'application/json', ...(sig && { 'stripe-signature': sig }) } });
+  const good = `t=${ts},v1=${signPayload(Buffer.from(body), 'whsec_test', ts)}`;
+  assert.equal((await post()).status, 400);
+  for (let i = 0; i < 110; i++) assert.equal((await post(good)).status, 200);
+  for (let i = 0; i < 100; i++) assert.equal((await post('t=1,v1=00')).status, 400);
+  assert.equal((await post('t=1,v1=00')).status, 429);
 });
 
 test('cuenta: cada cliente solo toca lo suyo', async (t) => {

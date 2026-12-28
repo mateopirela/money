@@ -33,6 +33,7 @@ export function missing(c) {
   // Una web con https tiene delante el proxy del hosting. Sin contarlo, todos los visitantes comparten los límites de uso.
   need('web pública', c.trustedProxies > 0 || !/^https:/.test(c.baseUrl), 'TRUSTED_PROXIES', 'cuántos proxies hay delante; en Railway, Render o Fly, 1');
   need('opcional', c.llm.apiKey, 'ANTHROPIC_API_KEY', 'mejores textos y respuestas; sin ella se usan plantillas');
+  need('opcional', !c.mail.imapUrl || c.mail.authServer, 'MAIL_AUTH_SERVER', 'tramitar devoluciones y cancelaciones por correo; sin él se envía el enlace a la cuenta');
   need('opcional', c.ownerEmail, 'OWNER_EMAIL', 'resumen semanal y avisos');
   return out;
 }

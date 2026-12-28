@@ -79,7 +79,7 @@ async function receive(ctx, msg, stats) {
   const references = [...new Set([...(msg.references || []), msg.inReplyTo, messageId].map(bareId).filter(Boolean))].slice(-20).map((x) => `<${x}>`);
   Object.assign(meta, {
     intent: c.intent, by: c.by, confidence: c.confidence, facts: c.facts, unanswered: c.unanswered, refund: c.refund, cancel: c.cancel, optOut: c.optOut, legal: c.legal, threat: c.threat,
-    prospectId: prospect?.id, unverified: failedAuth(msg), references, thread: references[0],
+    prospectId: prospect?.id, unverified: !verifiedSender(ctx, msg, sender), references, thread: references[0],
   });
 
   tx(ctx.db, () => {
@@ -117,10 +117,23 @@ function findProspect(ctx, sender, original) {
   return get(ctx.db, "SELECT p.* FROM prospects p JOIN businesses b ON b.id=p.business_id WHERE lower(b.domain) IN (?,?)", domainOf(sender), `www.${domainOf(sender)}`) || null;
 }
 
-/** El servidor que recibe dice que el remitente es falso. Solo vale la cabecera de más arriba. */
-function failedAuth(msg) {
-  const h = header(msg, 'authentication-results').split('\n')[0].toLowerCase();
-  return /\bdmarc=fail\b/.test(h) || (/\bspf=(fail|softfail)\b/.test(h) && !/\bdkim=pass\b/.test(h));
+/**
+ * ¿Nuestro servidor de correo comprobó que el remitente es quien dice ser? Sin prueba positiva, no.
+ * Solo vale la cabecera de más arriba y con el nombre de nuestro servidor: las demás las puede escribir cualquiera.
+ */
+export function verifiedSender(ctx, msg, sender) {
+  const domain = sender && domainOf(sender), server = ctx.config.mail.authServer;
+  if (!domain || !server) return false;
+  // Comentarios y textos entre comillas pueden llevar palabras del remitente.
+  const top = header(msg, 'authentication-results').split('\n')[0].toLowerCase().replace(/"[^"]*"/g, '').replace(/\([^()]*\)/g, '');
+  const [id, ...results] = top.split(';').map((x) => x.trim());
+  if (id.split(/\s+/)[0] !== server) return false;
+  const words = results.map((r) => r.split(/\s+/));
+  const dmarc = words.filter(([r]) => r.startsWith('dmarc='));
+  if (dmarc.length > 1 || dmarc.some(([r]) => r === 'dmarc=fail')) return false;
+  if (dmarc.some(([r, ...props]) => r === 'dmarc=pass' && props.includes(`header.from=${domain}`))) return true;
+  // Muchos negocios pequeños no publican DMARC: vale una firma DKIM de su propio dominio.
+  return words.some(([r, ...props]) => r === 'dkim=pass' && props.some((p) => p === `header.d=${domain}` || (p.startsWith('header.i=') && p.endsWith(`@${domain}`))));
 }
 
 // ——— Lo que cambia en la base, sin enviar nada ———

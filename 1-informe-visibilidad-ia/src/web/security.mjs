@@ -55,7 +55,7 @@ export function clientIp(ctx, req) {
 
 export function createLimiter(ctx, { maxKeys = 20_000 } = {}) {
   const hits = new Map();
-  return (key, limit, windowMs) => {
+  const allow = (key, limit, windowMs) => {
     const t = ctx.now().getTime();
     let h = hits.get(key);
     if (!h || h.until <= t) {
@@ -68,6 +68,9 @@ export function createLimiter(ctx, { maxKeys = 20_000 } = {}) {
     }
     return ++h.n <= limit;
   };
+  /** Devuelve un uso: el que resultó legítimo no gasta límite. */
+  allow.giveBack = (key) => { const h = hits.get(key); if (h?.n > 0) h.n--; };
+  return allow;
 }
 
 export class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }

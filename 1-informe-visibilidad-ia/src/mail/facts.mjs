@@ -21,7 +21,7 @@ export const FACTS = [
   { id: 'who', about: 'who we are, legitimacy, location', when: /who (are|is) (you|this)|scam|legit|(what|which) company|are you (real|local|based)|where are you|your (website|company|address)|quien(es)? (es|son|eres)|estafa/,
     text: (c) => `Who we are: ${c.brand.name}, ${c.baseUrl}${c.brand.postalAddress ? `. Our postal address is ${c.brand.postalAddress}` : ''}. We measure how AI assistants such as ChatGPT describe local businesses. Payments go through Stripe, and we never see your card number.` },
   { id: 'refund', about: 'refund policy', when: /refund|money back|not (happy|satisfied)|don'?t like it|reembols|devoluc/,
-    text: () => `Refunds: full refund within ${REFUND_DAYS} days of payment. Ask by email from the address you used to buy and it is processed automatically, no reason needed.` },
+    text: () => `Refunds: full refund within ${REFUND_DAYS} days of payment. Use the button on your account page, or ask by email from the address you used to buy. No reason needed.` },
   { id: 'agency', about: 'agencies, white label, reselling', when: /white.?label|resell|for (our|my) clients|we('re| are) an agency|marca blanca/,
     text: (c) => `For agencies: a white-label report with your own brand is ${usd(PRICES.whitelabel.cents)}. Details: ${c.baseUrl}/agencies` },
   { id: 'call', about: 'phone calls, meetings, demos', when: /\b(call me|a call|phone|zoom|meeting|demo|meet|speak (to|with)|talk (to|with) (someone|a person)|llam(ar|ada|en|eme))\b/,

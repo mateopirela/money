@@ -52,6 +52,8 @@ export function loadConfig(env = process.env) {
       from: env.MAIL_FROM || '',
       smtpUrl: env.SMTP_URL || '',
       imapUrl: env.IMAP_URL || '',
+      // Nombre con el que nuestro servidor firma Authentication-Results. Sin él, nada que mueva dinero se hace por correo.
+      authServer: (env.MAIL_AUTH_SERVER || (/@imap\.gmail\.com(:|\/|$)/i.test(env.IMAP_URL || '') ? 'mx.google.com' : '')).toLowerCase(),
     },
     llm: { apiKey: env.ANTHROPIC_API_KEY || '', model: env.ANTHROPIC_MODEL || 'claude-opus-5-6' },
     // Clave de 32 bytes en hex para cifrar credenciales que entregue un cliente.

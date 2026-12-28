@@ -2,16 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeCtx, seedStudy } from './helpers.mjs';
 import { all, get, insert, update } from '../src/db.mjs';
-import { inboxTick } from '../src/mail/inbox.mjs';
+import { inboxTick, verifiedSender } from '../src/mail/inbox.mjs';
 import { isSuppressed, suppress } from '../src/mail/suppress.mjs';
 import { flush } from '../src/mail/outbox.mjs';
 import { sendCustomerMail, ownerSummary, TEMPLATE_NAMES } from '../src/mail/templates.mjs';
 
+const VERIFIED = { 'authentication-results': 'mx.example; dkim=pass header.i=@buyer.example; spf=pass smtp.mailfrom=pat@buyer.example; dmarc=pass (p=NONE) header.from=buyer.example' };
 const EMAIL = 'dana@harborimplant.example';
 let n = 0;
 function setup({ report = true, ...opts } = {}) {
   const mail = [];
-  const t = makeCtx({ mail, ...opts });
+  const t = makeCtx({ mail, ...opts, env: { MAIL_AUTH_SERVER: 'mx.example', ...opts.env } });
   const { ctx } = t;
   const at = ctx.now().toISOString();
   const { studyId, ids } = seedStudy(ctx);
@@ -30,7 +31,7 @@ function setup({ report = true, ...opts } = {}) {
     const orderId = insert(ctx.db, 'orders', { stripe_session_id: `cs_${n}`, kind, amount_cents: cents, status: 'fulfilled', customer_id: customerId, created_at: created, fulfilled_at: created });
     return { customerId, orderId };
   };
-  const fromBuyer = (text, extra = {}) => receive(text, { from: 'pat@buyer.example', inReplyTo: '', references: [], subject: 'help', ...extra });
+  const fromBuyer = (text, extra = {}) => receive(text, { from: 'pat@buyer.example', inReplyTo: '', references: [], subject: 'help', headers: VERIFIED, ...extra });
   return { ...t, mail, receive, prospect, prospectId, buyer, fromBuyer, studyId };
 }
 const events = (ctx, type) => all(ctx.db, 'SELECT * FROM events WHERE type=?', type);
@@ -236,6 +237,44 @@ test('reembolso: solo el propio, dentro de plazo y desde el correo del cliente',
   assert.deepEqual(refunded, [orderId]);
   await t.fromBuyer('Refund please!!');
   assert.deepEqual(refunded, [orderId]);
+});
+
+test('sin prueba de que el correo es del cliente no se devuelve ni se cancela', async () => {
+  const forged = {
+    'sin cabecera': undefined,
+    'nada publicado': 'mx.example; spf=none; dkim=none; dmarc=none header.from=buyer.example',
+    'solo spf': 'mx.example; spf=pass smtp.mailfrom=x@evil.example',
+    'firma ajena': 'mx.example; dkim=pass header.i=@evil.example; dmarc=none header.from=buyer.example',
+    'dominio parecido': 'mx.example; dkim=pass header.i=@evilbuyer.example; dmarc=pass header.from=evilbuyer.example',
+    'otro servidor': 'evil.example; dmarc=pass header.from=buyer.example',
+    'copia falsa debajo': 'mx.example; dmarc=none header.from=buyer.example\nmx.example; dmarc=pass header.from=buyer.example',
+    'en un comentario': 'mx.example; spf=none (x; dmarc=pass header.from=buyer.example ); dmarc=none',
+    'entre comillas': 'mx.example; spf=none smtp.mailfrom="a; dmarc=pass header.from=buyer.example "@evil.example',
+    'dmarc falla': 'mx.example; dkim=pass header.i=@buyer.example; dmarc=fail header.from=buyer.example',
+  };
+  for (const [name, value] of Object.entries(forged)) {
+    const t = setup();
+    t.buyer({ kind: 'monthly', cents: 39900, sub: 'sub_1' });
+    const headers = value === undefined ? {} : { 'authentication-results': value };
+    await t.fromBuyer('please refund my order', { headers }); // los dobles de setup fallan si se les llama
+    await t.fromBuyer('cancel my plan', { headers });
+    assert.equal(t.sent.length, 2, name);
+    for (const m of t.sent) {
+      assert.match(m.text, /could not verify[\s\S]*\/account\//, name);
+      assert.equal(m.to, 'pat@buyer.example', name);
+    }
+  }
+});
+
+test('remitente comprobado: DMARC, o DKIM de su dominio; sin saber nuestro servidor, nunca', () => {
+  const { ctx } = setup();
+  const ok = (value, c = ctx) => verifiedSender(c, { headers: { 'authentication-results': value } }, 'pat@buyer.example');
+  assert.ok(ok(VERIFIED['authentication-results']));
+  assert.ok(ok('mx.example 1; dkim=pass header.d=buyer.example; spf=none'));
+  assert.ok(!ok(VERIFIED['authentication-results'], setup({ env: { MAIL_AUTH_SERVER: '' } }).ctx));
+  const gmail = (url) => setup({ env: { MAIL_AUTH_SERVER: '', IMAP_URL: url } }).ctx.config.mail.authServer;
+  assert.equal(gmail('imaps://sam%40x.example:pw@imap.gmail.com:993'), 'mx.google.com');
+  assert.equal(gmail('imaps://sam:pw@imap.gmail.com.evil.example'), '');
 });
 
 test('reembolso fuera de plazo se explica', async () => {
