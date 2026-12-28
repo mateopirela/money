@@ -50,7 +50,7 @@ ${guion ? `<script src="${guion}" defer></script>
 <main id="contenido">${cuerpo}</main>
 <footer class="pie"><div class="ancho">
 <p>${e(config.razonSocial || config.marca)}${config.direccionPostal ? `, ${e(config.direccionPostal)}` : ''}</p>
-<nav aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/ai-disclosure">AI disclosure</a><a href="/guides">Guides</a><a href="/panel">Sign in or cancel</a></nav>
+<nav aria-label="Legal"><a href="/#pricing">Pricing</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/ai-disclosure">AI disclosure</a><a href="/guides">Guides</a><a href="/panel">Sign in or cancel</a></nav>
 </div></footer>
 </body>
 </html>`;

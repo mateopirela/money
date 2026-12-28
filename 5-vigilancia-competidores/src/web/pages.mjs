@@ -52,7 +52,8 @@ const FAQ = [
 const chapter = (h2, p, extra = '') => `<div class="cap" data-capitulo><div class="txt"><h2>${h2}</h2><div><p>${p}</p>${extra}</div></div></div>`;
 const street = ({ monday, start }) => `<section class="viaje" data-viaje>
 <div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="/streetm.webp"><img src="/street.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
-<div class="rotulos"><div class="bocadillo" data-rotulo="queja">“Nobody answers.”<small>1 of 2 new bad reviews</small></div></div><p class="ejemplo">Example with invented stores</p></div>
+<div class="rotulos"><div class="bocadillo" data-rotulo="queja">“Nobody answers.”<small>1 of 2 new bad reviews</small></div></div></div>
+<p class="ejemplo">Example with invented stores</p>
 <div class="cap primero" data-capitulo><div class="txt"><h1>What did your rivals change?</h1><div><p class="lede">Every Monday, one email with the week’s price, product, ad and review changes at up to five Shopify competitors.</p>
 ${start}<p class="fine">No card for the trial. Next edition: ${esc(monday).replace(/ (\d+)$/, '&nbsp;$1')}.<br><a href="/free-check">Or check one store now</a></p></div></div></div>
 ${chapter('A price drops', 'Tidewater’s best-known kettle went from $95 to $76. We compare the public catalog, product by product.')}

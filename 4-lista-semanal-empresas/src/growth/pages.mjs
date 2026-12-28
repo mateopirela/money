@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { esc } from '../core/util.mjs';
 import { CSS } from './style.mjs';
 import { copyFor } from './copy.mjs';
-import { EXAMPLE } from './example.mjs';
+import { example } from './example.mjs';
 import { aggregate, brand, longDate, plural, publicRows, round, safeHref, siteUrl, weekLabel, weekStart } from './shared.mjs';
 
 const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 3h8v7H2zM13 3h17v7H13zM2 22h8v7H2zM13 22h17v7H13z"/><path class="hi" d="M2 12.5h28v7H2z"/></svg>';
@@ -35,9 +35,9 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top${scene ? ' over' : ''}"><a class="brand" href="/">${LOGO}${esc(brand(ctx))}</a><a class="opt" href="/#example">Example</a><a href="/#lists">All lists</a><a class="opt" href="/#price">Price</a></header>
+<header class="top${scene ? ' over' : ''}"><a class="brand" href="/">${LOGO}${esc(brand(ctx))}</a><a class="opt" href="/#example">Example</a><a class="opt" href="/#price">Pricing</a><a class="btn small" href="/#lists">Pick a list</a></header>
 <main id="main">${body}</main>
-<footer class="foot band"><nav aria-label="Footer"><a href="/#lists">All lists</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/remove">Remove my company</a></nav>
+<footer class="foot band"><nav aria-label="Footer"><a href="/#lists">All lists</a><a href="/#price">Pricing</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/remove">Remove my company</a></nav>
 <p>Run by ${esc(operator(ctx))}. ${ctx.env.POSTAL_ADDRESS ? `${esc(ctx.env.POSTAL_ADDRESS)}. ` : ''}Contact: ${contactLink(ctx)}.</p></footer>
 </body>
 </html>`;
@@ -144,12 +144,12 @@ ${offerBlock(n, sale, source)}${faq}`,
 const chips = (cards) => cards.map(({ niche: n }) => `<a href="/n/${esc(n.id)}">${esc(upper(copyFor(n).noun))}</a>`).join('');
 
 /** El viaje: la ciudad de la portada y los textos que bajan por encima (escenas/senales.js). */
-function journey(cards) {
-  const [a, , c, , , , g] = EXAMPLE, tag = (id, row) => `<div class="tag" data-rotulo="${id}"><b>${esc(row.company)}</b>${esc(row.role)}</div>`;
+function journey(cards, total) {
+  const [a, , c, , , , g] = example(), tag = (id, row) => `<div class="tag" data-rotulo="${id}"><b>${esc(row.company)}</b>${esc(row.role)}</div>`;
   return `<section class="viaje" data-viaje>
 <div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="${CITYM}"><img src="${CITY}" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
 <div class="rotulos"><div class="slip" data-rotulo="vacante"><b>${esc(a.company)}</b>${esc(a.role)}<br>${esc(a.location)}, posted ${esc(a.posted)}</div>${tag('uno', c)}${tag('dos', g)}${tag('tres', a)}<div class="tag" data-rotulo="entra"><b>${esc(a.company)}</b>On the list</div><div class="tag out" data-rotulo="fuera"><b>A staffing firm</b>Left out</div></div></div>
-<div class="cap primero" data-capitulo><div class="txt"><h1>Know which companies just started hiring</h1><p class="lead">Every week, a list of US companies that just posted a job your agency could do.</p><div class="pick"><p>What does your agency sell?</p><div class="chips">${chips(cards)}</div></div></div></div>
+<div class="cap primero" data-capitulo><div class="txt"><h1>Know which companies just started hiring</h1><p class="lead">Every week, a list of US companies that just posted a job your agency could do.${total ? '' : ' We are counting the first issues now.'}</p><div class="pick"><p>What does your agency sell?</p><div class="chips">${chips(cards)}</div></div></div></div>
 <div class="cap" data-capitulo><div class="txt"><h2>A company posts a job</h2><p>It needs the work your agency does, and the seat is still empty.</p></div></div>
 <div class="cap" data-capitulo><div class="txt"><h2>We read the boards</h2><p>The public ones companies run themselves on Greenhouse, Lever and Ashby. We keep the US roles that match your field.</p></div></div>
 <div class="cap" data-capitulo><div class="txt"><h2>Your competitors stay out</h2><p>We drop staffing firms and other agencies when we can spot them.</p></div></div>
@@ -167,18 +167,18 @@ export function homePage(ctx, { cards, source }) {
     title: `${brand(ctx)}: weekly lists of companies that just started hiring`, path: '/', scene: true,
     description: 'Weekly lists for US B2B agencies of companies that just posted a job opening in the thing the agency does. No personal contacts, three buyers per list.',
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: brand(ctx), url: siteUrl(ctx) },
-    body: `${journey(cards)}
+    body: `${journey(cards, total)}
 <section class="band sheet" id="example"><div class="head"><h2>Read one issue</h2><p>Open any row. The companies are invented; the notes are what our software writes from facts like these.</p></div>
 <div class="cols" aria-hidden="true"><span>Company</span><span>Opening</span><span>Where</span><span>Posted</span><span>Score</span></div>
-${EXAMPLE.map((s, i) => exampleRow(s, i === 0)).join('')}
+${example().map((s, i) => exampleRow(s, i === 0)).join('')}
 <p class="small">Example issue, customer support list. A full issue has up to ${any.maxItems} companies, each with a link to its posting, and a CSV file.</p></section>
 <section class="band lists" id="lists"><div class="head"><h2>Five lists. Pick yours.</h2><p>${total ? `${total} rows across the current issues.` : 'The first issues are being measured now.'}</p></div>
 <ul>${cards.map(({ niche: n, companies }) => `<li><a href="/n/${esc(n.id)}"><b>${esc(upper(copyFor(n).noun))}</b><span>For ${esc(n.buyer)}</span><i>${companies ? `${plural(companies, 'company', 'companies')} in the latest issue` : 'Still counting, no issue yet'}</i></a></li>`).join('')}</ul></section>
-<section class="band terms" id="price"><div class="cost"><h2>${money(any.priceUsd)}</h2><p>a month for one list. Cancel anytime, and get your first payment back on request within 14 days.</p></div>
+<section class="band terms" id="price"><div class="cost"><h2>${money(any.priceUsd)}</h2><p>a month for one list${total ? '' : ', once it goes on sale'}. Cancel anytime, and get your first payment back on request within 14 days.</p></div>
 <div class="seats"><svg viewBox="0 0 330 150" aria-hidden="true">${Array.from({ length: any.seats }, (_, i) => { const y = [26, 0, 48][i % 3], x = i * 115; return `<rect x="${x}" y="${y}" width="100" height="${150 - y}"/>${Array.from({ length: Math.floor((140 - y) / 12) }, (_, k) => `<rect class="hueco" x="${x + 4}" y="${y + 10 + k * 12}" width="92" height="4"/>`).join('')}`; }).join('')}</svg><h3>${any.seats === 3 ? 'Three' : any.seats} buyers per list, then it closes</h3><p>We only sell a list while it averages at least ${any.minWeekly} companies a week.</p></div>
 <div class="nope"><h3>No names, emails or phone numbers of people</h3><p>We tell you the job title to look for at each company. You find the person with the tools you already use.</p></div></section>
-<section class="band try" id="free"><div><h2>Try one list free</h2><p>Up to 10 companies now, then 3 a week.</p></div>
-<form class="signup pickform" method="post" action="/subscribe"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="niche">List</label><select id="niche" name="niche">${cards.map(({ niche: n }) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></div><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>Send the sample</button><p class="small">We send a link to confirm first. After that, one email a week. Every one has an unsubscribe link.</p></form></section>`,
+<section class="band try" id="free"><div><h2>Try one list free</h2><p>${total ? 'Up to 10 companies now, then 3 a week.' : 'Join now and get up to 10 companies from the first issue, then 3 a week.'}</p></div>
+<form class="signup pickform" method="post" action="/subscribe"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="niche">List</label><select id="niche" name="niche">${cards.map(({ niche: n }) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></div><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>${total ? 'Send the sample' : 'Join the waitlist'}</button><p class="small">We send a link to confirm first. After that, one email a week. Every one has an unsubscribe link.</p></form></section>`,
   });
 }
 

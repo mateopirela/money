@@ -41,14 +41,14 @@ ${ld}
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="wrap">
 <a class="brand" href="/">${MARK}<span>${esc(brand)}</span></a>
-<nav aria-label="Main"><a href="/free-check">Free check</a><a href="/#sample">Sample</a><a href="/#price">Price</a><a class="btn small" href="/#start">Start trial</a></nav>
+<nav aria-label="Main"><a href="/free-check">Free check</a><a href="/#sample">Example</a><a href="/#price">Pricing</a><a class="btn small" href="/#start">Start trial</a></nav>
 </div></header>
 <main id="main">
 ${body}
 </main>
 <footer class="foot"><div class="wrap">
 <p><strong>${esc(brand)}</strong> watches public pages of Shopify stores and mails you what changed, every Monday.</p>
-<ul><li><a href="/free-check">Free competitor check</a></li><li><a href="/reports">Niche reports</a></li><li><a href="/manage">Manage your account</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul>
+<ul><li><a href="/#price">Pricing</a></li><li><a href="/free-check">Free competitor check</a></li><li><a href="/reports">Niche reports</a></li><li><a href="/manage">Manage your account</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li></ul>
 ${postalAddress ? `<p class="addr">${esc(postalAddress)}</p>` : ''}
 </div></footer>
 </body>

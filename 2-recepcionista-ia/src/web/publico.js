@@ -14,7 +14,7 @@ const viaje = (k, m, numero) => `<section class="viaje" data-viaje>
 <div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="${activo('nochem.webp')}"><img src="${activo('noche.webp')}" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
 <div class="rotulos"><p class="dicho" data-rotulo="dana">My water heater is leaking. The garage floor is all wet.</p>
 <p class="dicho ia" data-rotulo="contesta">Thanks for calling Example Plumbing, you've reached our AI assistant and this call is transcribed.</p>
-<div class="sms" data-rotulo="aviso"><b>Urgent call <span>11:44 PM</span></b>Dana, (813) 555-0142<br>Water heater leaking<br>18 Example Ave, Tampa</div>
+<div class="sms" data-rotulo="aviso"><b>Urgent call <span>11:44 PM</span></b>Dana, (813) 555-0142<br>Water heater leaking<br>18 Example Ave, Tampa<br><small>Example, not a real customer</small></div>
 <div class="sms" data-rotulo="manana"><b>Visit request <span>Example</span></b>Kitchen drain running slow<br>Thursday, 8 to 10 AM</div></div></div>
 <div class="cap primero" data-capitulo><div class="txt"><h1>Closed for the night. <br>Still answering.</h1><div><p class="entrada">${m} is an AI phone receptionist for plumbing and HVAC companies. It takes the calls you miss and texts you when one can't wait.</p>
 <p class="accion"><a class="boton" href="/start">Start ${k.diasPrueba}-day trial</a>${numero ? `<span class="linea-demo">Or call the demo line<br>${llamar(numero)}</span>` : ''}</p>

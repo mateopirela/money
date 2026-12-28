@@ -115,7 +115,7 @@ function crear({ escena, r }) {
   return {
     anclas,
     claves: [
-      { p: [-9, 15, 45], a: [5, 7, -2], fov: 32, dx: 0.13, dy: -0.235, movil: 1.12, dyMovil: -0.08, salto: 2 },
+      { p: [-9, 15, 45], a: [5, 7, -2], fov: 32, dx: 0.13, dy: -0.235, movil: 1.12, dyMovil: -0.08, corto: [0.12, 0.09], salto: 2 },
       { p: [T0.x - 6.5, 6.6, T0.z + 20], a: [T0.x + 0.3, 5, T0.z], fov: 32, dx: 0.21, movil: 1.75, dyMovil: 0.08, salto: 3 },
       { p: [3, 44, 31], a: [6.5, 2, -4.5], fov: 32, dx: 0.17, dy: -0.05, movil: 1.5, dyMovil: 0.14, salto: 4 },
       { p: [T0.x + 1, 9.5, T0.z + 25.5], a: [T0.x + 3.4, 5.4, T0.z - 2], fov: 32, dx: 0.21, movil: 1.75, dyMovil: 0.12, salto: 4 },
@@ -125,7 +125,8 @@ function crear({ escena, r }) {
     paso(s, t, dt, estrecho) {
       const aire = estrecho ? 1.6 : 1; escena.fog.near = 52 * aire; escena.fog.far = 118 * aire;
       const k = tramo(s, 3.15, 3.62), en = tramo(s, 1.3, 1.95), linea = mezcla(-34, 40, (s < 1.3 ? 0 : Math.min(1, (s - 1.3) / 0.62)));
-      if (k !== plano) { plano = k; sucia = true; ciudad.scale.y = Math.max(0.001, 1 - k); ciudad.visible = k < 0.995; const o = tramo(s, 3.58, 3.86); hoja.material.opacity = o; sombraHoja.material.opacity = o * 0.35; hoja.visible = sombraHoja.visible = o > 0.001; }
+      if (k !== plano) { plano = k; sucia = true; ciudad.scale.y = Math.max(0.001, 1 - k); ciudad.visible = k < 0.995; }
+      const o = tramo(s, 3.58, 3.86); hoja.material.opacity = o; sombraHoja.material.opacity = o * 0.35; hoja.visible = sombraHoja.visible = o > 0.001;
       const vb = en > 0 && en < 1 ? Math.sin(Math.PI * en) : 0; barrido.material.opacity = vb; estela.material.opacity = vb; barrido.visible = estela.visible = vb > 0.01; barrido.position.x = linea; estela.position.set(linea - 4.5, 0.15, -9);
       for (const o of torres) {
         const fuera = o.i > 7; let v = fuera ? 0 : 1 - tramo(s, 0.15 + (o.i % 4) * 0.08, 0.6 + (o.i % 4) * 0.05);

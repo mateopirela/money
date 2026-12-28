@@ -173,6 +173,8 @@ function crear({ escena, camara }) {
 
   // Gente y coches
   const gente = [[persona(C.tomate, '#c98a62', '#3a1a12', C.cielo), -14, 1.7, 0.42], [persona(C.azul, '#f0c09a', '#8a4a22'), 0.4, 2.3, -0.36], [persona('#fff', '#8a5a3c', '#1e0f0c', C.tomate), 21, 1.8, 0.38], [persona(C.verde, '#f0c09a', '#d9a03c', '#fff'), 34, 2.4, -0.45], [persona(C.rosa, '#e0a47c', '#4a1020'), 7.5, 2.2, 0.3]].map(([o, x, z, v]) => { o.rotation.y = v > 0 ? Math.PI / 2 : -Math.PI / 2; o.traverse((m) => { m.castShadow = false; }); escena.add(o); const s = new T.Mesh(new T.CircleGeometry(0.3, 20), new T.MeshBasicMaterial({ color: '#8a5630', transparent: true, opacity: 0.35, depthWrite: false })); s.rotation.x = -Math.PI / 2; escena.add(s); return { o, s, x, z, v }; });
+  // Pasean por los huecos entre escaparates: nadie tapa un cartel.
+  { const fijos = [v1, v2, vx, w1 + 0.4, sx].sort((a, b) => a - b), cortes = [-26, ...fijos.flatMap((x) => [x - 2.3, x + 2.3]), 42]; const huecos = []; for (let i = 0; i < cortes.length; i += 2) if (cortes[i + 1] - cortes[i] > 2) huecos.push([cortes[i], cortes[i + 1]]); gente.forEach((p, i) => { p.tramo = huecos[i % huecos.length]; }); }
   document.fonts?.load('800 40px Archivo').then(() => lienzos.forEach((f) => f())).catch(() => {});
 
   const caps = [...document.querySelectorAll('[data-capitulo] .txt')]; let sombra = true;
@@ -182,7 +184,7 @@ function crear({ escena, camara }) {
   return {
     anclas,
     claves: [
-      toma(alto ? v1 + 0.1 : -1.2, 12, 1, { desde: alto ? -2.5 : -6, alza: 1.2, ay: 2.1, pie: -1 }),
+      { ...toma(alto ? v1 + 0.1 : -1.2, 12, 1, { desde: alto ? -2.5 : -6, alza: 1.2, ay: 2.1, pie: -1 }), corto: [0.1, 0.05] },
       toma(v1 + 0.35, 7.3, 1.34), toma(v2, 7.3, 1.34), toma(vx, 7.1, 1.92), toma(w1 + 0.8, 7.5, 1.3), toma(sx, 7.2, 1.34, { alza: 0.6 }),
     ],
     sombras: () => { const x = sombra; sombra = false; return x; },
@@ -195,7 +197,7 @@ function crear({ escena, camara }) {
       mini.forEach(({ o, y }, i) => { const u = tramo(s, 4.42 + i * 0.1, 4.7 + i * 0.1); o.position.y = mezcla(8.5, y, u) + Math.sin(t * 1.4 + i) * 0.025 * u; o.visible = u > 0.01; });
       anclas.queja.v = tramo(s, 3.82, 3.98) * (1 - tramo(s, 4.12, 4.3));
       if (s % 1 > 0.02 && s % 1 < 0.99) sombra = true;
-      for (const p of gente) { const x = ((p.x + p.v * t * 1.4 + 26) % 68 + 68) % 68 - 26; p.o.position.set(x, 0.07 + Math.abs(Math.sin(t * 5 * Math.abs(p.v) * 2)) * 0.05, p.z); p.o.rotation.z = Math.sin(t * 5 * Math.abs(p.v) * 2) * 0.05; p.s.position.set(x + 0.12, 0.092, p.z); }
+      for (const p of gente) { const [a, b] = p.tramo, w = b - a, u = (((p.v * t * 1.4 + p.x) % (2 * w)) + 2 * w) % (2 * w), va = u < w, x = va ? a + u : b - (u - w); p.o.rotation.y = (va ? 1 : -1) * Math.sign(p.v) * Math.PI / 2; p.o.position.set(x, 0.07 + Math.abs(Math.sin(t * 5 * Math.abs(p.v) * 2)) * 0.05, p.z); p.o.rotation.z = Math.sin(t * 5 * Math.abs(p.v) * 2) * 0.05; p.s.position.set(x + 0.12, 0.092, p.z); }
     },
   };
 }

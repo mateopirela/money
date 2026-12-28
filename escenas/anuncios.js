@@ -155,7 +155,7 @@ const crear = (tx) => ({ T: _, r, escena, camara }) => {
   return {
     anclas,
     claves: [
-      { p: [0, 4.6, 21.5], a: [0, 3.35, 0], fov: 32, dx: 0, dy: -0.02, movil: 1.12, dyMovil: 0.045 },
+      { p: [0, 4.6, 21.5], a: [0, 3.35, 0], fov: 32, dx: 0, dy: -0.02, movil: 1.12, dyMovil: 0.045, corto: [0.34, -0.085] },
       { p: [2.6, 5.2, 21.5], a: [0.1, 4.35, 0], fov: 31, dx: 0.215, movil: 1.18, dyMovil: 0.17 },
       { p: [MONTAJE - 2.2, 4.9, 18.5], a: [MONTAJE + 0.1, 4.0, 0], fov: 31, dx: -0.2, movil: 1.25, dyMovil: 0.18, salto: 0.6 },
       { p: [CRIBA + 3, 5.9, 24.5], a: [CRIBA + 0.5, 3.0, 0], fov: 32, dx: 0.19, movil: 1.35, dyMovil: 0.17, salto: 0.6 },
@@ -181,7 +181,7 @@ alza.forEach((o, k) => { const { x, y } = o.userData, v = 1 - tramo(s, 0.05 + k 
         if (nombre === 'cita') { o.position.set(MONTAJE - 1.6, 3.0, 2.0).lerp(fin, v); o.rotation.y = 0; o.scale.setScalar(Math.max(0.001, tramo(s, 1.58, 1.72))); } else { o.position.copy(de).lerp(fin, v); o.rotation.y = giro * (1 - v); o.rotation.z = (1 - v) * 0.3; o.scale.setScalar(Math.max(0.001, tramo(s, 1.15, 1.35))); }
         o.visible = s > 1.12;
       }
-      if (estrecho) { anclas.fuente.ox = 0.06; anclas.fuente.oy = 0; anclas.fuente.p.y = 1.05; }
+      if (estrecho) { anclas.fuente.ox = 0.06; anclas.fuente.oy = 0; anclas.fuente.p.y = 1.75; }
       const dis = tramo(s, 1.66, 1.72) * (1 - tramo(s, 1.72, 1.86)); flash.intensity = dis * 34;
       anclas.fuente.v = anclas.foto.v = tramo(s, 1.84, 1.98) * (1 - tramo(s, 2.12, 2.35));
       // Cae hacia delante, da la vuelta en el aire y entra en la papelera

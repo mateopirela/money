@@ -24,10 +24,10 @@ ${refresh && html`<meta http-equiv="refresh" content="${refresh}">`}
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="preload" href="/assets/font.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${cssHref}">${script && html`<script src="${sceneHref}" defer></script>`}${ld && jsonLd(ld)}</head>
 <body class="${cls}"><a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="/">${mark}<span>${brand.name}</span></a>
-<nav aria-label="Main"><ul>${link('/pricing', 'Pricing')}${link('/cities', 'City results')}${link('/agencies', 'Agencies')}</ul></nav><a class="btn small" href="/check">Free check</a></div></header>
+<nav aria-label="Main"><ul>${link('/pricing', 'Pricing')}${link('/cities', 'City results')}${link('/agencies', 'Agencies')}</ul></nav><a class="btn small" href="/check">Check it free</a></div></header>
 <main id="main">${body}</main>
 <footer class="site"><div class="wrap"><p><strong>${brand.name}</strong>${brand.postalAddress && html`<br>${brand.postalAddress}`}${brand.supportEmail && html`<br><a href="mailto:${brand.supportEmail}">${brand.supportEmail}</a>`}</p>
-<ul>${link('/privacy', 'Privacy')}${link('/terms', 'Terms')}${link('/removal', 'Remove my business')}</ul>
+<ul>${link('/pricing', 'Pricing')}${link('/cities', 'City results')}${link('/agencies', 'Agencies')}${link('/privacy', 'Privacy')}${link('/terms', 'Terms')}${link('/removal', 'Remove my business')}</ul>
 <p class="fine">Not affiliated with OpenAI or Google. ChatGPT and Gemini are their trademarks.</p></div></footer></body></html>`;
 }
 
@@ -66,7 +66,7 @@ function journey(ctx) {
 <div class="cap" data-capitulo><div class="txt"><h2>A patient asks</h2><p>Not “dentist near me”. A whole question, typed to an assistant that answers with a few names.</p></div></div>
 <div class="cap" data-capitulo><div class="txt"><h2>It names a few clinics</h2><p>We ask 10 questions, 10 times each, in both assistants. Every chip is one answer that named the clinic below it.</p><p class="fine">${EJEMPLO}.</p></div></div>
 <div class="cap" data-capitulo><div class="txt"><h2>You were named ${count.a} times</h2><p>${EXAMPLE[1].name} came up ${count.b} times out of 200. Most patients who ask never hear your name.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>Then we read your website</h2><p>The report lists what is unclear or missing, and gives you the exact text to add.</p><p class="actions"><a class="btn" href="/check">Check my clinic free</a></p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>Then we read your website</h2><p>The report lists what is unclear or missing, and gives you the exact text to add.</p><p class="actions"><a class="btn" href="/check">Check it free</a></p></div></div>
 </section>`;
 }
 

@@ -14,7 +14,7 @@ export const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), 'public');
 const exampleImages = () => { try { return readdirSync(join(PUBLIC, 'examples')).filter((f) => /^[\w-]+\.(png|jpe?g|webp)$/.test(f)).sort().slice(0, 8); } catch { return []; } };
 /** La dirección cambia con el archivo: los navegadores guardan un día lo de /assets. */
 const asset = (f) => `/assets/${f}?v=${createHash('sha256').update(readFileSync(join(PUBLIC, f))).digest('hex').slice(0, 10)}`;
-const CSS_URL = asset('site.css'); const SCENE_URL = asset('scene.js');
+const CSS_URL = asset('site.css'); const SCENE_URL = asset('scene.js'); const STUDIO = asset('studio.webp'); const STUDIO_M = asset('studiom.webp');
 const { pack10, monthly20 } = PLANS;
 
 export function layout({ title, description = '', body, path = null, refresh = 0, scene = false }) {
@@ -25,9 +25,9 @@ export function layout({ title, description = '', body, path = null, refresh = 0
 ${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">` : '<meta name="robots" content="noindex">'}
 ${refresh ? `<meta http-equiv="refresh" content="${refresh}">` : ''}<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${CSS_URL}"><script src="/assets/app.js" defer></script>${scene ? `<script src="${SCENE_URL}" defer></script>` : ''}</head>
 <body${scene ? ' class="home"' : ''}><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="/">${esc(siteName())}</a><nav aria-label="Main"><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/free">Free ads</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/">${esc(siteName())}</a><nav aria-label="Main"><a href="/#how">How it works</a><a href="/#pricing">Pricing</a></nav>${switches().samples.on ? '<a class="btn mini" href="/free">Get 2 free ads</a>' : '<a class="btn mini" href="/#pricing">See pricing</a>'}</div></header>
 <main id="main">${body}</main>
-<footer><div class="wrap"><span class="who">${esc([config().business.name || siteName(), config().business.postalAddress].filter(Boolean).join(', '))}</span><a href="/ideas">Ad data by niche</a><a href="/partners">Partners</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a>${contactEmail() ? `<a href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a>` : ''}</div></footer></body></html>`;
+<footer><div class="wrap"><span class="who">${esc([config().business.name || siteName(), config().business.postalAddress].filter(Boolean).join(', '))}</span><a href="/#pricing">Pricing</a><a href="/ideas">Ad data by niche</a><a href="/partners">Partners</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a>${contactEmail() ? `<a href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a>` : ''}</div></footer></body></html>`;
 }
 const page = (title, inner, opts = {}) => layout({ title: `${title} | ${siteName()}`, body: `<div class="page"><div class="wrap ${opts.wide ? '' : 'narrow'}"><h1>${esc(opts.h1 || title)}</h1>${inner}</div></div>`, ...opts });
 const errorBox = (e) => (e ? `<p class="error" role="alert">${esc(e)}</p>` : '');
@@ -50,9 +50,9 @@ function journey({ ref, samples }) {
     ? `<form class="ask" method="post" action="/free">${storeField()}${emailField()}${honeypot}${hidden('ref', ref)}<button class="btn" type="submit" data-busy="Sending">Get 2 free ads</button><p class="fine">No card. We email you a link to confirm, then make the ads.</p></form>`
     : '<p class="ask-off"><a class="btn" href="#pricing">See pricing</a></p>';
   return `<section class="viaje" data-viaje>
-<div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="/assets/studiom.webp"><img src="/assets/studio.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
+<div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="${STUDIO_M}"><img src="${STUDIO}" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
 <div class="rotulos"><p class="tag" data-rotulo="fuente"><b>Buyer’s words</b>Verified review, 5 stars</p><p class="tag" data-rotulo="foto"><b>Real product photo</b>From the product page</p><p class="tag no" data-rotulo="sin"><b>Thrown out</b>No source for “#1”</p></div></div>
-<div class="cap primero" data-capitulo><h1>Your reviews, made into ads</h1><div class="pie-portada"><p class="lede">Give us your Shopify URL. We send finished image ads with the source beside every claim.</p>${ask}</div></div>
+<div class="cap primero" data-capitulo><h1>Your reviews, made into ads</h1><div class="pie-portada"><p class="lede">Give us your Shopify URL. We send finished image ads with the source beside every claim. <small>${FICTION}</small></p>${ask}</div></div>
 <div class="cap" data-capitulo id="how"><div class="txt"><h2>We read what buyers say</h2><p>Your published reviews, your product page and your policies. We look for what makes people hesitate, and for the buyers who already answered it.</p><p class="fine">${FICTION}</p></div></div>
 <div class="cap der" data-capitulo><div class="txt"><h2>Their words, your photo</h2><p>A buyer’s sentence answers the doubt, next to your real product photo. We do not redraw your product, and we do not use AI‑generated people.</p></div></div>
 <div class="cap" data-capitulo><div class="txt"><h2>No source, no ad</h2><p>Each line must match a review or your own site. An ad that fails that check is thrown out, not softened.</p></div></div>

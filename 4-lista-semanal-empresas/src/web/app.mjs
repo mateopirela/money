@@ -161,7 +161,7 @@ const POST = {
     const r = await subscribe(ctx, { email: f.get('email'), niche: f.get('niche'), source: f.get('source') });
     if (r.ok) return message(ctx, { title: 'Check your inbox', lines: ["If that address can get our emails, there's a message there now. Open it and follow the link to finish.", 'Nothing there after a few minutes? Look in spam.'] });
     const [status, line] = { email: [400, "That email address doesn't look right. Go back and check it."], niche: [400, 'Go back and pick one of the lists.'], busy: [429, BUSY] }[r.error] ?? [503, NOT_SENT];
-    return message(ctx, { title: "That didn't go through", lines: [line] }, { status });
+    return message(ctx, { title: "That didn't go through", lines: [line], link: { href: '/#free', label: 'Go back and try again' } }, { status });
   },
   async '/confirm'(f, url, ctx) {
     const r = await confirm(ctx, f.get('token'));
