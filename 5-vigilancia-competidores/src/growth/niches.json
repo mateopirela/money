@@ -1,0 +1,55 @@
+{
+  "note": "Nichos fijos. Cada dominio se comprobó el 2026-12-28: /products.json responde y la tienda declara país US y moneda USD. queued: listo para entrar cuando otro se pausa. peers: tiendas del mismo nicho que no se miden; solo cuentan como posibles destinatarias del contacto por señal.",
+  "niches": [
+    {
+      "slug": "dog-supplements", "name": "Dog supplements", "noun": "dog supplement", "start": "active", "country": "US",
+      "include": "",
+      "exclude": "^(?!.*\\bdogs?\\b).*\\b(cats?|kittens?|feline|horses?|equine)\\b|shampoo|conditioner|\\bspray\\b|wipes|\\btoys?\\b|\\bbowls?\\b|t-?shirts?|\\bhats?\\b|\\bmugs?\\b|gift ?cards?|\\bgifts?\\b|protection|upsell|merch|litter|diffuser|deodori|stain|sticker",
+      "brands": [
+        { "domain": "nativepet.com", "name": "Native Pet" },
+        { "domain": "zestypaws.com", "name": "Zesty Paws" },
+        { "domain": "pethonesty.com", "name": "Pet Honesty" },
+        { "domain": "vetriscience.com", "name": "VetriScience" },
+        { "domain": "naturvet.com", "name": "NaturVet" },
+        { "domain": "vetnaturals.com", "name": "Vet Naturals" }
+      ],
+      "peers": [
+        { "domain": "petsmont.com", "name": "Petsmont" },
+        { "domain": "doggiedailies.com", "name": "Doggie Dailies" }
+      ]
+    },
+    {
+      "slug": "specialty-coffee", "name": "Specialty coffee", "noun": "coffee", "start": "active", "country": "US",
+      "include": "coffee|roast|blend|espresso|decaf|cold brew|k-?cups?|\\bpods?\\b|whole bean",
+      "exclude": "\\bmugs?\\b|tumbler|shirt|\\btee\\b|hoodie|\\bhats?\\b|beanie|sticker|decal|grinder|grinding|machine|\\bscale|kettle|brewer|filter|gift ?card|subscription|\\bbook\\b|poster|tote|apparel|accessor|equipment|drinkware|ornament|candle|drinking chocolate|chocolate bar|cocoa|dosing|silipint|\\bpin\\b|patch|protection|wholesale|shipper|cleaner|carafe|\\bpress\\b|\\bglass(es)?\\b|\\bjar\\b|canister|tamper",
+      "brands": [
+        { "domain": "deathwishcoffee.com", "name": "Death Wish Coffee" },
+        { "domain": "bonescoffee.com", "name": "Bones Coffee" },
+        { "domain": "firedeptcoffee.com", "name": "Fire Department Coffee" },
+        { "domain": "volcanicacoffee.com", "name": "Volcanica Coffee" },
+        { "domain": "coffeebros.com", "name": "Coffee Bros." },
+        { "domain": "puritycoffee.com", "name": "Purity Coffee" }
+      ],
+      "peers": [
+        { "domain": "vervecoffee.com", "name": "Verve Coffee Roasters" },
+        { "domain": "counterculturecoffee.com", "name": "Counter Culture Coffee" },
+        { "domain": "lifeboostcoffee.com", "name": "Lifeboost Coffee" },
+        { "domain": "intelligentsia.com", "name": "Intelligentsia Coffee" }
+      ]
+    },
+    {
+      "slug": "hot-sauce", "name": "Hot sauce", "noun": "hot sauce", "start": "queued", "country": "US",
+      "include": "sauce|salsa|pepper|\\bhot\\b|spicy|heat|sampler|\\bpacks?\\b",
+      "exclude": "shirt|\\btee\\b|hoodie|\\bhats?\\b|\\bmugs?\\b|sticker|gift ?card|\\bseeds?\\b|poster|\\bpin\\b|apparel|accessor|protection|\\bsocks?\\b",
+      "brands": [
+        { "domain": "yellowbirdfoods.com", "name": "Yellowbird" },
+        { "domain": "torchbearersauces.com", "name": "TorchBearer Sauces" },
+        { "domain": "bravadospice.com", "name": "Bravado Spice" },
+        { "domain": "melindas.com", "name": "Melinda's" },
+        { "domain": "queenmajestyhotsauce.com", "name": "Queen Majesty" },
+        { "domain": "puckerbuttpeppercompany.com", "name": "PuckerButt Pepper Company" }
+      ],
+      "peers": []
+    }
+  ]
+}

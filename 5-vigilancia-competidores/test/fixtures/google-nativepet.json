@@ -1,0 +1,593 @@
+{
+ "output": {
+  "ads": [
+   {
+    "position": 1,
+    "id": "CR15976327993706414081",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-12-11T21:19:18Z",
+    "last_shown_datetime": "2026-12-28T14:26:00Z",
+    "total_days_shown": 18,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR15976327993706414081?region=ANYWHERE"
+   },
+   {
+    "position": 2,
+    "id": "CR16112561882434371585",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-12-11T21:19:23Z",
+    "last_shown_datetime": "2026-12-28T14:21:04Z",
+    "total_days_shown": 18,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR16112561882434371585?region=ANYWHERE"
+   },
+   {
+    "position": 3,
+    "id": "CR02699716292218191873",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-12-11T21:24:35Z",
+    "last_shown_datetime": "2026-12-28T13:25:24Z",
+    "total_days_shown": 18,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR02699716292218191873?region=ANYWHERE"
+   },
+   {
+    "position": 4,
+    "id": "CR14069053551515009025",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-12-11T21:19:09Z",
+    "last_shown_datetime": "2026-12-28T13:24:54Z",
+    "total_days_shown": 18,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR14069053551515009025?region=ANYWHERE"
+   },
+   {
+    "position": 5,
+    "id": "CR02542309494621208577",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2024-08-06T17:34:31Z",
+    "last_shown_datetime": "2026-12-28T08:43:44Z",
+    "total_days_shown": 875,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR02542309494621208577?region=ANYWHERE"
+   },
+   {
+    "position": 6,
+    "id": "CR16684042980935335937",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-07-31T13:14:28Z",
+    "last_shown_datetime": "2026-12-28T08:12:13Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR16684042980935335937?region=ANYWHERE"
+   },
+   {
+    "position": 7,
+    "id": "CR13814484758207397889",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-07-31T13:55:39Z",
+    "last_shown_datetime": "2026-12-28T08:11:13Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR13814484758207397889?region=ANYWHERE"
+   },
+   {
+    "position": 8,
+    "id": "CR03053558238051041281",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-10-01T14:49:18Z",
+    "last_shown_datetime": "2026-12-28T07:12:01Z",
+    "total_days_shown": 88,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR03053558238051041281?region=ANYWHERE"
+   },
+   {
+    "position": 9,
+    "id": "CR13925036632290885633",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-10-01T14:48:52Z",
+    "last_shown_datetime": "2026-12-28T06:50:32Z",
+    "total_days_shown": 88,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR13925036632290885633?region=ANYWHERE"
+   },
+   {
+    "position": 10,
+    "id": "CR15216432452365975553",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-07-31T13:14:38Z",
+    "last_shown_datetime": "2026-12-28T05:03:27Z",
+    "total_days_shown": 150,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR15216432452365975553?region=ANYWHERE"
+   },
+   {
+    "position": 11,
+    "id": "CR07089201318593560577",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-10-01T14:47:10Z",
+    "last_shown_datetime": "2026-12-28T03:48:57Z",
+    "total_days_shown": 88,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR07089201318593560577?region=ANYWHERE"
+   },
+   {
+    "position": 12,
+    "id": "CR04553393253407260673",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-10-01T14:40:58Z",
+    "last_shown_datetime": "2026-12-28T03:19:57Z",
+    "total_days_shown": 88,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR04553393253407260673?region=ANYWHERE"
+   },
+   {
+    "position": 13,
+    "id": "CR04835646684350382081",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-10-01T14:40:32Z",
+    "last_shown_datetime": "2026-12-28T01:58:43Z",
+    "total_days_shown": 88,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR04835646684350382081?region=ANYWHERE"
+   },
+   {
+    "position": 14,
+    "id": "CR11666166520752373761",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2024-08-06T17:57:07Z",
+    "last_shown_datetime": "2026-12-28T01:03:57Z",
+    "total_days_shown": 867,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR11666166520752373761?region=ANYWHERE"
+   },
+   {
+    "position": 15,
+    "id": "CR15685165632360284161",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-10-01T14:56:18Z",
+    "last_shown_datetime": "2026-12-28T00:23:59Z",
+    "total_days_shown": 88,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR15685165632360284161?region=ANYWHERE"
+   },
+   {
+    "position": 16,
+    "id": "CR13286640699232485377",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-06-15T23:43:57Z",
+    "last_shown_datetime": "2026-12-11T23:26:45Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR13286640699232485377?region=ANYWHERE"
+   },
+   {
+    "position": 17,
+    "id": "CR01537875171329703937",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-06-15T23:41:35Z",
+    "last_shown_datetime": "2026-12-11T23:26:21Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR01537875171329703937?region=ANYWHERE"
+   },
+   {
+    "position": 18,
+    "id": "CR08804433170091999233",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-06-15T23:41:23Z",
+    "last_shown_datetime": "2026-12-11T23:26:02Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR08804433170091999233?region=ANYWHERE"
+   },
+   {
+    "position": 19,
+    "id": "CR12253627534704377857",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-06-15T23:41:47Z",
+    "last_shown_datetime": "2026-12-11T23:24:06Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR12253627534704377857?region=ANYWHERE"
+   },
+   {
+    "position": 20,
+    "id": "CR00260541727016747009",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-06-15T23:42:30Z",
+    "last_shown_datetime": "2026-12-11T23:22:32Z",
+    "total_days_shown": 151,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR00260541727016747009?region=ANYWHERE"
+   },
+   {
+    "position": 21,
+    "id": "CR16981929371281391617",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR02543318047431589889",
+     "name": "MATTHEW JAMES DAVISON"
+    },
+    "first_shown_datetime": "2026-10-28T17:35:20Z",
+    "last_shown_datetime": "2026-11-11T06:12:39Z",
+    "total_days_shown": 14,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR02543318047431589889/creative/CR16981929371281391617?region=ANYWHERE"
+   },
+   {
+    "position": 22,
+    "id": "CR03373143284212826113",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17859763194151567361",
+     "name": "HongKong Luckstar Technology Co., Ltd."
+    },
+    "first_shown_datetime": "2026-09-14T15:09:21Z",
+    "last_shown_datetime": "2026-09-17T06:25:11Z",
+    "total_days_shown": 3,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17859763194151567361/creative/CR03373143284212826113?region=ANYWHERE"
+   },
+   {
+    "position": 23,
+    "id": "CR06066151550479237121",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-07-31T14:28:02Z",
+    "last_shown_datetime": "2026-08-25T12:27:44Z",
+    "total_days_shown": 26,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR06066151550479237121?region=ANYWHERE"
+   },
+   {
+    "position": 24,
+    "id": "CR06439277418434789377",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-07-31T14:13:15Z",
+    "last_shown_datetime": "2026-08-25T12:25:56Z",
+    "total_days_shown": 26,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR06439277418434789377?region=ANYWHERE"
+   },
+   {
+    "position": 25,
+    "id": "CR15672892505613926401",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-07-31T14:15:22Z",
+    "last_shown_datetime": "2026-08-25T12:02:47Z",
+    "total_days_shown": 26,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR15672892505613926401?region=ANYWHERE"
+   },
+   {
+    "position": 26,
+    "id": "CR00282566181871681537",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR14547821123732504577",
+     "name": "Vladyslav Bychkov II"
+    },
+    "first_shown_datetime": "2026-08-16T10:46:38Z",
+    "last_shown_datetime": "2026-08-18T02:25:33Z",
+    "total_days_shown": 2,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR14547821123732504577/creative/CR00282566181871681537?region=ANYWHERE"
+   },
+   {
+    "position": 27,
+    "id": "CR08954282697853763585",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR06752056650829398017",
+     "name": "Lagoja - Marketing GmbH"
+    },
+    "first_shown_datetime": "2025-06-28T23:13:15Z",
+    "last_shown_datetime": "2026-08-07T20:24:26Z",
+    "total_days_shown": 389,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR06752056650829398017/creative/CR08954282697853763585?region=ANYWHERE"
+   },
+   {
+    "position": 28,
+    "id": "CR16489985294666301441",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR06752056650829398017",
+     "name": "Lagoja - Marketing GmbH"
+    },
+    "first_shown_datetime": "2025-06-29T00:48:11Z",
+    "last_shown_datetime": "2026-08-07T17:38:26Z",
+    "total_days_shown": 283,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR06752056650829398017/creative/CR16489985294666301441?region=ANYWHERE"
+   },
+   {
+    "position": 29,
+    "id": "CR04251243231846596609",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR06752056650829398017",
+     "name": "Lagoja - Marketing GmbH"
+    },
+    "first_shown_datetime": "2025-06-29T00:07:57Z",
+    "last_shown_datetime": "2026-08-07T15:57:41Z",
+    "total_days_shown": 282,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR06752056650829398017/creative/CR04251243231846596609?region=ANYWHERE"
+   },
+   {
+    "position": 30,
+    "id": "CR14600722021168971777",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR15175721041482743809",
+     "name": "Nguy\u1ec5n Quang Huy"
+    },
+    "first_shown_datetime": "2026-06-18T09:30:33Z",
+    "last_shown_datetime": "2026-08-02T07:19:09Z",
+    "total_days_shown": 46,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR15175721041482743809/creative/CR14600722021168971777?region=ANYWHERE"
+   },
+   {
+    "position": 31,
+    "id": "CR16941146801379999745",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-02-13T19:22:57Z",
+    "last_shown_datetime": "2026-02-25T14:26:15Z",
+    "total_days_shown": 13,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR16941146801379999745?region=ANYWHERE"
+   },
+   {
+    "position": 32,
+    "id": "CR14670026369371471873",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-02-13T19:33:01Z",
+    "last_shown_datetime": "2026-02-25T14:25:51Z",
+    "total_days_shown": 13,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR14670026369371471873?region=ANYWHERE"
+   },
+   {
+    "position": 33,
+    "id": "CR03946854501532565505",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-02-13T19:25:03Z",
+    "last_shown_datetime": "2026-02-25T14:25:24Z",
+    "total_days_shown": 13,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR03946854501532565505?region=ANYWHERE"
+   },
+   {
+    "position": 34,
+    "id": "CR07365931043636903937",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-02-13T19:22:55Z",
+    "last_shown_datetime": "2026-02-25T14:24:27Z",
+    "total_days_shown": 13,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR07365931043636903937?region=ANYWHERE"
+   },
+   {
+    "position": 35,
+    "id": "CR15184562626798551041",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2026-02-13T19:24:55Z",
+    "last_shown_datetime": "2026-02-25T14:22:26Z",
+    "total_days_shown": 13,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR15184562626798551041?region=ANYWHERE"
+   },
+   {
+    "position": 36,
+    "id": "CR04024025924151279617",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR02347411472230907905",
+     "name": "Nabila Irum"
+    },
+    "first_shown_datetime": "2026-01-30T18:23:04Z",
+    "last_shown_datetime": "2026-02-21T08:59:23Z",
+    "total_days_shown": 23,
+    "format": "text",
+    "details_link": "https://adstransparency.google.com/advertiser/AR02347411472230907905/creative/CR04024025924151279617?region=ANYWHERE"
+   },
+   {
+    "position": 37,
+    "id": "CR07108038091671076865",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2025-12-09T21:46:58Z",
+    "last_shown_datetime": "2026-01-06T16:11:24Z",
+    "total_days_shown": 29,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR07108038091671076865?region=ANYWHERE"
+   },
+   {
+    "position": 38,
+    "id": "CR02064006509016121345",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2025-12-09T21:56:32Z",
+    "last_shown_datetime": "2026-01-06T16:11:23Z",
+    "total_days_shown": 29,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR02064006509016121345?region=ANYWHERE"
+   },
+   {
+    "position": 39,
+    "id": "CR09575465329702731777",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2025-12-09T15:56:44Z",
+    "last_shown_datetime": "2026-01-06T16:11:17Z",
+    "total_days_shown": 29,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR09575465329702731777?region=ANYWHERE"
+   },
+   {
+    "position": 40,
+    "id": "CR04032097138363072513",
+    "target_domain": "nativepet.com",
+    "advertiser": {
+     "id": "AR17394995609001263105",
+     "name": "Native Pet, Inc"
+    },
+    "first_shown_datetime": "2025-12-09T16:01:34Z",
+    "last_shown_datetime": "2026-01-06T16:11:17Z",
+    "total_days_shown": 29,
+    "format": "video",
+    "details_link": "https://adstransparency.google.com/advertiser/AR17394995609001263105/creative/CR04032097138363072513?region=ANYWHERE"
+   }
+  ],
+  "count": 40,
+  "next_cursor": "trg1.eyJlIjoic2VhcmNoYXBpLmdvb2dsZS5hZHMudHJhbnNwYXJlbmN5IiwidiI6IlEyZHZRVkEzZW0wMFVscE5Vbko2UkVWb1FrbElLM015Y0RkcU1uaFpjamMxYTAxQlFVRkJRVWRuYmpnclNVaHVLMDFrWVZGamN6MD0iLCJxIjoiOTUwYmU4NDU4ZjIwZGZkNSJ9"
+ },
+ "_treg": {
+  "served_by": "searchapi.google.ads.transparency",
+  "provider": "searchapi",
+  "tier": "platform",
+  "outcome": "hit",
+  "tried": [
+   {
+    "endpoint_id": "adyntel.google.ads.transparency",
+    "provider": "adyntel",
+    "outcome": "skipped",
+    "status": null,
+    "charged_micro": 0,
+    "detail": "would exceed max cost"
+   },
+   {
+    "endpoint_id": "searchapi.google.ads.transparency",
+    "provider": "searchapi",
+    "outcome": "hit",
+    "status": 200,
+    "charged_micro": 4000
+   }
+  ],
+  "charged_micro": 4000,
+  "capped": true
+ }
+}
