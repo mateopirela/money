@@ -16,6 +16,10 @@ Cinco marcas distintas con las mismas medidas. Cada marca elige su color, su let
 
 **Las secciones respiran igual.** 128 px arriba y abajo en ordenador, 64 px en móvil (`--seccion`). El cambio de ordenador a móvil es a 900 px.
 
+**Abrir y cerrar se ve igual.** Todo lo que se despliega lleva a la derecha un signo más, que pasa a menos al abrirse, con el trazo de lo que se pulsa. El dibujo va en `medidas.css`; cada hoja solo deja sitio con el relleno derecho.
+
+**Cada nombre lleva su símbolo.** Va a la izquierda del nombre, a 12 px.
+
 ## Cómo se usa
 
 - `medidas.css` es la única fuente. Cada producto se despliega solo, así que lleva una copia dentro de su hoja.

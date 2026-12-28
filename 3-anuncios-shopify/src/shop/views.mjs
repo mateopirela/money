@@ -17,6 +17,7 @@ const asset = (f) => `/assets/${f}?v=${createHash('sha256').update(readFileSync(
 const CSS_URL = asset('site.css'); const SCENE_URL = asset('scene.js'); const STUDIO = asset('studio.webp'); const STUDIO_M = asset('studiom.webp');
 const { pack10, monthly20 } = PLANS;
 
+const MARK = '<svg viewBox="0 0 20 28" width="20" height="28" aria-hidden="true"><path fill="#1b0c13" d="M0 0h20v28H0z"/><path fill="#ffdf3d" d="M4 6h12v7H4z"/><path fill="#fff" d="M4 18h8v3H4z"/></svg>';
 export function layout({ title, description = '', body, path = null, refresh = 0, scene = false }) {
   const url = path && config().publicUrl + path;
   return `<!doctype html>
@@ -25,7 +26,7 @@ export function layout({ title, description = '', body, path = null, refresh = 0
 ${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">` : '<meta name="robots" content="noindex">'}
 ${refresh ? `<meta http-equiv="refresh" content="${refresh}">` : ''}<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${CSS_URL}"><script src="/assets/app.js" defer></script>${scene ? `<script src="${SCENE_URL}" defer></script>` : ''}</head>
 <body${scene ? ' class="home"' : ''}><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><a class="brand" href="/">${esc(siteName())}</a><nav aria-label="Main"><a href="/#how">How it works</a><a href="/#pricing">Pricing</a></nav>${switches().samples.on ? '<a class="btn mini" href="/free">Get 2 free ads</a>' : '<a class="btn mini" href="/#pricing">See pricing</a>'}</div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/">${MARK}<span>${esc(siteName())}</span></a><nav aria-label="Main"><a href="/#how">How it works</a><a href="/#pricing">Pricing</a></nav>${switches().samples.on ? '<a class="btn mini" href="/free">Get 2 free ads</a>' : '<a class="btn mini" href="/#pricing">See pricing</a>'}</div></header>
 <main id="main">${body}</main>
 <footer><div class="wrap"><span class="who">${esc([config().business.name || siteName(), config().business.postalAddress].filter(Boolean).join(', '))}</span><a href="/#pricing">Pricing</a><a href="/ideas">Ad data by niche</a><a href="/partners">Partners</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a>${contactEmail() ? `<a href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a>` : ''}</div></footer></body></html>`;
 }
