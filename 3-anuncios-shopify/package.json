@@ -1,0 +1,15 @@
+{
+  "name": "anuncios-shopify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.21" },
+  "scripts": {
+    "start": "node src/shop/server.mjs",
+    "tick": "node src/ops.mjs tick",
+    "status": "node src/ops.mjs status",
+    "demo": "node src/ops.mjs demo",
+    "test": "node --test --test-reporter=dot \"tests/**/*.test.mjs\""
+  },
+  "dependencies": { "playwright-core": "^1.50.0" }
+}
