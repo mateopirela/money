@@ -38,15 +38,15 @@ const customer = (ctx, o = {}) => {
   return { id, token, orderId };
 };
 
-test('páginas públicas: cabeceras, sin scripts, sin recursos externos, canónica', async (t) => {
+test('páginas públicas: cabeceras, sin más script que la escena de la portada, sin recursos externos, canónica', async (t) => {
   const { call, ctx } = await start(t);
   seedStudy(ctx);
   for (const p of ['/', '/pricing', '/check', '/agencies', '/cities', '/privacy', '/terms', '/removal']) {
     const r = await call(p);
     assert.equal(r.status, 200, p);
-    assert.match(r.headers['content-security-policy'], /script-src 'none'; style-src 'self';/);
+    assert.match(r.headers['content-security-policy'], p === '/' ? /script-src 'self'; style-src 'self';/ : /script-src 'none'; style-src 'self';/);
     assert.ok(!/unsafe/.test(r.headers['content-security-policy']));
-    assert.ok(!/ style=|<script(?! type="application\/ld\+json")/.test(r.text), p);
+    assert.ok(!/ style=|<script(?! type="application\/ld\+json")/.test(p === '/' ? r.text.replace(/<script src="\/assets\/scene\.js\?v=\w+" defer><\/script>/, '') : r.text), p);
     assert.ok(!/(src|href)="(https?:)?\/\/(?!app\.example)/.test(r.text), p);
     if (!['/cities'].includes(p)) assert.ok(r.text.includes(`<link rel="canonical" href="https://app.example${p}">`), p);
     assert.ok(!/undefined|\[object|null/.test(r.text), p);

@@ -15,8 +15,8 @@ import { HttpError, clientIp, createLimiter, csrfOk, csrfToken, headersFor, read
 
 const MIN = 60_000, HOUR = 60 * MIN;
 const asset = (name, type) => { const body = readFileSync(new URL(`./assets/${name}`, import.meta.url)); return { body, type, tag: createHash('sha256').update(body).digest('hex').slice(0, 12) }; };
-const ASSETS = { 'site.css': asset('site.css', 'text/css; charset=utf-8'), 'icon.svg': asset('icon.svg', 'image/svg+xml') };
-const CSS = `/assets/site.css?v=${ASSETS['site.css'].tag}`;
+const ASSETS = { 'site.css': asset('site.css', 'text/css; charset=utf-8'), 'icon.svg': asset('icon.svg', 'image/svg+xml'), 'font.woff2': asset('font.woff2', 'font/woff2'), 'scene.js': asset('scene.js', 'text/javascript; charset=utf-8'), 'city.webp': asset('city.webp', 'image/webp'), 'citym.webp': asset('citym.webp', 'image/webp') };
+const CSS = `/assets/site.css?v=${ASSETS['site.css'].tag}`, SCENE = `/assets/scene.js?v=${ASSETS['scene.js'].tag}`;
 
 // ---------- Validación ----------
 
@@ -53,9 +53,9 @@ export function createApp(ctx) {
     res.writeHead(status, { ...headersFor(ctx, opts), 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': buf.length, ...headers });
     res.end(req.method === 'HEAD' ? undefined : buf);
   }
-  const show = (req, res, page, { status = 200, cache } = {}) => send(req, res, status, pages.layout(ctx, { ...page, cssHref: CSS }), {
+  const show = (req, res, page, { status = 200, cache } = {}) => send(req, res, status, pages.layout(ctx, { ...page, cssHref: CSS, sceneHref: SCENE }), {
     ...(cache ? { 'Cache-Control': `public, max-age=${cache}` } : {}), ...(page.index ? {} : { 'X-Robots-Tag': 'noindex, nofollow' }),
-  });
+  }, { script: page.script });
   const redirect = (req, res, to) => send(req, res, 303, '', { Location: to });
   const say = (req, res, status, title, text) => show(req, res, { path: '', title, body: pages.message(title, text) }, { status });
   const missing = (req, res) => say(req, res, 404, 'Page not found', 'The address may be incomplete. If it came from an email, open the link from there again.');
@@ -81,10 +81,10 @@ export function createApp(ctx) {
     ['GET', /^\/healthz$/, (req, res) => { get(ctx.db, 'SELECT 1'); send(req, res, 200, '{"ok":true}', { 'Content-Type': 'application/json' }); }],
     ['GET', /^\/privacy$/, (req, res) => show(req, res, pages.privacyPage(ctx), { cache: 300 })],
     ['GET', /^\/terms$/, (req, res) => show(req, res, pages.termsPage(ctx), { cache: 300 })],
-    ['GET', /^\/assets\/([\w.]+)$/, (req, res, [name]) => {
+    ['GET', /^\/assets\/([\w.]+)$/, (req, res, [name], q) => {
       const a = Object.hasOwn(ASSETS, name) ? ASSETS[name] : null;
       if (!a) return missing(req, res);
-      send(req, res, 200, a.body, { 'Content-Type': a.type, 'Cache-Control': 'public, max-age=31536000, immutable' });
+      send(req, res, 200, a.body, { 'Content-Type': a.type, 'Cache-Control': q?.get('v') ? 'public, max-age=31536000, immutable' : 'public, max-age=86400' });
     }],
     ['GET', /^\/robots\.txt$/, (req, res) => send(req, res, 200, `User-agent: *\nDisallow: /account/\nDisallow: /check/\nDisallow: /thanks\nDisallow: /u/\n\nSitemap: ${ctx.config.baseUrl}/sitemap.xml\n`, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' })],
     ['GET', /^\/sitemap\.xml$/, async (req, res) => {
@@ -98,7 +98,7 @@ export function createApp(ctx) {
       return d ? show(req, res, pages.cityPage(ctx, d), { cache: 300 }) : missing(req, res);
     }],
 
-    ['GET', /^\/check$/, (req, res, _m, q) => show(req, res, pages.checkPage(ctx, { csrf: csrfToken(ctx, 'check'), v: { city: one(q.get('city'), 80), state: one(q.get('state'), 2), vertical: one(q.get('vertical'), 60) || ctx.config.market.vertical } }))],
+    ['GET', /^\/check$/, (req, res, _m, q) => show(req, res, pages.checkPage(ctx, { csrf: csrfToken(ctx, 'check'), v: { name: one(q.get('name'), 120), city: one(q.get('city'), 80), state: one(q.get('state'), 2), vertical: one(q.get('vertical'), 60) || ctx.config.market.vertical } }))],
     ['POST', /^\/check$/, async (req, res) => {
       const { f, valid } = await form(req, 'check', { max: 10 });
       // A un robot se le contesta como si todo hubiera ido bien.
