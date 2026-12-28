@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { config, ROOT } from '../core/config.mjs';
 import { safeFetch } from '../core/net.mjs';
+import { kvSet, now } from '../core/db.mjs';
 import { CSS, FORMATS, LAYOUTS } from './layouts.mjs';
 import { palette, contrast } from './palette.mjs';
 import { imageTexts } from './check.mjs';
@@ -142,11 +143,26 @@ export function visualIssues(m, f, ad) {
   return [...new Set(out)];
 }
 
+/** Chromium abre fotos y textos de terceros junto a las claves: en producción, sin sandbox no se dibuja. */
+async function launch() {
+  const { chromiumPath } = config();
+  const opts = { headless: true, executablePath: chromiumPath && existsSync(chromiumPath) ? chromiumPath : undefined, args: ['--disable-lcd-text', '--force-color-profile=srgb', '--font-render-hinting=none', '--disable-gpu'] };
+  try { return await chromium.launch({ ...opts, chromiumSandbox: true }); } catch (e) {
+    if (!/sandbox/i.test(String(e.message).split('Call log:')[0])) throw e;
+    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_CHROMIUM_WITHOUT_SANDBOX !== 'true') throw Object.assign(new Error('Chromium cannot start its sandbox on this host (it needs a non-root user and user namespaces)'), { code: 'no_sandbox' });
+    return chromium.launch({ ...opts, chromiumSandbox: false });
+  }
+}
+/** ¿Se puede dibujar aquí? Lo guarda para que `switches` no venda lo que no se puede entregar. */
+export async function checkStudio() {
+  let state = { ok: true, error: null };
+  try { await (await launch()).close(); } catch (e) { state = { ok: false, error: e.code === 'no_sandbox' ? e.message : `Chromium does not start: ${String(e.message).split('\n')[0].slice(0, 150)}` }; }
+  kvSet('studio', { ...state, at: now() });
+  return state;
+}
+
 export async function openStudio() {
-  const { chromiumPath } = config(); const opts = { headless: true, executablePath: chromiumPath && existsSync(chromiumPath) ? chromiumPath : undefined, args: ['--disable-lcd-text', '--force-color-profile=srgb', '--font-render-hinting=none', '--disable-gpu'] };
-  const root = process.getuid?.() === 0; // Chromium no arranca con sandbox como root
-  let browser;
-  try { browser = await chromium.launch({ ...opts, chromiumSandbox: !root }); } catch (e) { if (root) throw e; console.warn('[creative] Chromium sandbox unavailable, starting without it'); browser = await chromium.launch({ ...opts, chromiumSandbox: false }); }
+  const browser = await launch();
   const context = await browser.newContext({ viewport: { width: 1080, height: 1080 }, deviceScaleFactor: 1, offline: true, serviceWorkers: 'block' });
   await context.route('**/*', (r) => r.abort()); // las imágenes y fuentes ya van dentro de la página
   const page = await context.newPage(); page.setDefaultTimeout(30_000);

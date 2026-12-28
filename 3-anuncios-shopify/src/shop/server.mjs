@@ -307,6 +307,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   let server;
   try { server = createServer({ log: (l) => console.log(l) }); } catch (e) { console.error(e.message); process.exit(1); }
   if (isProd() && (!c.publicUrl.startsWith('https://') || mailDryRun())) { console.error('In production PUBLIC_URL must be https and MAIL_DRY_RUN must be off'); process.exit(1); }
+  await (await import('../creative/render.mjs')).checkStudio(); // antes de abrir: decide si se puede vender
   server.listen(c.port, () => {
     console.log(`${siteName()} on ${c.publicUrl} (port ${c.port})`);
     for (const [k, s] of Object.entries(switches())) console.log(`  ${k}: ${s.on ? 'ON' : 'OFF'}${s.reason ? ` (${s.reason})` : ''}`);

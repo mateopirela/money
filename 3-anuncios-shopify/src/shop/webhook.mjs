@@ -74,7 +74,7 @@ export function handleEvent(event) {
 /** Al volver de Stripe el aviso puede no haber llegado: se le pregunta directamente. */
 export async function reconcileOrder(orderId) {
   const o = getOrder(orderId);
-  if (o?.status !== 'pending_confirm' || !o.notes.sessionId || !switches().payments.on) return;
+  if (o?.status !== 'pending_confirm' || !o.notes.sessionId || !switches().payments.keys) return;
   const s = await stripe('GET', `/v1/checkout/sessions/${o.notes.sessionId}`);
   if (s.status === 'complete' && s.payment_status !== 'unpaid') paidSession(s);
   else if (s.status === 'expired') setStatus(o.id, 'failed', ['pending_confirm'], 'checkout_expired');
@@ -82,7 +82,7 @@ export async function reconcileOrder(orderId) {
 
 /** Red de seguridad por si se pierden webhooks: cobros sin producir y renovaciones sin pedido. */
 export async function reconcileStripe() {
-  if (!switches().payments.on) return { skipped: true };
+  if (!switches().payments.keys) return { skipped: true };
   const open = db().prepare("SELECT id FROM orders WHERE status='pending_confirm' AND json_extract(notes,'$.sessionId') IS NOT NULL AND created_at<?").all(new Date(Date.now() - 10 * 60_000).toISOString());
   let renewals = 0; let failed = 0; let error = null;
   const each = async (fn) => { try { await fn(); } catch (e) { failed++; error ??= String(e.code || e.message).slice(0, 100); } }; // uno roto no deja sin revisar a los demás

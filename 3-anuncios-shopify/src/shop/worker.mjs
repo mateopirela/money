@@ -8,7 +8,7 @@ import { getOrder, enqueueProduce, notify, patchNotes, canGoAhead, goAhead } fro
 import { requeueMail } from './mailer.mjs';
 
 const LEASE = 180; // corto: tras una caída el trabajo se retoma en 3 minutos; un latido lo mantiene vivo
-const WAITABLE = ['local_daily_cap', 'local_customer_cap', 'insufficient_credits', 'insufficient_balance', 'http_402'];
+const WAITABLE = ['local_daily_cap', 'local_customer_cap', 'insufficient_credits', 'insufficient_balance', 'http_402', 'no_sandbox'];
 let growth;
 async function allHandlers() {
   if (growth === undefined) {

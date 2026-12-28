@@ -1,13 +1,14 @@
 # SIN PROBAR: esta imagen no se ha construido nunca (no había Docker donde se escribió). Constrúyela y mira /healthz antes de publicar.
 FROM node:22-bookworm-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium fonts-liberation fonts-noto-color-emoji ca-certificates tini \
+ && apt-get install -y --no-install-recommends chromium chromium-sandbox fonts-liberation fonts-noto-color-emoji ca-certificates tini \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 COPY tests/fixtures ./tests/fixtures
+# Chromium dibuja con sandbox o no dibuja. El seccomp por defecto de Docker puede impedirlo: ver README, "Sandbox de Chromium".
 ENV NODE_ENV=production NODE_NO_WARNINGS=1 DATA_DIR=/data CHROMIUM_PATH=/usr/bin/chromium PORT=8080
 RUN mkdir /data && chown node:node /data
 # Sin VOLUME: hay plataformas que lo rechazan. Monta un disco persistente en DATA_DIR; sin él se pierden los pedidos al reiniciar.

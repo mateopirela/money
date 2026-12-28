@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { config } from '../core/config.mjs';
+import { kvGet } from '../core/db.mjs';
 
 let ephemeral;
 export const isProd = () => process.env.NODE_ENV === 'production';
@@ -29,9 +30,11 @@ export function switches() {
     : !c.stripe.webhookSecret ? 'STRIPE_WEBHOOK_SECRET is not set (payments could not be confirmed)' : null;
   // Sin el revisor de Claude solo quedan listas de palabras, y se les escapan afirmaciones de salud: no se vende así por defecto.
   const judge = isProd() && !c.anthropic.apiKey && process.env.ALLOW_WITHOUT_JUDGE !== 'true' ? 'ANTHROPIC_API_KEY is not set: ads would go out without the claim reviewer' : null;
+  const studio = isProd() ? kvGet('studio') : null; // lo escribe checkStudio al arrancar y cada hora
+  const make = judge || (studio?.ok === false ? `ads cannot be drawn: ${studio.error}` : null);
   return {
     mail: { on: !mail, reason: mail || (mailDryRun() ? 'dry run: written to DATA_DIR/outbox, nothing is sent' : null) },
-    payments: { on: !pay && !judge, reason: pay || judge },
-    samples: { on: !mail && !judge, reason: mail ? `needs email: ${mail}` : judge },
+    payments: { on: !pay && !make, reason: pay || make, keys: !pay },
+    samples: { on: !mail && !make, reason: mail ? `needs email: ${mail}` : make },
   };
 }

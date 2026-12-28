@@ -79,7 +79,7 @@ ${ex.length ? `<section class="white"><div class="wrap"><h2>What the files look 
 }
 
 export function freePage({ error, v = {}, ref = '' } = {}) {
-  if (!switches().samples.on) return page('Free ads open soon', '<p class="lede">We are not taking free requests yet because our email is not switched on. Please check back.</p>', { path: '/free' });
+  if (!switches().samples.on) return page('Free ads open soon', '<p class="lede">We are not taking free requests right now. Please check back.</p>', { path: '/free' });
   return page('Get 2 free ads', `<p class="lede">One set per store. We send a confirmation link first, so nobody can order in your name.</p>${errorBox(error)}
 <form class="panel" method="post" action="/free">${storeField(v)}${emailField(v)}<div class="row"><label for="product">Product URL <span class="soft">(optional, otherwise we pick one with good reviews)</span></label><input id="product" name="product" type="text" inputmode="url" autocapitalize="none" maxlength="500" value="${esc(v.product)}"></div>${honeypot}${hidden('ref', ref)}<button class="btn" type="submit" data-busy="Sending">Send my confirmation link</button><p class="small soft">We use your email for this request only. See the <a href="/privacy">privacy policy</a>.</p></form>`, { path: '/free', description: 'Two finished static ads for your Shopify store, free, with the source of every claim.' });
 }

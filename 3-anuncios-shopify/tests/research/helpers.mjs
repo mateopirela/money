@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'research-'));
 process.env.RESEARCH_RETRY_MS = '1';
-process.env.HTTPS_PROXY ||= 'http://127.0.0.1:9'; // northpaw.example has no DNS; fetch itself is always mocked
+process.env.HTTPS_PROXY ||= 'http://127.0.0.1:9'; process.env.NODE_USE_ENV_PROXY = '1'; // northpaw.example has no DNS; fetch itself is always mocked
 
 export const brief = JSON.parse(readFileSync(new URL('../fixtures/brief.northpaw.json', import.meta.url)));
 export const json = (body, headers = {}) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', ...headers } });

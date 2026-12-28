@@ -37,6 +37,8 @@ export function problems(balance = kvGet('treg_balance')) {
   if (balance?.usd != null && balance.usd < LOW_BALANCE()) add(balance.usd < 0.02 ? 'critical' : 'warn', 'treg_low_balance', `$${balance.usd.toFixed(4)} left, warns below $${LOW_BALANCE()}`);
   const c = config();
   if (!c.chromiumPath || !existsSync(c.chromiumPath)) add('critical', 'no_chromium', 'set CHROMIUM_PATH: ads cannot be drawn');
+  const studio = kvGet('studio');
+  if (isProd() && studio?.ok === false) add('critical', 'cannot_draw', `${studio.error}. Sales and samples are off; paid orders wait up to 3 days`);
   if (!c.business.name || !c.business.postalAddress) add('warn', 'no_business_identity', 'BUSINESS_NAME and POSTAL_ADDRESS are empty: the legal pages do not say who sells');
   if (switches().payments.on && !switches().mail.on) add('warn', 'paid_without_mail', 'orders can be paid but no email goes out; buyers only have the order link');
   if (isProd() && !proxyHops() && one("SELECT 1 FROM kv WHERE key=?", `alert:${now().slice(0, 10)}:proxy_hops_unset`)) add('warn', 'proxy_hops_unset', 'requests arrive through a proxy but TRUST_PROXY_HOPS is 0: every visitor shares one rate limit');
@@ -58,6 +60,7 @@ export function problems(balance = kvGet('treg_balance')) {
 export async function dailyTick({ force = false } = {}) {
   const out = {}; const day = now().slice(0, 10);
   const step = async (name, fn) => { try { out[name] = await fn(); } catch (e) { out[name] = { error: String(e.code || e.message) }; logEvent('alert', 'tick_step_failed', { name, err: out[name].error }); } };
+  await step('studio', async () => (await import('./creative/render.mjs')).checkStudio());
   out.swept = sweep();
   await step('stripe', reconcileStripe);
   await step('mail', requeueMail);
