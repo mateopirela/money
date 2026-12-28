@@ -16,6 +16,7 @@ export function fallos(css) {
     const [, prop, valor] = m, fuera = (valor.match(largo) ?? []).filter((v) => !cero(v)), di = (que) => lista.push([limpio.slice(0, m.index).split('\n').length, `${prop}: ${valor.trim()} (${que})`]);
     if (ESPACIO.test(prop) && fuera.length) di('usa un espacio --e2 a --e128, --lado o --seccion');
     else if (BORDE.test(prop) && fuera.length) di('usa --linea para separar, --trazo para lo que se pulsa o está elegido, --foco para el foco');
+    else if ((prop === 'font-size' || (prop === 'font' && fuera.length)) && !/^(?:.*\s)?(?:min\()?var\(--t[1-8]\)|^inherit$/.test(valor.trim())) di('usa un tamaño --t1 a --t8');
     else if (/^border(-[a-z]+)*-radius$/.test(prop) && fuera.length) di('usa --radio o --radio-l');
   }
   return lista;
