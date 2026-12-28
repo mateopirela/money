@@ -125,12 +125,17 @@ const syncSub = (ctx, id) => withLock(ctx, `sub:${id}`, async () => {
 });
 
 // El dinero volvió por fuera (disputa del banco o devolución hecha en Stripe): sin acceso ni más cargos.
-async function closeCustomer(ctx, customerId) {
-  if (!customerId) return;
-  for (const { id, data } of await ctx.store.list('subs')) {
-    if (data.customerId !== customerId || data.status === 'canceled') continue;
+// Solo se cierra la suscripción de ese cobro: el cliente puede tener otra lista u otro producto de la misma cuenta.
+async function closeCharged(ctx, charge) {
+  const pi = idOf(charge.payment_intent);
+  if (!pi) return;   // las suscripciones siempre cobran con un payment_intent
+  const { data } = await stripeGet(ctx, 'invoice_payments', { payment: { type: 'payment_intent', payment_intent: pi }, limit: 100 });
+  for (const invoiceId of new Set((data ?? []).map((p) => idOf(p.invoice)).filter(Boolean))) {
+    const id = idOf((await stripeGet(ctx, `invoices/${invoiceId}`)).parent?.subscription_details?.subscription);
+    if (!id || !await ctx.store.get('subs', id)) continue;   // de otro producto
     await withLock(ctx, `sub:${id}`, async () => {
       const d = await ctx.store.get('subs', id);
+      if (d.status === 'canceled') return;
       try { await stripeDelete(ctx, `subscriptions/${id}`); } catch (e) { if (e.status !== 404) throw e; }
       await ctx.store.put('subs', id, { ...d, status: 'canceled', stripeCanceledAt: iso(ctx.now()) });
       await releaseSeat(ctx, d.niche, d.seat, id);
@@ -151,7 +156,7 @@ export async function handleStripeWebhook(ctx, rawBody, signatureHeader) {
     if (ev.type === 'checkout.session.completed') { if (o.metadata?.app === APP) await fulfil(ctx, o.id); }
     else if (ev.type === 'checkout.session.expired') await store.del('checkouts', o.id);
     else if (ev.type === 'charge.dispute.created' || (ev.type === 'charge.refunded' && o.refunded)) {
-      await closeCustomer(ctx, idOf(ev.type === 'charge.refunded' ? o.customer : (await stripeGet(ctx, `charges/${idOf(o.charge)}`)).customer));
+      await closeCharged(ctx, ev.type === 'charge.refunded' ? o : await stripeGet(ctx, `charges/${idOf(o.charge)}`));
     } else if (ev.type === 'invoice.paid' || ev.type === 'invoice.payment_failed') {
       const id = idOf(o.parent?.subscription_details?.subscription);
       if (id) await syncSub(ctx, id);

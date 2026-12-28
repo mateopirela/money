@@ -1,5 +1,6 @@
 // Rutas del sitio con la interfaz estándar Request → Response.
 import { createHash } from 'node:crypto';
+import { isIPv6 } from 'node:net';
 import { newId, niches, sha } from '../core/util.mjs';
 import { subscribe, confirm, unsubscribe, removeCompany, confirmRemoval, peekConfirm, peekUnsubscribe, peekRemoval } from '../growth/index.mjs';
 import { allow, cleanSource, commerce, count, currentIssue, findNiche, pipeline, siteUrl, DAY } from '../growth/shared.mjs';
@@ -50,9 +51,16 @@ function sameOrigin(req, url, ctx) {
   return origin === url.origin || (Boolean(ctx.env.SITE_URL) && origin === new URL(ctx.env.SITE_URL).origin);
 }
 
+const net64 = (ip) => {
+  const [head, tail] = ip.toLowerCase().split('%')[0].split('::').map((p) => (p ? p.split(':') : []));
+  const all = tail ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail] : head;
+  return all.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(':');
+};
 // Para limitar abusos hace falta distinguir visitantes, no conocerlos: huella con clave que cambia cada día y se borra a los dos.
 const visitor = (req, ctx) => {
-  const ip = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '';
+  const raw = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '';
+  // En IPv6 una sola conexión dispone de todo un /64: cuenta como un visitante.
+  const ip = isIPv6(raw) && !raw.includes('.') ? net64(raw) : raw;
   return sha(`${ctx.env.LSE_SECRET}|${ctx.now().toISOString().slice(0, 10)}|${ip}`).slice(0, 24);
 };
 
@@ -197,14 +205,18 @@ const POST = {
   async '/remove'(f, url, ctx) {
     if (f.get('token')) {
       const r = await confirmRemoval(ctx, f.get('token'));
-      return r.ok ? message(ctx, { title: r.matched ? `${r.domain} is off our lists` : `${r.domain} is blocked`, lines: [r.matched ? 'It no longer shows on current lists and new ones leave it out. Copies that customers already downloaded are out of our reach.' : "We found no company with that name or website on our lists. The domain is now blocked, and we'll check for listings under another name."] }) : badLink(ctx, 'Removal links last 7 days. Ask for a new one on the removal page.');
+      return r.ok ? message(ctx, { title: r.matched ? `${r.domain} is off our lists` : `${r.domain} is blocked`, lines: [
+        r.matched ? 'It no longer shows on current lists and new ones leave it out. Copies that customers already downloaded are out of our reach.' : 'No listing on our lists has that website saved. The domain is now blocked.',
+        ...(r.review ? ["Some listings don't show a website. Within about a week we check whether any of them is yours, and take it off if so. You don't need to do anything else."] : []),
+      ] }) : badLink(ctx, 'Removal links last 7 days. Ask for a new one on the removal page.');
     }
     const email = f.get('email') ?? '', site = f.get('site') ?? '';
     const r = await removeCompany(ctx, { email, site });
-    if (r.ok) return message(ctx, { title: 'Check your inbox', lines: ['We sent a link to that address. The company comes off our lists once you follow it.'] });
+    if (r.ok) return message(ctx, { title: 'Check your inbox', lines: ['We sent a link to that address. Follow it to confirm the removal.'] });
     const [status, error] = {
       email: [400, "That email address doesn't look right."], site: [400, 'Enter the website as example.com.'],
-      'free-mail': [400, 'Use an email at the company\'s own domain, not a free mail service.'], mismatch: [400, 'The email has to be at the same domain as the website.'], busy: [429, BUSY],
+      'free-mail': [400, 'Use an email at the company\'s own domain, not a free mail service.'], mismatch: [400, 'The email has to be at the same domain as the website.'],
+      busy: [429, `${BUSY}${page.ogContact(ctx.env) ? ` Or write to ${page.ogContact(ctx.env)} and we'll handle it by email.` : ''}`],
     }[r.error] ?? [503, NOT_SENT];
     return respond(page.removePage(ctx, { error, email: email.slice(0, 254), site: site.slice(0, 253) }), { status });
   },

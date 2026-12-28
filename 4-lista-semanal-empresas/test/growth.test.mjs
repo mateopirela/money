@@ -137,7 +137,7 @@ test('embudo por fuente y decisiones', async () => {
 
 test('retirar una empresa exige un correo de su dominio', async () => {
   const ctx = setup(); await ctx.store.put('issues', `support:${WEEK}`, issue('support', WEEK));
-  await ctx.store.put('boards', 'ashby:fake3', { ats: 'ashby', slug: 'fake3', site: null });
+  await ctx.store.put('boards', 'ashby:fake3', { ats: 'ashby', slug: 'fake3', site: 'https://fake3.com' });
   assert.equal((await removeCompany(ctx, { email: 'a@gmail.com', site: 'gmail.com' })).error, 'free-mail');
   assert.equal((await removeCompany(ctx, { email: 'a@evil.com', site: 'fake3.com' })).error, 'mismatch');
   assert.equal((await removeCompany(ctx, { email: 'a@3.com', site: 'fake3.com' })).error, 'mismatch');
@@ -161,13 +161,29 @@ test('una baja que llega durante un envío se respeta, y no se insiste más de u
   assert.equal(ctx.mails.length, n + 2);
 });
 
-test('retirada: encuentra la empresa por nombre y dice cuándo no la encuentra', async () => {
+test('retirada: un dominio que solo se parece al nombre no retira la empresa, pide revisión', async () => {
   const ctx = setup(), t = (domain) => sign(SECRET, 'removal', { domain });
   await ctx.store.put('boards', 'greenhouse:ScribdInc', { ats: 'greenhouse', slug: 'ScribdInc', company: 'Scribd, Inc.', site: null });
   await ctx.store.put('boards', 'lever:other', { ats: 'lever', slug: 'other', company: 'Other', site: 'other.com' });
-  assert.equal((await confirmRemoval(ctx, t('scribd.com'))).matched, 1);
-  assert.ok(await ctx.store.get('suppressed', 'greenhouse:ScribdInc'));
+  const r = await confirmRemoval(ctx, t('scribd.io'));
+  assert.equal(r.matched, 0); assert.equal(r.review, true);
+  assert.equal(await ctx.store.get('suppressed', 'greenhouse:ScribdInc'), null);
+  assert.deepEqual((await ctx.store.get('flags', 'removal-check:scribd.io')).candidates, ['greenhouse:ScribdInc']);
+  assert.deepEqual(await confirmRemoval(ctx, t('other.com')), { ok: true, domain: 'other.com', matched: 1, review: false });
+  await ctx.store.del('suppressed', 'lever:other');
   assert.equal((await confirmRemoval(ctx, t('nobody.co.uk'))).matched, 0);
   assert.ok(await ctx.store.get('flags', 'removal-check:nobody.co.uk'));
   assert.equal(await ctx.store.get('suppressed', 'lever:other'), null);
+});
+
+test('repetir el mismo correo no gasta el tope común, y altas y retiradas no se bloquean entre sí', async () => {
+  const ctx = setup(), used = async (k) => (await ctx.store.list('flags', { prefix: `rl:${k}:` })).length;
+  for (let i = 0; i < 30; i++) {
+    assert.equal((await subscribe(ctx, { email: E, niche: 'support' })).ok, true);
+    assert.equal((await removeCompany(ctx, { email: 'a@fake3.com', site: 'fake3.com' })).ok, true);
+  }
+  assert.equal(await used('signup-all'), 3); assert.equal(await used('removal-all'), 3);
+  for (let i = 0; i < 297; i++) await subscribe(ctx, { email: `u${i}@agency.com`, niche: 'support' });
+  assert.equal((await subscribe(ctx, { email: 'last@agency.com', niche: 'support' })).error, 'busy');
+  assert.equal((await removeCompany(ctx, { email: 'b@fake4.com', site: 'fake4.com' })).ok, true);
 });

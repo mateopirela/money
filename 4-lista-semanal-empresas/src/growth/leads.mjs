@@ -5,6 +5,9 @@ import { copyFor } from './copy.mjs';
 
 const HOUR = 36e5;
 export const CONFIRM_DAYS = 7;
+// Cortacircuitos de correo, no límite por persona: ese va por visitante en la web y por destinatario aquí, y se mira
+// antes. Altas y retiradas tienen cada una el suyo, y es alto para que unos pocos no lo llenen.
+const MAILS_PER_HOUR = 300;
 
 const P = 'margin:0 0 16px;font:16px/1.5 Arial,sans-serif;color:#10242b';
 const button = (href, label) => `<p style="margin:0 0 24px"><a href="${esc(href)}" style="display:inline-block;background:#d3260f;color:#fff;font:bold 16px Arial,sans-serif;padding:12px 20px;border-radius:4px;text-decoration:none">${esc(label)}</a></p>`;
@@ -40,9 +43,9 @@ export async function subscribe(ctx, { email, niche: nicheId, source } = {}) {
   const to = normEmail(email), n = findNiche(nicheId);
   if (!to) return { ok: false, error: 'email' };
   if (!n) return { ok: false, error: 'niche' };
-  if (!await allow(ctx, 'signup-all', 60, HOUR, newId())) return { ok: false, error: 'busy' };
   const id = sha(to), src = cleanSource(source);
   if (!await allow(ctx, `signup:${id}`, 3, DAY, newId())) return { ok: true };
+  if (!await allow(ctx, 'signup-all', MAILS_PER_HOUR, HOUR, newId())) return { ok: false, error: 'busy' };
 
   const now = ctx.now(), old = await ctx.store.get('leads', id);
   if (old?.status === 'active' && old.niche === n.id) {
@@ -184,8 +187,8 @@ export async function removeCompany(ctx, { email, site } = {}) {
   const domain = to.split('@')[1];
   if (FREE_MAIL.has(domain)) return { ok: false, error: 'free-mail' };
   if (host !== domain && !host.endsWith(`.${domain}`)) return { ok: false, error: 'mismatch' };
-  if (!await allow(ctx, 'removal-all', 20, HOUR, newId())) return { ok: false, error: 'busy' };
   if (!await allow(ctx, `removal:${sha(to)}`, 3, DAY, newId())) return { ok: true };
+  if (!await allow(ctx, 'removal-all', MAILS_PER_HOUR, HOUR, newId())) return { ok: false, error: 'busy' };
   const token = sign(ctx.env.LSE_SECRET, 'removal', { domain }, ctx.now().getTime() + CONFIRM_DAYS * DAY);
   const mail = render([
     `You asked ${brand(ctx)} to stop listing ${domain}. Confirm and we'll take it out of the current lists and leave it out of future ones.`,
@@ -205,17 +208,21 @@ export async function confirmRemoval(ctx, token) {
   if (!ok) return { ok: false };
   const at = ctx.now().toISOString();
   await ctx.store.put('suppressed', domain, { at });
-  // Muchos tableros no tienen web guardada: se retira también el que se llama igual que el dominio.
+  // Muchos tableros no tienen web guardada. Llamarse igual que el dominio no prueba nada (cualquiera registra
+  // acme.io): esos no se retiran aquí, se apuntan para que el agente operador compruebe de quién es el dominio.
   const parts = domain.split('.');
   const label = plain(parts.at(/^(co|com|org|net|ac|gov)$/.test(parts.at(-2)) && parts.length > 2 ? -3 : -2));
   let matched = 0;
+  const candidates = [];
   const p = await pipeline(ctx);
   const boards = p.loadBoards ? [...await p.loadBoards(ctx)] : (await ctx.store.list('boards')).map((r) => [r.id, r.data]);
   for (const [id, b] of boards) {
     const h = hostOf(b.site);
-    if (h ? h === domain || h.endsWith(`.${domain}`) : plain(b.slug) === label || plain(b.company) === label) { matched++; await ctx.store.put('suppressed', id, { at }); }
+    if (h) { if (h === domain || h.endsWith(`.${domain}`)) { matched++; await ctx.store.put('suppressed', id, { at }); } }
+    else if (label && (plain(b.slug) === label || plain(b.company) === label)) candidates.push(id);
   }
-  // Sin coincidencia, la empresa puede figurar con otro nombre: lo mira el agente operador.
-  if (!matched) await ctx.store.put('flags', `removal-check:${domain}`, { at });
-  return { ok: true, domain, matched };
+  // Sin coincidencia, la empresa puede figurar con otro nombre: también lo mira el agente operador.
+  const review = candidates.length > 0 || !matched;
+  if (review) await ctx.store.put('flags', `removal-check:${domain}`, { at, candidates });
+  return { ok: true, domain, matched, review };
 }

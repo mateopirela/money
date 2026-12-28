@@ -127,5 +127,8 @@ test('formularios: tope por visitante sin guardar su IP, y otro visitante sigue 
   for (let i = 0; i < 10; i++) assert.equal((await from('203.0.113.7')).status, 303);
   assert.equal((await from('203.0.113.7')).status, 429);
   assert.equal((await from('203.0.113.8')).status, 303);
+  for (let i = 0; i < 10; i++) assert.equal((await from(`2001:db8::${i + 1}`)).status, 303);
+  assert.equal((await from('2001:db8:0:0:9::1')).status, 429, 'el mismo /64 es el mismo visitante');
+  assert.equal((await from('2001:db8:0:1::1')).status, 303);
   assert.doesNotMatch(dump(ctx.store), /203\.0\.113/);
 });

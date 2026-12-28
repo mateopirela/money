@@ -44,6 +44,12 @@ function world() {
         if (o.method === 'DELETE') { if (s.status === 'canceled') return err(404, 'resource_missing'); s.status = 'canceled'; }
         return res(200, s);
       }
+      if (path === 'invoice_payments' && u.searchParams.get('payment[payment_intent]')) {
+        assert.equal(u.searchParams.get('payment[type]'), 'payment_intent');
+        const pi = u.searchParams.get('payment[payment_intent]');
+        return res(200, { data: pi === 'pi_none' ? [] : [{ invoice: pi.replace('pi_', 'in_') }] });
+      }
+      if ((m = path.match(/^invoices\/in_(\w+)$/))) return res(200, invoice(`sub_${m[1]}`));
       if (path === 'invoice_payments') return res(200, { data: [{ payment: { type: 'payment_intent', payment_intent: u.searchParams.get('invoice').replace('in_', 'pi_') } }] });
       if (path === 'refunds') {
         const pi = p.get('payment_intent');
@@ -145,16 +151,28 @@ test('plazas: comprar dos veces lo mismo devuelve la segunda', async () => {
 });
 
 test('dinero devuelto por fuera: sin acceso, sin cargos y plaza libre', async () => {
-  for (const [type, object] of [['charge.dispute.created', { charge: 'ch_1' }], ['charge.refunded', { refunded: true, customer: 'cus_cs_1' }]]) {
+  for (const [type, object] of [['charge.dispute.created', { charge: 'ch_1' }], ['charge.refunded', { refunded: true, payment_intent: 'pi_cs_1' }]]) {
     const w = world(), id = await w.buy(), real = w.ctx.fetch;
-    w.ctx.fetch = async (u, o) => (String(u).includes('/charges/ch_1') ? new Response(JSON.stringify({ customer: 'cus_cs_1' })) : real(u, o));
-    await w.event('charge.refunded', { refunded: false, customer: 'cus_cs_1' });
+    w.ctx.fetch = async (u, o) => (String(u).includes('/charges/ch_1') ? new Response(JSON.stringify({ payment_intent: 'pi_cs_1' })) : real(u, o));
+    await w.event('charge.refunded', { refunded: false, payment_intent: 'pi_cs_1' });
     assert.equal((await w.sub(id)).status, 'active', 'una devolución parcial no cierra');
     assert.equal((await w.event(type, object)).status, 200);
     assert.equal(w.subs[id].status, 'canceled');
     assert.equal(await c.issueForToken(w.ctx, token(id)), null);
     assert.deepEqual(await w.seats(), []);
   }
+});
+
+test('devolver un cobro no toca las demás suscripciones del mismo cliente', async () => {
+  const w = world(), a = await w.buy('a@a.test'), b = await w.buy('b@a.test'), customer = 'cus_same';
+  for (const id of [a, b]) await w.ctx.store.put('subs', id, { ...await w.sub(id), customerId: customer });
+  // Un cobro suelto y la factura de otro producto de la misma cuenta.
+  for (const payment_intent of ['pi_none', 'pi_foreign']) assert.equal((await w.event('charge.refunded', { refunded: true, customer, payment_intent })).status, 200);
+  assert.equal((await w.sub(a)).status, 'active'); assert.equal((await w.sub(b)).status, 'active');
+  await w.event('charge.refunded', { refunded: true, customer, payment_intent: 'pi_cs_1' });
+  assert.equal((await w.sub(a)).status, 'canceled'); assert.equal(w.subs[a].status, 'canceled');
+  assert.equal((await w.sub(b)).status, 'active'); assert.equal(w.subs[b].status, 'active');
+  assert.equal((await w.seats()).length, 1);
 });
 
 test('sin números nuevos durante dos semanas se pausa el cobro, y vuelve solo', async () => {
