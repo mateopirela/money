@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"><defs>
+<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#143628"/><stop offset=".12" stop-color="#2b6a50"/><stop offset=".5" stop-color="#1f4d3a"/><stop offset=".9" stop-color="#28624a"/><stop offset="1" stop-color="#102c20"/></linearGradient>
+<linearGradient id="h" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="b"><feGaussianBlur stdDeviation="18"/></filter></defs>
+<rect width="1200" height="1200" fill="#fff"/><ellipse cx="600" cy="1082" rx="330" ry="26" fill="#000" opacity=".28" filter="url(#b)"/>
+<path d="M300 130 H900 Q912 130 911 145 L905 260 Q930 640 925 1010 Q924 1075 870 1080 Q600 1100 330 1080 Q276 1075 275 1010 Q270 640 295 260 L289 145 Q288 130 300 130Z" fill="url(#g)"/>
+<path d="M291 185 H909" stroke="#0d241a" stroke-width="5" opacity=".6"/><path d="M293 215 H907 M294 226 H906" stroke="#fff" stroke-width="3" opacity=".25"/>
+<circle cx="600" cy="160" r="15" fill="#fff"/><path d="M330 250 Q310 640 320 1040 L375 1050 Q355 640 375 250Z" fill="url(#h)"/>
+<g font-family="Arial, sans-serif" text-anchor="middle"><g fill="#f4b740"><ellipse cx="600" cy="352" rx="36" ry="29"/><ellipse cx="552" cy="312" rx="14" ry="20"/><ellipse cx="584" cy="293" rx="14" ry="21"/><ellipse cx="617" cy="293" rx="14" ry="21"/><ellipse cx="649" cy="312" rx="14" ry="20"/></g>
+<text x="600" y="462" font-size="78" font-weight="700" fill="#fbf7ee">NorthPaw</text>
+<rect x="352" y="505" width="496" height="330" rx="26" fill="#fbf7ee"/><text x="600" y="598" font-size="68" font-weight="700" fill="#1f4d3a">Hip &amp; Joint</text><text x="600" y="664" font-size="46" fill="#1f4d3a">Soft Chews for Dogs</text>
+<path d="M420 700 H780" stroke="#f4b740" stroke-width="6"/><text x="600" y="757" font-size="28" fill="#1f4d3a" textLength="440" lengthAdjust="spacingAndGlyphs">Glucosamine + Green-Lipped Mussel</text><text x="600" y="803" font-size="30" fill="#1f4d3a">Real chicken flavor</text>
+<g fill="#a9693a"><rect x="470" y="880" width="76" height="62" rx="20"/><rect x="562" y="872" width="76" height="62" rx="20"/><rect x="654" y="880" width="76" height="62" rx="20"/></g>
+<text x="600" y="1015" font-size="34" font-weight="700" fill="#fbf7ee">60 SOFT CHEWS</text></g></svg>
