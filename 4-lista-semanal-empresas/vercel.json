@@ -4,10 +4,10 @@
   "buildCommand": "",
   "outputDirectory": "src/web/public",
   "functions": {
-    "api/index.mjs": { "maxDuration": 60, "includeFiles": "{config,data}/**" }
+    "api/index.mjs": { "maxDuration": 60, "includeFiles": "{config,data,src/web/public}/**" }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "headers": [
-    { "source": "/archivo.woff2", "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }] }
+    { "source": "/schibsted.woff2", "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }] }
   ]
 }

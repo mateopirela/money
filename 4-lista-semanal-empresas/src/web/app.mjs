@@ -8,13 +8,14 @@ import { stopped } from '../growth/measure.mjs';
 import { CSS } from '../growth/style.mjs';
 import * as page from '../growth/pages.mjs';
 
-const CSP = [
-  "default-src 'none'", `style-src 'sha256-${createHash('sha256').update(CSS).digest('base64')}'`, "font-src 'self'", "img-src 'self'",
+// Solo la portada lleva un script, el de su escena, servido desde aquí.
+const csp = (script) => [
+  "default-src 'none'", ...(script ? ["script-src 'self'"] : []), `style-src 'sha256-${createHash('sha256').update(CSS).digest('base64')}'`, "font-src 'self'", "img-src 'self'",
   // Stripe está porque algunos navegadores aplican form-action también a la redirección que sigue al POST.
   "form-action 'self' https://checkout.stripe.com https://billing.stripe.com", "base-uri 'none'", "frame-ancestors 'none'",
 ].join('; ');
 const HEADERS = {
-  'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'cross-origin-opener-policy': 'same-origin',
+  'content-security-policy': csp(false), 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'cross-origin-opener-policy': 'same-origin',
   'strict-transport-security': 'max-age=63072000', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 };
 // En las páginas con enlace firmado el secreto va en la dirección: ni caché, ni buscadores, ni referencia a terceros.
@@ -87,7 +88,7 @@ const GET = {
   async '/'(req, url, ctx) {
     const source = cleanSource(url.searchParams.get('utm_source'));
     const cards = await Promise.all(niches().map(async (niche) => ({ niche, companies: (await currentIssue(ctx, niche.id))?.items.length ?? null })));
-    return respond(page.homePage(ctx, { cards, source }), { open: true });
+    return respond(page.homePage(ctx, { cards, source }), { open: true, headers: { 'content-security-policy': csp(true) } });
   },
   async '/confirm'(req, url, ctx) {
     const t = url.searchParams.get('token'), r = await peekConfirm(ctx, t);
@@ -160,7 +161,7 @@ const POST = {
     const r = await subscribe(ctx, { email: f.get('email'), niche: f.get('niche'), source: f.get('source') });
     if (r.ok) return message(ctx, { title: 'Check your inbox', lines: ["If that address can get our emails, there's a message there now. Open it and follow the link to finish.", 'Nothing there after a few minutes? Look in spam.'] });
     const [status, line] = { email: [400, "That email address doesn't look right. Go back and check it."], niche: [400, 'Go back and pick one of the lists.'], busy: [429, BUSY] }[r.error] ?? [503, NOT_SENT];
-    return message(ctx, { title: "That didn't go through", lines: [line] }, { status });
+    return message(ctx, { title: "That didn't go through", lines: [line], link: { href: '/#free', label: 'Go back and try again' } }, { status });
   },
   async '/confirm'(f, url, ctx) {
     const r = await confirm(ctx, f.get('token'));

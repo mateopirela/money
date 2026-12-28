@@ -110,9 +110,9 @@ function crear({ escena, camara, rotulos }) {
   return {
     anclas,
     claves: [
-      { p: [30, 23, 38], a: [13, 1, -5], fov: 32, dx: 0.2, movil: 1.45, dyMovil: 0.16 },
+      { p: [30, 23, 38], a: [13, 1, -5], fov: 32, dx: 0.215, movil: 1.45, dyMovil: 0.16 },
       { p: [20, 7.5, 23], a: [12, 2.6, 7], fov: 30, dx: 0.23, movil: 1.75, dyMovil: 0.16, salto: 1 },
-      { p: [27, 15, 28], a: [12, 3, -3], fov: 34, dx: 0.23, movil: 1.75, dyMovil: 0.16 },
+      { p: [27, 15, 28], a: [12, 3, -3], fov: 34, dx: 0.25, movil: 1.75, dyMovil: 0.16 },
       { p: [-3, 7, 18], a: [6, 2.7, -1.6], fov: 34, dx: 0.23, movil: 1.7, dyMovil: 0.16 },
       { p: [8.6, 3.2, 14], a: [4.2, 1.9, 0], fov: 30, dx: 0.23, movil: 1.3, dyMovil: 0.12, salto: 0.4 },
     ],

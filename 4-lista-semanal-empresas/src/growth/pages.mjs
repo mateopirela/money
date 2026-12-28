@@ -1,18 +1,22 @@
-// HTML del sitio. Sin scripts: la política de seguridad los prohíbe y nada los necesita.
+// HTML del sitio. Solo la portada carga un script, el que dibuja la ciudad; sin él se ve una imagen fija y todo funciona igual.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { esc } from '../core/util.mjs';
 import { CSS } from './style.mjs';
 import { copyFor } from './copy.mjs';
+import { example } from './example.mjs';
 import { aggregate, brand, longDate, plural, publicRows, round, safeHref, siteUrl, weekLabel, weekStart } from './shared.mjs';
 
-const CORD = '<svg class="hang" viewBox="0 0 200 56" aria-hidden="true"><path d="M8 56 100 11l92 45" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="10" r="9" fill="currentColor" opacity=".28"/><circle cx="100" cy="10" r="4" fill="currentColor"/></svg>';
-const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 11 16 3l7 8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2" y="10" width="28" height="18" rx="3" fill="#d3260f"/><path d="M7 16h18M7 22h11" stroke="#fff" stroke-width="3"/></svg>';
+const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 3h8v7H2zM13 3h17v7H13zM2 22h8v7H2zM13 22h17v7H13z"/><path class="hi" d="M2 12.5h28v7H2z"/></svg>';
+const asset = (name) => `/${name}?v=${createHash('sha256').update(readFileSync(new URL(`../web/public/${name}`, import.meta.url))).digest('hex').slice(0, 10)}`;
+const SCENE = asset('scene.js'), CITY = asset('city.webp'), CITYM = asset('citym.webp');
 
 export const ogContact = (env) => env.CONTACT_EMAIL || String(env.MAIL_FROM ?? '').match(/[^\s<>]+@[^\s<>]+/)?.[0] || null;
 const operator = (ctx) => ctx.env.OPERATOR_NAME || brand(ctx);
 const contactLink = (ctx) => { const c = ogContact(ctx.env); return c ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : 'the address our emails come from'; };
 const money = (n) => `$${n}`;
 
-export function layout(ctx, { title, description = '', path = null, body, glass = false, noindex = false, jsonLd = null }) {
+export function layout(ctx, { title, description = '', path = null, body, scene = false, noindex = false, jsonLd = null }) {
   const canonical = path && !noindex ? `${siteUrl(ctx)}${path}` : null;
   return `<!doctype html>
 <html lang="en">
@@ -24,15 +28,16 @@ ${description ? `<meta name="description" content="${esc(description)}">` : ''}
 ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website">` : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/schibsted.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style>
+${scene ? `<script src="${SCENE}" defer></script>` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top${glass ? '' : ' plain'}"><a class="brand" href="/">${LOGO}${esc(brand(ctx))}</a><a href="/#lists">All lists</a><a class="opt" href="/remove">Remove my company</a></header>
+<header class="top${scene ? ' over' : ''}"><a class="brand" href="/">${LOGO}${esc(brand(ctx))}</a><a class="opt" href="/#example">Example</a><a class="opt" href="/#price">Pricing</a><a class="btn small" href="/#lists">Pick a list</a></header>
 <main id="main">${body}</main>
-<footer class="foot band"><nav aria-label="Footer"><a href="/#lists">All lists</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/remove">Remove my company</a></nav>
+<footer class="foot band"><nav aria-label="Footer"><a href="/#lists">All lists</a><a href="/#price">Pricing</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/remove">Remove my company</a></nav>
 <p>Run by ${esc(operator(ctx))}. ${ctx.env.POSTAL_ADDRESS ? `${esc(ctx.env.POSTAL_ADDRESS)}. ` : ''}Contact: ${contactLink(ctx)}.</p></footer>
 </body>
 </html>`;
@@ -47,7 +52,7 @@ const place = (s) => [s.location || (s.remote ? 'Remote' : ''), day(s.publishedA
 function signalRow(s, { full = false } = {}) {
   const site = safeHref(s.site ? (/^https?:/i.test(s.site) ? s.site : `https://${s.site}`) : '');
   return `<li class="row"><div><h3>${esc(s.company)}</h3><p class="job">${jobLink(s)}</p><p class="small">${place(s)}</p>${full && site ? `<p class="small"><a href="${esc(site)}" rel="noopener noreferrer nofollow">${esc(new URL(site).hostname)}</a></p>` : ''}${full ? `<p class="small">Score <span class="score">${esc(s.score)}</span> of 100</p>` : ''}</div>
-<dl><div><dt>Why it's on the list</dt><dd>${esc(s.why)}</dd></div>${full && s.reasons?.length ? `<div><dt>What the posting shows</dt><dd>${esc(upper(s.reasons.join('; ')))}</dd></div>` : ''}<div><dt>An opening line to adapt</dt><dd>${esc(s.angle)}</dd></div><div><dt>Who to look for</dt><dd>${esc(s.lookFor)}</dd></div>${s.tools?.length ? `<div><dt>Tools named</dt><dd class="tools">${s.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</dd></div>` : ''}</dl></li>`;
+<dl><div class="why"><dt>Why it's on the list</dt><dd>${esc(s.why)}</dd></div>${full && s.reasons?.length ? `<div><dt>What the posting shows</dt><dd>${esc(upper(s.reasons.join('; ')))}</dd></div>` : ''}<div><dt>An opening line to adapt</dt><dd>${esc(s.angle)}</dd></div><div><dt>Who to look for</dt><dd>${esc(s.lookFor)}</dd></div>${s.tools?.length ? `<div><dt>Tools named</dt><dd class="tools">${s.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</dd></div>` : ''}</dl></li>`;
 }
 
 function bars(caption, rows, max) {
@@ -99,9 +104,9 @@ export function nichePage(ctx, { niche: n, issue, history, avg, weeks, sale, sou
 
   if (!issue) {
     return layout(ctx, {
-      title: `${n.name}: weekly list for ${n.buyer}`, description: `A weekly list of US job openings in ${c.noun}, for ${n.buyer}. We are measuring how many companies it finds before we sell it.`, path, noindex: true, glass: true,
-      body: `${banner}<section class="band window"><div class="hero"><div><h1>We're still counting ${esc(c.noun)} openings</h1><p class="lede">This will be a weekly list of companies hiring in the US that just opened ${esc(withArticle(c.noun))} role, for ${esc(n.buyer)}. There is no issue to show you yet, so there is nothing to buy yet either.</p><p>Leave your email and you'll get up to 10 companies from the first issue, free.</p><div class="acts">${signupForm(n, source, 'Join the waitlist')}</div></div>
-<div>${CORD}<div class="sign"><div><span class="hiring long">Still counting</span><span class="role">${esc(n.name)}</span><span class="by">First issue not published yet</span></div></div></div></div></section>${faq}`,
+      title: `${n.name}: weekly list for ${n.buyer}`, description: `A weekly list of US job openings in ${c.noun}, for ${n.buyer}. We are measuring how many companies it finds before we sell it.`, path, noindex: true,
+      body: `${banner}<section class="band hero"><div><h1>We're still counting ${esc(c.noun)} openings</h1><p class="lede">This will be a weekly list of companies hiring in the US that just opened ${esc(withArticle(c.noun))} role, for ${esc(n.buyer)}. There is no issue to show you yet, so there is nothing to buy yet either.</p><p><a href="/#example">See what a list looks like</a></p></div>
+<div class="join"><h2>Get the first issue free</h2><p>Leave your email and you'll get up to 10 companies from the first issue, free.</p>${signupForm(n, source, 'Join the waitlist')}</div></section>${faq}`,
     });
   }
 
@@ -112,7 +117,7 @@ export function nichePage(ctx, { niche: n, issue, history, avg, weeks, sale, sou
     a.remote ? `${a.remote} of the ${a.rows} roles are remote.` : null,
     a.boards ? `We read ${a.boards.toLocaleString('en-US')} public job boards to make this issue.` : null,
   ].filter(Boolean);
-  const h1 = `${a.companies === 1 ? '1 company' : `${a.companies} companies`} opened ${withArticle(c.noun)} role. Here's one.`;
+  const h1 = `${a.companies === 1 ? '1 company' : `${a.companies} companies`} opened ${withArticle(c.noun)} role`;
   const url = `${siteUrl(ctx)}${path}`;
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Service', name: `${n.name} weekly list`, serviceType: 'Business data subscription', url,
@@ -122,13 +127,13 @@ export function nichePage(ctx, { niche: n, issue, history, avg, weeks, sale, sou
   return layout(ctx, {
     title: `${n.name}: weekly list of companies hiring in the US, for ${n.buyer}`,
     description: `${plural(a.companies, 'company hiring in the US', 'companies hiring in the US')} with ${withArticle(c.noun)} opening in the week of ${weekLabel(issue.week)}. See three of them, and the week's numbers, free.`,
-    path, glass: true, jsonLd,
-    body: `${banner}<section class="band window"><div class="hero"><div><h1>${esc(h1)}</h1><p class="lede">A new list every week for ${esc(n.buyer)}: which companies hiring in the US just posted the job, what the posting gives away, and whose job title to look for.</p>
+    path, jsonLd,
+    body: `${banner}<section class="band hero"><div><h1>${esc(h1)}</h1><p class="lede">A new list every week for ${esc(n.buyer)}: which companies hiring in the US just posted the job, what the posting gives away, and whose job title to look for.</p>
 <p>${measured ? `<strong>${measured[0]}</strong> ${measured[1]}` : 'We have no weekly average yet.'}</p>
 <div class="acts"><a class="btn" href="#sample">Send me ${plural(Math.min(10, a.rows), 'company', 'companies')} free</a><a href="#price">${sale.ok ? `Full list, ${money(n.priceUsd)} a month` : 'Price and availability'}</a></div></div>
-<div>${CORD}<div class="sign"><div><span class="hiring">Now hiring</span><span class="role">${esc(hero.role)}</span><span class="by"><strong>${esc(hero.company)}</strong>${place(hero) ? `<br>${place(hero)}` : ''}</span></div></div>
-<div class="note"><dl><div><dt>Why it's on the list</dt><dd>${esc(hero.why)}</dd></div><div><dt>Who to look for</dt><dd>${esc(hero.lookFor)}</dd></div></dl></div>
-<p class="cap">A real row from the list of ${esc(day(issue.publishedAt) ?? weekLabel(issue.week))}, as written that day.${safeHref(hero.url) ? ` <a href="${esc(safeHref(hero.url))}" rel="noopener noreferrer nofollow ugc">See the posting</a>` : ''}</p></div></div></section>
+<div class="card"><p class="mark"><strong>${esc(hero.company)}</strong> is hiring</p><h2>${jobLink(hero)}</h2><p class="small">${place(hero)}</p>
+<dl><div><dt>Why it's on the list</dt><dd>${esc(hero.why)}</dd></div><div><dt>Who to look for</dt><dd>${esc(hero.lookFor)}</dd></div></dl>
+<p class="small">A real row from the list of ${esc(day(issue.publishedAt) ?? weekLabel(issue.week))}, as written that day.</p></div></section>
 ${more.length ? `<section class="band"><div class="split"><div><h2>${more.length === 1 ? 'One more row' : 'Two more rows'} from the same week</h2><p>Picked from further down the list, not only the top. The full issue has ${a.rows}.</p></div><ul>${more.map((s) => signalRow(s)).join('')}</ul></div></section>` : ''}
 <section class="band wash"><h2>${esc(finding)}</h2>${facts.map((f) => `<p>${esc(f)}</p>`).join('')}<div class="charts">${a.tools.length ? bars('Tools named in this week\'s postings', a.tools) : ''}${history.length ? `<div>${bars('Companies on the list, by week', history.map((h) => ({ name: longDate(weekStart(h.week)).replace(/, \d{4}$/, ''), n: h.n, now: h.week === issue.week })))}<p class="small min">We sell this list only while it averages ${n.minWeekly} or more.</p></div>` : ''}</div></section>
 <section class="band"><div class="split"><div><h2>Get ${plural(Math.min(10, a.rows), 'company', 'companies')} free</h2><p>Up to 10 rows from the current list now, then 3 new ones a week.</p></div>${signupForm(n, source, 'Send the sample')}</div></section>
@@ -136,18 +141,44 @@ ${offerBlock(n, sale, source)}${faq}`,
   });
 }
 
+const chips = (cards) => cards.map(({ niche: n }) => `<a href="/n/${esc(n.id)}">${esc(upper(copyFor(n).noun))}</a>`).join('');
+
+/** El viaje: la ciudad de la portada y los textos que bajan por encima (escenas/senales.js). */
+function journey(cards, total) {
+  const [a, , c, , , , g] = example(), tag = (id, row) => `<div class="tag" data-rotulo="${id}"><b>${esc(row.company)}</b>${esc(row.role)}</div>`;
+  return `<section class="viaje" data-viaje>
+<div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="${CITYM}"><img src="${CITY}" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
+<div class="rotulos"><div class="slip" data-rotulo="vacante"><b>${esc(a.company)}</b>${esc(a.role)}<br>${esc(a.location)}, posted ${esc(a.posted)}</div>${tag('uno', c)}${tag('dos', g)}${tag('tres', a)}<div class="tag" data-rotulo="entra"><b>${esc(a.company)}</b>On the list</div><div class="tag out" data-rotulo="fuera"><b>A staffing firm</b>Left out</div></div></div>
+<div class="cap primero" data-capitulo><div class="txt"><h1>Know which companies just started hiring</h1><p class="lead">Every week, a list of US companies that just posted a job your agency could do.${total ? '' : ' We are counting the first issues now.'}</p><div class="pick"><p>What does your agency sell?</p><div class="chips">${chips(cards)}</div></div></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>A company posts a job</h2><p>It needs the work your agency does, and the seat is still empty.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>We read the boards</h2><p>The public ones companies run themselves on Greenhouse, Lever and Ashby. We keep the US roles that match your field.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>Your competitors stay out</h2><p>We drop staffing firms and other agencies when we can spot them.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>What’s left is your list</h2><p>One row per company, a new issue every week. The companies in this example are invented.</p></div></div>
+</section>`;
+}
+
+const exampleRow = (s, open) => `<details${open ? ' open' : ''}><summary><b>${esc(s.company)}</b><span class="job">${esc(s.role)}</span><span class="where">${esc(s.location)}</span><span class="date">${esc(s.posted)}</span><span class="n">${esc(s.score)}</span></summary>
+<dl><div><dt>Why it's on the list</dt><dd>${esc(s.why)}</dd></div><div><dt>An opening line to adapt</dt><dd>${esc(s.angle)}</dd></div><div><dt>Who to look for</dt><dd>${esc(s.lookFor)}</dd>${s.tools.length ? `<dt>Tools named</dt><dd>${esc(s.tools.join(', '))}</dd>` : ''}</div></dl></details>`;
+
 export function homePage(ctx, { cards, source }) {
   const total = cards.reduce((s, c) => s + (c.companies ?? 0), 0);
   const any = cards[0].niche;
   return layout(ctx, {
-    title: `${brand(ctx)}: weekly lists of companies that just started hiring`, path: '/', glass: true,
+    title: `${brand(ctx)}: weekly lists of companies that just started hiring`, path: '/', scene: true,
     description: 'Weekly lists for US B2B agencies of companies that just posted a job opening in the thing the agency does. No personal contacts, three buyers per list.',
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: brand(ctx), url: siteUrl(ctx) },
-    body: `<section class="band window"><h1>A company that posts the job has the problem you fix</h1><p class="lede">We read public job boards and give agencies a weekly list of companies hiring in the US that just opened a role in their field, with what the posting gives away. ${total ? `${total} rows across the current lists.` : 'The first issues are being measured now.'}</p>
-<div class="rack" id="lists">${cards.map(({ niche: n, companies }) => `<a class="tag" href="/n/${esc(n.id)}">${CORD.replace(' class="hang"', '')}<span><span><b>${esc(copyFor(n).noun)}</b><i>${companies ? `${plural(companies, 'company', 'companies')} in the latest issue` : 'Still counting, no issue yet'}<br>For ${esc(n.buyer)}</i></span></span></a>`).join('')}</div></section>
-<section class="band"><h2>What happens each week</h2><ul class="steps"><li><h3>We read the boards</h3><p>Only the public job boards companies run themselves on Greenhouse, Lever and Ashby.</p></li><li><h3>We keep what matches</h3><p>A US role, in the niche, recently posted. Staffing firms and agencies that would be your competitors are filtered out when we can spot them.</p></li><li><h3>You get rows to act on</h3><p>The company, the posting, why it matters and the job title to look for. No names or emails of people.</p></li></ul></section>
-<section class="band wash"><div class="split"><div><h2>Try one list free</h2><p>Up to 10 companies now, then 3 a week. The full list is ${money(any.priceUsd)} a month per niche, for ${any.seats} buyers, and only when it finds enough companies to be worth it.</p></div>
-<form class="signup pick" method="post" action="/subscribe"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="niche">List</label><select id="niche" name="niche">${cards.map(({ niche: n }) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></div><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>Send the sample</button><p class="small">We send a link to confirm first. After that, one email a week. Every one has an unsubscribe link.</p></form></div></section>`,
+    body: `${journey(cards, total)}
+<section class="band sheet" id="example"><div class="head"><h2>Read one issue</h2><p>Open any row. The companies are invented; the notes are what our software writes from facts like these.</p></div>
+<div class="cols" aria-hidden="true"><span>Company</span><span>Opening</span><span>Where</span><span>Posted</span><span>Score</span></div>
+${example().map((s, i) => exampleRow(s, i === 0)).join('')}
+<p class="small">Example issue, customer support list. A full issue has up to ${any.maxItems} companies, each with a link to its posting, and a CSV file.</p></section>
+<section class="band lists" id="lists"><div class="head"><h2>Five lists. Pick yours.</h2><p>${total ? `${total} rows across the current issues.` : 'The first issues are being measured now.'}</p></div>
+<ul>${cards.map(({ niche: n, companies }) => `<li><a href="/n/${esc(n.id)}"><b>${esc(upper(copyFor(n).noun))}</b><span>For ${esc(n.buyer)}</span><i>${companies ? `${plural(companies, 'company', 'companies')} in the latest issue` : 'Still counting, no issue yet'}</i></a></li>`).join('')}</ul></section>
+<section class="band terms" id="price"><div class="cost"><h2>${money(any.priceUsd)}</h2><p>a month for one list${total ? '' : ', once it goes on sale'}. Cancel anytime, and get your first payment back on request within 14 days.</p></div>
+<div class="seats"><svg viewBox="0 0 330 150" aria-hidden="true">${Array.from({ length: any.seats }, (_, i) => { const y = [26, 0, 48][i % 3], x = i * 115; return `<rect x="${x}" y="${y}" width="100" height="${150 - y}"/>${Array.from({ length: Math.floor((140 - y) / 12) }, (_, k) => `<rect class="hueco" x="${x + 4}" y="${y + 10 + k * 12}" width="92" height="4"/>`).join('')}`; }).join('')}</svg><h3>${any.seats === 3 ? 'Three' : any.seats} buyers per list, then it closes</h3><p>We only sell a list while it averages at least ${any.minWeekly} companies a week.</p></div>
+<div class="nope"><h3>No names, emails or phone numbers of people</h3><p>We tell you the job title to look for at each company. You find the person with the tools you already use.</p></div></section>
+<section class="band try" id="free"><div><h2>Try one list free</h2><p>${total ? 'Up to 10 companies now, then 3 a week.' : 'Join now and get up to 10 companies from the first issue, then 3 a week.'}</p></div>
+<form class="signup pickform" method="post" action="/subscribe"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="niche">List</label><select id="niche" name="niche">${cards.map(({ niche: n }) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></div><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>${total ? 'Send the sample' : 'Join the waitlist'}</button><p class="small">We send a link to confirm first. After that, one email a week. Every one has an unsubscribe link.</p></form></section>`,
   });
 }
 
@@ -214,7 +245,7 @@ export function privacyPage(ctx) {
 <h2>If you sign up for the free email</h2><p>We keep your email address, the list you chose, which kind of link you came from, the dates you signed up and confirmed, and which companies we already sent you. If you never confirm, we delete the record after 30 days. If you unsubscribe, we keep your address marked as unsubscribed so the weekly email stops. If someone enters your address in the form again, you may get one confirmation email, at most once a month.</p>
 <h2>If you buy</h2><p>We keep your email, the list you bought, the Stripe reference numbers, the status of the subscription and when you accepted the terms. Stripe handles the payment. We never see your card number.</p>
 <h2>If you ask us to remove a company</h2><p>We use your email once to send the confirmation link. We keep the company's domain on a list of companies to leave out, and a scrambled version of your address for up to a few days to limit repeated requests.</p>
-<h2>If you only visit</h2><p>There are no cookies, scripts or analytics services on this site. We count page views per day, list and type of link, with nothing about who the visitor is. When you send a form we keep a scrambled code made from your IP address for up to two days, to stop abuse. Our hosting provider keeps its own short-term technical logs, which include IP addresses.</p>
+<h2>If you only visit</h2><p>There are no cookies or analytics services on this site. The home page runs one script of ours, which draws the city and sends nothing. We count page views per day, list and type of link, with nothing about who the visitor is. When you send a form we keep a scrambled code made from your IP address for up to two days, to stop abuse. Our hosting provider keeps its own short-term technical logs, which include IP addresses.</p>
 <h2>Who processes the data for us</h2><p>Vercel hosts the site, Supabase stores the records, Resend sends the email and Stripe takes payments. We don't sell personal data or share it for advertising.</p>
 <h2>Your choices</h2><p>Every free email has an unsubscribe link. To see, correct or delete what we hold about you, write to ${contactLink(ctx)}.</p><p>Responsible for this data: ${esc(operator(ctx))}.</p></article></section>`,
   });

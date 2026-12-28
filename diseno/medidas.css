@@ -1,0 +1,9 @@
+/* sistema:inicio (se edita en diseno/medidas.css y se copia con node diseno/aplicar.mjs) */
+:root{
+  --e2:.125rem;--e4:.25rem;--e8:.5rem;--e12:.75rem;--e16:1rem;--e24:1.5rem;--e32:2rem;--e48:3rem;--e64:4rem;--e96:6rem;--e128:8rem;
+  --linea:1px;--trazo:2px;--foco:3px;
+  --control:3.5rem;--control-s:2.75rem;--cabecera:4.5rem;
+  --ancho:80rem;--lado:var(--e48);--seccion:var(--e128);--caja:calc(var(--ancho) + var(--lado)*2);--margen:max(var(--lado),calc((100vw - var(--ancho))/2));
+}
+@media (max-width:900px){:root{--cabecera:4rem;--lado:var(--e16);--seccion:var(--e64)}}
+/* sistema:fin */
