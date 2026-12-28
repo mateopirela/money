@@ -19,10 +19,12 @@ visitante / prospecto ─► src/shop ─► jobs ─► src/research ─► bri
 ```jsonc
 {
   "version": 1, "fetchedAt": "ISO",
-  "store": { "domain": "x.com", "name": "X", "currency": "USD", "isShopify": true, "colors": ["#..."], "logoUrl": null },
+  "store": { "domain": "x.com", "name": "X", "currency": "USD", "isShopify": true, "colors": ["#..."], "logoUrl": null,
+             "otherProducts": ["título"] }, // resto del catálogo (máx. 250): una reseña que nombre otro producto no se usa
   "product": { "url": "", "handle": "", "title": "", "price": 29.0, "compareAtPrice": null, "available": true,
                "description": "texto plano", "images": [{ "url": "", "width": 0, "height": 0 }] },
   "reviews": [{ "id": "r1", "text": "literal", "rating": 5, "date": "YYYY-MM-DD|null", "verified": true, "source": "jsonld|judgeme|okendo|yotpo|loox|stamped|trustpilot|csv", "scope": "product|store", "url": "" }], // NUNCA nombre del autor
+  "productReviewCount": 12, // reseñas con scope "product"; siempre presente. 0 = solo hay reseñas de la tienda
   "rating": { "value": 4.8, "count": 1234, "source": "" }, // o null; solo si la web lo publica
   "siteFacts": [{ "id": "s1", "text": "literal de su web", "url": "" }], // envíos, garantía, ingredientes, etc.
   "objections": [{ "id": "o1", "theme": "taste|price|results|size|shipping|quality|ease|trust|other", "summary": "", "count": 3, "reviewIds": ["r4"], "answerReviewIds": ["r9"], "answerFactIds": ["s2"] }],

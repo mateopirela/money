@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "fetchedAt": "2026-12-01T12:00:00.000Z",
+  "store": {
+    "domain": "northpaw.example",
+    "name": "NorthPaw",
+    "currency": "USD",
+    "isShopify": true,
+    "colors": [
+      "#1f4d3a",
+      "#f4b740",
+      "#fbf7ee"
+    ],
+    "logoUrl": null,
+    "otherProducts": ["Calm Chews", "Dental Powder"]
+  },
+  "product": {
+    "url": "https://northpaw.example/products/hip-joint-soft-chews",
+    "handle": "hip-joint-soft-chews",
+    "title": "Hip & Joint Soft Chews for Dogs",
+    "price": 34,
+    "compareAtPrice": 40,
+    "available": true,
+    "description": "Daily soft chews that support hip and joint comfort in adult and senior dogs. Made with green-lipped mussel, glucosamine and turmeric in a real chicken base. 60 soft chews per bag. Dogs under 30 lb take one half chew a day, dogs over 30 lb take two chews a day.",
+    "images": [
+      {
+        "url": "fixture:product.png",
+        "width": 1200,
+        "height": 1200
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "id": "r1",
+      "text": "My 11 year old lab was slow getting up in the mornings. About five weeks in she beats me to the back door again.",
+      "rating": 5,
+      "date": "2026-09-14",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r2",
+      "text": "Honestly I was skeptical because we tried two other brands and saw nothing. By week four he was taking the stairs on his own again.",
+      "rating": 5,
+      "date": "2026-10-02",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r3",
+      "text": "My picky beagle spits out everything. She takes these like a treat, no cheese needed.",
+      "rating": 5,
+      "date": "2026-08-21",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r4",
+      "text": "He sniffed it and walked away. I have to hide it in peanut butter every single time. Wish the flavor was stronger.",
+      "rating": 2,
+      "date": "2026-07-30",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r5",
+      "text": "Pricey for a bag that lasts one month. I have two big dogs so it adds up fast.",
+      "rating": 3,
+      "date": "2026-09-03",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r6",
+      "text": "I thought it was expensive at first, but one bag lasts my 20 lb terrier two full months, so it works out cheaper than the powder I used before.",
+      "rating": 5,
+      "date": "2026-10-11",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r7",
+      "text": "Three weeks in and I have not noticed any difference yet. Will finish the bag and see.",
+      "rating": 3,
+      "date": "2026-08-08",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r8",
+      "text": "The chews are soft enough for my senior dog who is missing half his teeth. Easy to tear in half too.",
+      "rating": 5,
+      "date": "2026-06-25",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r9",
+      "text": "Shipping took nine days and the tracking never updated. The product itself seems fine.",
+      "rating": 3,
+      "date": "2026-05-19",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r10",
+      "text": "Ordered Monday, on my porch Thursday. The bag was sealed and fresh.",
+      "rating": 5,
+      "date": "2026-09-28",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r11",
+      "text": "The chews are huge for my 6 lb chihuahua. I have to cut each one into pieces.",
+      "rating": 3,
+      "date": "2026-07-12",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r12",
+      "text": "I was worried the chew would be too big for my little dachshund, but it tears into small pieces easily and she eats it right up.",
+      "rating": 5,
+      "date": "2026-08-30",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r13",
+      "text": "The first few days gave my dog a soft stomach. It settled after I dropped to a half chew.",
+      "rating": 3,
+      "date": "2026-06-11",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r14",
+      "text": "My shepherd has a sensitive stomach and these have caused zero problems in three months.",
+      "rating": 5,
+      "date": "2026-10-20",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r15",
+      "text": "I like that I can actually read the ingredient list. No corn, no mystery fillers.",
+      "rating": 5,
+      "date": "2026-07-04",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r16",
+      "text": "Did not work for my dog so I asked for my money back. They refunded me in two days without any arguing, which I respect.",
+      "rating": 3,
+      "date": "2026-09-19",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r17",
+      "text": "The resealable zipper broke on the second day and the chews dried out. Moved them to a jar.",
+      "rating": 2,
+      "date": "2026-08-16",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r18",
+      "text": "We are on bag number four. Our 9 year old golden is back to doing the long loop at the park.",
+      "rating": 5,
+      "date": "2026-11-03",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r19",
+      "text": "One chew with breakfast and that is it. So much easier than wrestling a pill into him.",
+      "rating": 5,
+      "date": "2026-10-27",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r20",
+      "text": "Smells pretty fishy when you open the bag. The dog loves it, me not so much.",
+      "rating": 4,
+      "date": "2026-06-30",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r21",
+      "text": "I almost did not buy because the reviews looked too good to be true. Glad I did, my old boy plays fetch again.",
+      "rating": 5,
+      "date": "2026-11-12",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r22",
+      "text": "My cat stole one. She was fine. The dog was offended. Great chews.",
+      "rating": 5,
+      "date": "2026-07-22",
+      "verified": false,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r23",
+      "text": "Decent chews. My dog likes them, and I will probably reorder when there is a sale.",
+      "rating": 4,
+      "date": "2026-09-08",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "r24",
+      "text": "Not a miracle, but after two months my collie jumps in the car without me lifting her.",
+      "rating": 4,
+      "date": "2026-10-15",
+      "verified": true,
+      "source": "judgeme",
+      "scope": "product",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    }
+  ],
+  "productReviewCount": 24,
+  "rating": {
+    "value": 4.6,
+    "count": 1284,
+    "source": "judgeme"
+  },
+  "siteFacts": [
+    {
+      "id": "s1",
+      "text": "If your dog is not moving happier in 60 days, we refund your first bag. No return needed.",
+      "url": "https://northpaw.example/policies/refund-policy"
+    },
+    {
+      "id": "s2",
+      "text": "Free shipping on US orders over $50.",
+      "url": "https://northpaw.example/policies/shipping-policy"
+    },
+    {
+      "id": "s3",
+      "text": "Orders ship from Austin, Texas within 1 business day and arrive in 3 to 5 business days.",
+      "url": "https://northpaw.example/policies/shipping-policy"
+    },
+    {
+      "id": "s4",
+      "text": "Every chew has 500 mg of glucosamine and 300 mg of green-lipped mussel.",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "s5",
+      "text": "No corn, wheat, soy or artificial colors.",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "s6",
+      "text": "60 soft chews per bag.",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "s7",
+      "text": "Made in the USA in a cGMP certified facility.",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "s8",
+      "text": "Each batch is tested by an independent lab for purity.",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    },
+    {
+      "id": "s9",
+      "text": "Most dog parents notice a change between week 4 and week 6.",
+      "url": "https://northpaw.example/products/hip-joint-soft-chews"
+    }
+  ],
+  "objections": [
+    {
+      "id": "o1",
+      "theme": "results",
+      "summary": "Doubts it will work after other brands failed or weeks without change",
+      "count": 4,
+      "reviewIds": [
+        "r2",
+        "r7",
+        "r16",
+        "r21"
+      ],
+      "answerReviewIds": [
+        "r2",
+        "r1",
+        "r18",
+        "r21",
+        "r24"
+      ],
+      "answerFactIds": [
+        "s9",
+        "s1"
+      ]
+    },
+    {
+      "id": "o2",
+      "theme": "price",
+      "summary": "Feels expensive for a bag that lasts a month",
+      "count": 2,
+      "reviewIds": [
+        "r5",
+        "r6"
+      ],
+      "answerReviewIds": [
+        "r6"
+      ],
+      "answerFactIds": []
+    },
+    {
+      "id": "o3",
+      "theme": "taste",
+      "summary": "Picky dogs may refuse the flavor",
+      "count": 2,
+      "reviewIds": [
+        "r4",
+        "r20"
+      ],
+      "answerReviewIds": [
+        "r3"
+      ],
+      "answerFactIds": []
+    },
+    {
+      "id": "o4",
+      "theme": "size",
+      "summary": "Chew looks too big for small dogs",
+      "count": 2,
+      "reviewIds": [
+        "r11",
+        "r12"
+      ],
+      "answerReviewIds": [
+        "r12",
+        "r8"
+      ],
+      "answerFactIds": []
+    },
+    {
+      "id": "o5",
+      "theme": "shipping",
+      "summary": "Slow delivery and no tracking updates",
+      "count": 1,
+      "reviewIds": [
+        "r9"
+      ],
+      "answerReviewIds": [
+        "r10"
+      ],
+      "answerFactIds": [
+        "s3",
+        "s2"
+      ]
+    },
+    {
+      "id": "o6",
+      "theme": "quality",
+      "summary": "Worried about stomach upset or a bag that does not stay fresh",
+      "count": 2,
+      "reviewIds": [
+        "r13",
+        "r17"
+      ],
+      "answerReviewIds": [
+        "r14"
+      ],
+      "answerFactIds": []
+    }
+  ],
+  "competitorAds": [
+    {
+      "advertiser": "Wagwell Labs",
+      "text": "Still carrying your dog up the stairs? Thousands of dog parents start the day with one chew instead.",
+      "startDate": "2026-06-10",
+      "daysActive": 174,
+      "format": "video",
+      "url": "https://www.facebook.com/ads/library/?id=0000000000001"
+    },
+    {
+      "advertiser": "Wagwell Labs",
+      "text": "3 signs your dog is hiding stiffness. Number 2 surprised us.",
+      "startDate": "2026-08-01",
+      "daysActive": 122,
+      "format": "image",
+      "url": "https://www.facebook.com/ads/library/?id=0000000000002"
+    },
+    {
+      "advertiser": "Old Tail Co.",
+      "text": "Your dog is not lazy. He may be sore. Try our daily chew free for 30 days.",
+      "startDate": "2026-07-15",
+      "daysActive": 139,
+      "format": "image",
+      "url": "https://www.facebook.com/ads/library/?id=0000000000003"
+    },
+    {
+      "advertiser": "Old Tail Co.",
+      "text": "Vets ask what we put in the bag. Here is the full list.",
+      "startDate": "2026-09-20",
+      "daysActive": 72,
+      "format": "image",
+      "url": "https://www.facebook.com/ads/library/?id=0000000000004"
+    },
+    {
+      "advertiser": "Barkmoor",
+      "text": "Buy 2 bags, get 1 free this week only.",
+      "startDate": "2026-11-10",
+      "daysActive": 21,
+      "format": "image",
+      "url": "https://www.facebook.com/ads/library/?id=0000000000005"
+    },
+    {
+      "advertiser": "Barkmoor",
+      "text": "\"She ran to the door for the first time in a year.\" Read why owners switch.",
+      "startDate": "2026-09-05",
+      "daysActive": 87,
+      "format": "dynamic",
+      "url": "https://www.facebook.com/ads/library/?id=0000000000006"
+    }
+  ],
+  "competitorPatterns": [
+    {
+      "hook": "question about the problem",
+      "count": 1,
+      "medianDaysActive": 174
+    },
+    {
+      "hook": "numbered list",
+      "count": 1,
+      "medianDaysActive": 122
+    },
+    {
+      "hook": "free trial or guarantee",
+      "count": 1,
+      "medianDaysActive": 139
+    },
+    {
+      "hook": "customer quote",
+      "count": 1,
+      "medianDaysActive": 87
+    }
+  ],
+  "costUsd": 0,
+  "warnings": []
+}

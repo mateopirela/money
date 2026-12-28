@@ -1,6 +1,6 @@
 import { db, tx, now, newId } from './db.mjs';
 
-const MAX_ATTEMPTS = 4;
+export const MAX_ATTEMPTS = 4;
 const plus = (sec) => new Date(Date.now() + sec * 1000).toISOString();
 
 /** Encola una vez por dedupeKey: repetir un webhook no duplica trabajo. */
