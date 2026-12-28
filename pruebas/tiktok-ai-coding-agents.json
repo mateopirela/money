@@ -1,0 +1,845 @@
+{
+  "output": {
+    "videos": [
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/12dcbb5533e324f66766c14bce953101~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=510cc5dc&x-expires=1798646400&x-signature=0nbNHPOMqmogwazq0up0AslzOcU%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 181800,
+          "id": "6718896546509014021",
+          "name": "Big Sina",
+          "sec_uid": "MS4wLjABAAAATDQXLfg1oeXtumv48LffItl2LWvxoV9m6R3vUN3aA8-LjXCLfCyLa_hIV5DjDvKr",
+          "username": "sina.growthtech",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/ooAIgE0ARVOErAZftAzLAWVp4ptDECFSSjKDnf~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=PsRBXUT17hwTNrCmZmUgTuaygy8%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-24T18:32:52Z",
+        "description": "how my AI agents have been CONSISTENTLY programming viral AI videos #ai #aiagents #vibecoding #claude",
+        "duration_s": 108.0,
+        "hashtags": [
+          "ai",
+          "aiagents",
+          "vibecoding",
+          "claude"
+        ],
+        "music": {
+          "author": "Big Sina",
+          "id": "7722940480945769229",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7722940298745236750",
+        "stats": {
+          "comments": 36,
+          "likes": 639,
+          "plays": 8816,
+          "saves": 572,
+          "shares": 205
+        },
+        "url": "https://www.tiktok.com/@sina.growthtech/video/7722940298745236750"
+      },
+      {
+        "author": {
+          "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/3274d1be79778f069f3267b18b02f1ea~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=8bf43292&x-expires=1798646400&x-signature=xl0it37F%2BwcBdsMkIAsqaZyNtwA%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 36400,
+          "id": "6813436945236460550",
+          "name": "benkimball.ai",
+          "sec_uid": "MS4wLjABAAAALiUOBH07aqNsR18OS3XHkj7c3xLJpfGSReA0tP3K80P2i928435M_CqmlOQeInVM",
+          "username": "benkimball.ai",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/oEAQqQ3AAA7eIfF3jLe39WGC3oOIqIIHuushD7~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=vlf7f4bGTABhi8GBWgp4Rl8HKiw%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-13T01:05:54Z",
+        "description": "You can run Claude Code, Codex and other AI coding agents using FREE AI models 🤯 This open-source tool connects your coding agents to providers like NVIDIA, OpenRouter and Groq, giving you access to free AI models without paying for expensive subscriptions. Wait until the end! #ClaudeCode #OpenAI #Codex #AITools #Coding",
+        "duration_s": 40.0,
+        "hashtags": [
+          "ClaudeCode",
+          "OpenAI",
+          "Codex",
+          "AITools",
+          "Coding"
+        ],
+        "music": {
+          "author": "Ergashov",
+          "id": "7581759003689322497",
+          "original": false,
+          "title": "Me And The Devil Instrumental"
+        },
+        "post_id": "7718588538295504158",
+        "stats": {
+          "comments": 436,
+          "likes": 4161,
+          "plays": 72800,
+          "saves": 3426,
+          "shares": 488
+        },
+        "url": "https://www.tiktok.com/@benkimball.ai/video/7718588538295504158"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/ba2f69e9e08b3274413e71319f03b389~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=21f7e4ed&x-expires=1798646400&x-signature=DPIfbK4eO%2F0HUhivqKNwWk2SUMM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 58,
+          "id": "7584340094770496530",
+          "name": "hongmingwang.tech",
+          "sec_uid": "MS4wLjABAAAA1jwSZjHpmmvkB_WaVL3CNSvSKFdx-s8raxvZHnqK5tMq6-NNAx3_mqA1WxfHqYTS",
+          "username": "hongmingwang.tech",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-4863-sg/o0GHWI4HOgwX3LhfowTeCxVeTG5gF7APfWg8SG~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=iW7OznCNjcG2Tpw%2Byh3Rkxi4pb4%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-26T15:48:40Z",
+        "description": "I tested 5 AI agent workspaces on real production repos across Claude Code, Codex, and Antigravity, ranked #5 to #1. #AIAgents #ClaudeCode #CodingAgents #DeveloperTools",
+        "duration_s": 500.0,
+        "hashtags": [
+          "5",
+          "1",
+          "AIAgents",
+          "ClaudeCode",
+          "CodingAgents",
+          "DeveloperTools"
+        ],
+        "music": {
+          "author": "hongmingwang.tech",
+          "id": "7723640608690080518",
+          "original": false,
+          "title": "原声"
+        },
+        "post_id": "7723640206200491284",
+        "stats": {
+          "comments": 1,
+          "likes": 20,
+          "plays": 384,
+          "saves": 3,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@hongmingwang.tech/video/7723640206200491284"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/8e0ae34a3982139e450c6cdf2de72bab~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=9e36ee15&x-expires=1798646400&x-signature=O1oPrhGcNWXEPwrNk%2FAeoBcVJEM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 31200,
+          "id": "7452274950037242898",
+          "name": "Angel | Tech + AI",
+          "sec_uid": "MS4wLjABAAAAlW12CjYcl-3scW35GiKWXEKlhkW3lzl63gSxFWisT-llKo2vkyC1BZMeAwRca5Vv",
+          "username": "creativelyange",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/ok6B3IqfxusAeZb3GiIdFLxRGQHGMAGUkEecev~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=M9%2BxaoS45hI2IwD5vgaapBqx7sc%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T03:50:15Z",
+        "description": "xqc is insane #techtok #ai #vibecoding #aiagents",
+        "duration_s": 60.0,
+        "hashtags": [
+          "techtok",
+          "ai",
+          "vibecoding",
+          "aiagents"
+        ],
+        "music": {
+          "author": "Clayton",
+          "id": "7708433699158706975",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7724197177928518943",
+        "stats": {
+          "comments": 33,
+          "likes": 558,
+          "plays": 13100,
+          "saves": 99,
+          "shares": 41
+        },
+        "url": "https://www.tiktok.com/@creativelyange/video/7724197177928518943"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/40dfdb1fd20e5ccff107262d9865b939~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=2132edb5&x-expires=1798646400&x-signature=LifRO3X92Ygics6hVK9EyW1YM2I%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 8086,
+          "id": "7704612560221504534",
+          "name": "saraev.clips",
+          "sec_uid": "MS4wLjABAAAA7-B_HCZH_OlLRMCAgEerKEycNnv1i_Xpn9RxrzB3MQax2LdW8FgHdVwVLP2olmLg",
+          "username": "saraev.clips",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-no1a-p-0037-no/oQ08LqeGIIEzjHWI2oeKAGeqaFJAyICALAAdQA~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=EEoesCukpe9R%2BWfkP%2F5TEPxheKE%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-11-30T10:30:39Z",
+        "description": "This free, open-source GitHub repo gives your AI agent a library of 261 skills, plus 64 agents and 84 commands. It is called ECC (affaan-m/ECC on GitHub). It has 312,000 stars, about twice as many as Claude Code itself, and it won the Anthropic hackathon. The skills are not just for coding: they cover SEO, marketing and even video editing. Memory, instincts, hooks and security are all built in. It works with Claude Code, Codex, OpenCode, Hermes, Antigravity and more. Follow for more AI news like this. #claudecode #aiagents #opensource #github #ai",
+        "duration_s": 28.0,
+        "hashtags": [
+          "claudecode",
+          "aiagents",
+          "opensource",
+          "github",
+          "ai"
+        ],
+        "music": {
+          "author": "saraev.clips",
+          "id": "7713910054507809558",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7713909978645564674",
+        "stats": {
+          "comments": 21,
+          "likes": 2491,
+          "plays": 40200,
+          "saves": 3157,
+          "shares": 798
+        },
+        "url": "https://www.tiktok.com/@saraev.clips/video/7713909978645564674"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/4e0622733ab7d182ba351015a7e42aa3~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=242fed78&x-expires=1798646400&x-signature=pwGwec%2BrW3xx4pK8jHr7cBwUnOE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 10600,
+          "id": "7546097771415553042",
+          "name": "Farhan Rakhangi | AI Agents",
+          "sec_uid": "MS4wLjABAAAAmkV2_Z5LPvijbGmPaPGIfvm6itK58DFpY3Z2yht5lORZ6A95_kH7Md6bcTwMAEWF",
+          "username": "farhannrakhangi.ai",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-4863-sg/oAyVl8XI7e2cHQ2QTLLsleQGAkgkJM8vefKfZb~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=kmpfAQ8mE1VWxsy5P5EVYKZsBaI%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-11-28T16:01:50Z",
+        "description": "Your coding agent can now use your phone. This AI Phone Agent lets Claude Code and Codex read the screen, tap through apps and finish everyday tasks on Android. Whether you've got the hardware or not, the agent operates it. Follow for agentic AI that does real work. #ClaudeCode #AIAgents #AgenticAI #AIAutomation #Android",
+        "duration_s": 33.0,
+        "hashtags": [
+          "ClaudeCode",
+          "AIAgents",
+          "AgenticAI",
+          "AIAutomation",
+          "Android"
+        ],
+        "music": {
+          "author": "Farhan Rakhangi | AI Agents",
+          "id": "7713253291065985810",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7713253248597003540",
+        "stats": {
+          "comments": 229,
+          "likes": 813,
+          "plays": 16700,
+          "saves": 539,
+          "shares": 95
+        },
+        "url": "https://www.tiktok.com/@farhannrakhangi.ai/video/7713253248597003540"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/f0620f0898b78a373da30a687cbdf944~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=e2cbf071&x-expires=1798646400&x-signature=IhVwC%2FAghXiNDFOzqytSMKwZP%2BI%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 20400,
+          "id": "137114645819146240",
+          "name": "Ai for everyone",
+          "sec_uid": "MS4wLjABAAAAejuxnJ9wkloPaIcOl3gwCZrZss0U3sRyYnGhj5o5ZenGrY1jadTStEb_HEmF4Xqi",
+          "username": "pixellmusic",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/owyRwmBAAI1AiAdBDOfBKBXmKxl9QSBVAiAPrE~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=EJIZrfBREqIdWlUoUWFP%2BMuWDyU%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T11:40:00Z",
+        "description": "AI Information part 38 🤖 Google's Antigravity coding agents now live on your phone — would you let AI keep coding while you're away? Follow Ai for everyone for daily AI updates, Walmart gadgets & random info 👇 #AI #GoogleAI #CodingAI",
+        "duration_s": 29.0,
+        "hashtags": [
+          "AI",
+          "GoogleAI",
+          "CodingAI"
+        ],
+        "music": {
+          "author": "Ai for everyone",
+          "id": "7724307686635965190",
+          "original": false,
+          "title": "original sound - Ai for everyone"
+        },
+        "post_id": "7724307575667248405",
+        "stats": {
+          "comments": 0,
+          "likes": 0,
+          "plays": 104,
+          "saves": 0,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@pixellmusic/video/7724307575667248405"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/fea72e5f5cd5ec90582fc40022391ebc~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=fdb1f1dc&x-expires=1798646400&x-signature=GrGL%2BLcOVyiBrgQqgfdT7u5Vy7g%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 3,
+          "id": "7715851848787395606",
+          "name": "NEURAL XO",
+          "sec_uid": "MS4wLjABAAAA3sNaFPM7OVenuBLMxxFG_LoDZLjPLiimWcuL7qcS99jwTQ4fAg03lR8KN5Z5DX3e",
+          "username": "neural.xo",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast2a-p-0037-euttp/octjpAfImMQC0eRJEKQ6IWFEqxjqRrk1DiDnBX~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=mVx6qFQfEfcwR6i7iFtONE0HjYo%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T15:08:12Z",
+        "description": "xQc built an office for his AI agents, complete with cubicles, staff meetings and portals into the games they're developing. 😭 Imagine checking your AI team's progress and then literally walking into the game they're building. Vibe coding is getting ridiculous. Would you use something like this? 🎥 Footage: xQc #xQc #AIAgents #VibeCoding #GameDevelopment #NeuralXO",
+        "duration_s": 22.0,
+        "hashtags": [
+          "xQc",
+          "AIAgents",
+          "VibeCoding",
+          "GameDevelopment",
+          "NeuralXO"
+        ],
+        "music": {
+          "author": "NEURAL XO",
+          "id": "7724371958858599201",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7724371912339557665",
+        "stats": {
+          "comments": 0,
+          "likes": 4,
+          "plays": 176,
+          "saves": 0,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@neural.xo/video/7724371912339557665"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/24250622b2def0ca41a3835c2b76765d~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=9d4a8611&x-expires=1798646400&x-signature=wnRgMVKERNgAOue3FiEvwkckO64%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 609,
+          "id": "6764785264528262149",
+          "name": "Scott Tolinski",
+          "sec_uid": "MS4wLjABAAAAygAwKV8ib6-Wh-1rRcuT3bJoR2sZtfcIuXD7h8oVutsn2GnzmNe72SQIHii7Cna1",
+          "username": "stolinski",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/okJBGApAiAbAISiw1uvA6Fgfoq8KBVBlsEBdwY~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=bnOptZh%2BWnU%2FoJY3GVBr4obNs4g%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-27T19:00:00Z",
+        "description": "Get shorter AI replies without losing the details. I keep this line in my AGENTS.md: Respond in ISO 24495-1:2023 plain language It's a real international standard, and the models already know it. All 5 prompts are in the full video on my YouTube, Scott Tolinski. #webdev #coding #programming #aicoding",
+        "duration_s": 47.0,
+        "hashtags": [
+          "webdev",
+          "coding",
+          "programming",
+          "aicoding"
+        ],
+        "music": {
+          "author": "Scott Tolinski",
+          "id": "7722571111162628877",
+          "original": false,
+          "title": "original sound - Scott Tolinski"
+        },
+        "post_id": "7722571004609924366",
+        "stats": {
+          "comments": 16,
+          "likes": 2728,
+          "plays": 51000,
+          "saves": 3119,
+          "shares": 576
+        },
+        "url": "https://www.tiktok.com/@stolinski/video/7722571004609924366"
+      },
+      {
+        "author": {
+          "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/8fc23d147d40f23aa8de91fa3dbd13de~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=96f4318b&x-expires=1798646400&x-signature=%2FWeCtdz3LFhkiOAhEUNMx7CG5iY%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 0,
+          "id": "7708594538345022478",
+          "name": "ClipCreator",
+          "sec_uid": "MS4wLjABAAAAMDzd4isl6ykqMISZoHNnTaR_fn8hfzwoifzjhU81He9d-V-yLhqSc7-74tv3ZvdB",
+          "username": "clipcreatortv",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/oMfiAFGCEQBIASMhnkf6iAWAVAMbrDVIEAOpCM~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=JPindJwr4zy5RD2MnXkv4M671pg%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T15:23:27Z",
+        "description": "xQc built an entire virtual office for his AI agents, and now he's taking his role as their boss WAY too seriously 💀 Imagine working for xQc. Credit: xQc #xQc #AIAgents #VibeCoding #LivestreamFail #ClipCreator",
+        "duration_s": 63.0,
+        "hashtags": [
+          "xQc",
+          "AIAgents",
+          "VibeCoding",
+          "LivestreamFail",
+          "ClipCreator"
+        ],
+        "music": {
+          "author": "ClipCreator",
+          "id": "7724375853828393759",
+          "original": false,
+          "title": "original sound - ClipCreator"
+        },
+        "post_id": "7724375794700635423",
+        "stats": {
+          "comments": 1,
+          "likes": 0,
+          "plays": 133,
+          "saves": 0,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@clipcreatortv/video/7724375794700635423"
+      }
+    ]
+  },
+  "raw": {
+    "data": {
+      "meta": {
+        "blocked": [],
+        "elapsed_ms": 1380,
+        "from_cache": false,
+        "llm_calls": 0,
+        "pages_fetched": 2,
+        "partial": false,
+        "warnings": [
+          "module: tiktok-search: 10 videos from TikTok's keyword page 'ai-coding-agents'",
+          "module: tiktok-search: 'ai coding agents' · 10 videos from our search"
+        ]
+      },
+      "recipe": "tiktok-search",
+      "usage": {
+        "boxes": [
+          "gate",
+          "recipe"
+        ],
+        "cache": "miss",
+        "engine": "recipe",
+        "lines": [
+          {
+            "about": "the call",
+            "boxes": [
+              "gate"
+            ],
+            "cache": "miss",
+            "call": "recipes",
+            "engine": "gate",
+            "units": 1
+          },
+          {
+            "attempts": 1,
+            "cache": "api",
+            "call": "scrape",
+            "engine": "api",
+            "proxy": "isp",
+            "units": 1,
+            "url": "https://www.tiktok.com/…"
+          },
+          {
+            "attempts": 1,
+            "cache": "api",
+            "call": "scrape",
+            "engine": "api",
+            "proxy": "isp",
+            "units": 1,
+            "url": "https://www.tiktok.com/…"
+          }
+        ],
+        "remaining_before": {
+          "concurrent": 1327,
+          "requests": 1811,
+          "search": 2828
+        },
+        "units": 3
+      },
+      "version": 18
+    },
+    "request_id": "req_eb96da7ac1c7fd3c",
+    "rows": [
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/12dcbb5533e324f66766c14bce953101~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=510cc5dc&x-expires=1798646400&x-signature=0nbNHPOMqmogwazq0up0AslzOcU%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 181800,
+          "id": "6718896546509014021",
+          "name": "Big Sina",
+          "sec_uid": "MS4wLjABAAAATDQXLfg1oeXtumv48LffItl2LWvxoV9m6R3vUN3aA8-LjXCLfCyLa_hIV5DjDvKr",
+          "username": "sina.growthtech",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/ooAIgE0ARVOErAZftAzLAWVp4ptDECFSSjKDnf~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=PsRBXUT17hwTNrCmZmUgTuaygy8%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-24T18:32:52Z",
+        "description": "how my AI agents have been CONSISTENTLY programming viral AI videos #ai #aiagents #vibecoding #claude",
+        "duration_s": 108.0,
+        "hashtags": [
+          "ai",
+          "aiagents",
+          "vibecoding",
+          "claude"
+        ],
+        "music": {
+          "author": "Big Sina",
+          "id": "7722940480945769229",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7722940298745236750",
+        "stats": {
+          "comments": 36,
+          "likes": 639,
+          "plays": 8816,
+          "saves": 572,
+          "shares": 205
+        },
+        "url": "https://www.tiktok.com/@sina.growthtech/video/7722940298745236750"
+      },
+      {
+        "author": {
+          "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/3274d1be79778f069f3267b18b02f1ea~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=8bf43292&x-expires=1798646400&x-signature=xl0it37F%2BwcBdsMkIAsqaZyNtwA%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 36400,
+          "id": "6813436945236460550",
+          "name": "benkimball.ai",
+          "sec_uid": "MS4wLjABAAAALiUOBH07aqNsR18OS3XHkj7c3xLJpfGSReA0tP3K80P2i928435M_CqmlOQeInVM",
+          "username": "benkimball.ai",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/oEAQqQ3AAA7eIfF3jLe39WGC3oOIqIIHuushD7~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=vlf7f4bGTABhi8GBWgp4Rl8HKiw%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-13T01:05:54Z",
+        "description": "You can run Claude Code, Codex and other AI coding agents using FREE AI models 🤯 This open-source tool connects your coding agents to providers like NVIDIA, OpenRouter and Groq, giving you access to free AI models without paying for expensive subscriptions. Wait until the end! #ClaudeCode #OpenAI #Codex #AITools #Coding",
+        "duration_s": 40.0,
+        "hashtags": [
+          "ClaudeCode",
+          "OpenAI",
+          "Codex",
+          "AITools",
+          "Coding"
+        ],
+        "music": {
+          "author": "Ergashov",
+          "id": "7581759003689322497",
+          "original": false,
+          "title": "Me And The Devil Instrumental"
+        },
+        "post_id": "7718588538295504158",
+        "stats": {
+          "comments": 436,
+          "likes": 4161,
+          "plays": 72800,
+          "saves": 3426,
+          "shares": 488
+        },
+        "url": "https://www.tiktok.com/@benkimball.ai/video/7718588538295504158"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/ba2f69e9e08b3274413e71319f03b389~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=21f7e4ed&x-expires=1798646400&x-signature=DPIfbK4eO%2F0HUhivqKNwWk2SUMM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 58,
+          "id": "7584340094770496530",
+          "name": "hongmingwang.tech",
+          "sec_uid": "MS4wLjABAAAA1jwSZjHpmmvkB_WaVL3CNSvSKFdx-s8raxvZHnqK5tMq6-NNAx3_mqA1WxfHqYTS",
+          "username": "hongmingwang.tech",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-4863-sg/o0GHWI4HOgwX3LhfowTeCxVeTG5gF7APfWg8SG~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=iW7OznCNjcG2Tpw%2Byh3Rkxi4pb4%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-26T15:48:40Z",
+        "description": "I tested 5 AI agent workspaces on real production repos across Claude Code, Codex, and Antigravity, ranked #5 to #1. #AIAgents #ClaudeCode #CodingAgents #DeveloperTools",
+        "duration_s": 500.0,
+        "hashtags": [
+          "5",
+          "1",
+          "AIAgents",
+          "ClaudeCode",
+          "CodingAgents",
+          "DeveloperTools"
+        ],
+        "music": {
+          "author": "hongmingwang.tech",
+          "id": "7723640608690080518",
+          "original": false,
+          "title": "原声"
+        },
+        "post_id": "7723640206200491284",
+        "stats": {
+          "comments": 1,
+          "likes": 20,
+          "plays": 384,
+          "saves": 3,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@hongmingwang.tech/video/7723640206200491284"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/8e0ae34a3982139e450c6cdf2de72bab~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=9e36ee15&x-expires=1798646400&x-signature=O1oPrhGcNWXEPwrNk%2FAeoBcVJEM%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 31200,
+          "id": "7452274950037242898",
+          "name": "Angel | Tech + AI",
+          "sec_uid": "MS4wLjABAAAAlW12CjYcl-3scW35GiKWXEKlhkW3lzl63gSxFWisT-llKo2vkyC1BZMeAwRca5Vv",
+          "username": "creativelyange",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/ok6B3IqfxusAeZb3GiIdFLxRGQHGMAGUkEecev~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=M9%2BxaoS45hI2IwD5vgaapBqx7sc%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T03:50:15Z",
+        "description": "xqc is insane #techtok #ai #vibecoding #aiagents",
+        "duration_s": 60.0,
+        "hashtags": [
+          "techtok",
+          "ai",
+          "vibecoding",
+          "aiagents"
+        ],
+        "music": {
+          "author": "Clayton",
+          "id": "7708433699158706975",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7724197177928518943",
+        "stats": {
+          "comments": 33,
+          "likes": 558,
+          "plays": 13100,
+          "saves": 99,
+          "shares": 41
+        },
+        "url": "https://www.tiktok.com/@creativelyange/video/7724197177928518943"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/40dfdb1fd20e5ccff107262d9865b939~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=2132edb5&x-expires=1798646400&x-signature=LifRO3X92Ygics6hVK9EyW1YM2I%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 8086,
+          "id": "7704612560221504534",
+          "name": "saraev.clips",
+          "sec_uid": "MS4wLjABAAAA7-B_HCZH_OlLRMCAgEerKEycNnv1i_Xpn9RxrzB3MQax2LdW8FgHdVwVLP2olmLg",
+          "username": "saraev.clips",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-no1a-p-0037-no/oQ08LqeGIIEzjHWI2oeKAGeqaFJAyICALAAdQA~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=EEoesCukpe9R%2BWfkP%2F5TEPxheKE%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-11-30T10:30:39Z",
+        "description": "This free, open-source GitHub repo gives your AI agent a library of 261 skills, plus 64 agents and 84 commands. It is called ECC (affaan-m/ECC on GitHub). It has 312,000 stars, about twice as many as Claude Code itself, and it won the Anthropic hackathon. The skills are not just for coding: they cover SEO, marketing and even video editing. Memory, instincts, hooks and security are all built in. It works with Claude Code, Codex, OpenCode, Hermes, Antigravity and more. Follow for more AI news like this. #claudecode #aiagents #opensource #github #ai",
+        "duration_s": 28.0,
+        "hashtags": [
+          "claudecode",
+          "aiagents",
+          "opensource",
+          "github",
+          "ai"
+        ],
+        "music": {
+          "author": "saraev.clips",
+          "id": "7713910054507809558",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7713909978645564674",
+        "stats": {
+          "comments": 21,
+          "likes": 2491,
+          "plays": 40200,
+          "saves": 3157,
+          "shares": 798
+        },
+        "url": "https://www.tiktok.com/@saraev.clips/video/7713909978645564674"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/4e0622733ab7d182ba351015a7e42aa3~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=242fed78&x-expires=1798646400&x-signature=pwGwec%2BrW3xx4pK8jHr7cBwUnOE%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 10600,
+          "id": "7546097771415553042",
+          "name": "Farhan Rakhangi | AI Agents",
+          "sec_uid": "MS4wLjABAAAAmkV2_Z5LPvijbGmPaPGIfvm6itK58DFpY3Z2yht5lORZ6A95_kH7Md6bcTwMAEWF",
+          "username": "farhannrakhangi.ai",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-p-4863-sg/oAyVl8XI7e2cHQ2QTLLsleQGAkgkJM8vefKfZb~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=kmpfAQ8mE1VWxsy5P5EVYKZsBaI%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-11-28T16:01:50Z",
+        "description": "Your coding agent can now use your phone. This AI Phone Agent lets Claude Code and Codex read the screen, tap through apps and finish everyday tasks on Android. Whether you've got the hardware or not, the agent operates it. Follow for agentic AI that does real work. #ClaudeCode #AIAgents #AgenticAI #AIAutomation #Android",
+        "duration_s": 33.0,
+        "hashtags": [
+          "ClaudeCode",
+          "AIAgents",
+          "AgenticAI",
+          "AIAutomation",
+          "Android"
+        ],
+        "music": {
+          "author": "Farhan Rakhangi | AI Agents",
+          "id": "7713253291065985810",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7713253248597003540",
+        "stats": {
+          "comments": 229,
+          "likes": 813,
+          "plays": 16700,
+          "saves": 539,
+          "shares": 95
+        },
+        "url": "https://www.tiktok.com/@farhannrakhangi.ai/video/7713253248597003540"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-alisg-avt-0068/f0620f0898b78a373da30a687cbdf944~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=e2cbf071&x-expires=1798646400&x-signature=IhVwC%2FAghXiNDFOzqytSMKwZP%2BI%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 20400,
+          "id": "137114645819146240",
+          "name": "Ai for everyone",
+          "sec_uid": "MS4wLjABAAAAejuxnJ9wkloPaIcOl3gwCZrZss0U3sRyYnGhj5o5ZenGrY1jadTStEb_HEmF4Xqi",
+          "username": "pixellmusic",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-alisg-p-0037/owyRwmBAAI1AiAdBDOfBKBXmKxl9QSBVAiAPrE~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=EJIZrfBREqIdWlUoUWFP%2BMuWDyU%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T11:40:00Z",
+        "description": "AI Information part 38 🤖 Google's Antigravity coding agents now live on your phone — would you let AI keep coding while you're away? Follow Ai for everyone for daily AI updates, Walmart gadgets & random info 👇 #AI #GoogleAI #CodingAI",
+        "duration_s": 29.0,
+        "hashtags": [
+          "AI",
+          "GoogleAI",
+          "CodingAI"
+        ],
+        "music": {
+          "author": "Ai for everyone",
+          "id": "7724307686635965190",
+          "original": false,
+          "title": "original sound - Ai for everyone"
+        },
+        "post_id": "7724307575667248405",
+        "stats": {
+          "comments": 0,
+          "likes": 0,
+          "plays": 104,
+          "saves": 0,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@pixellmusic/video/7724307575667248405"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-avt-0068/fea72e5f5cd5ec90582fc40022391ebc~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=fdb1f1dc&x-expires=1798646400&x-signature=GrGL%2BLcOVyiBrgQqgfdT7u5Vy7g%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 3,
+          "id": "7715851848787395606",
+          "name": "NEURAL XO",
+          "sec_uid": "MS4wLjABAAAA3sNaFPM7OVenuBLMxxFG_LoDZLjPLiimWcuL7qcS99jwTQ4fAg03lR8KN5Z5DX3e",
+          "username": "neural.xo",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast2a-p-0037-euttp/octjpAfImMQC0eRJEKQ6IWFEqxjqRrk1DiDnBX~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=mVx6qFQfEfcwR6i7iFtONE0HjYo%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T15:08:12Z",
+        "description": "xQc built an office for his AI agents, complete with cubicles, staff meetings and portals into the games they're developing. 😭 Imagine checking your AI team's progress and then literally walking into the game they're building. Vibe coding is getting ridiculous. Would you use something like this? 🎥 Footage: xQc #xQc #AIAgents #VibeCoding #GameDevelopment #NeuralXO",
+        "duration_s": 22.0,
+        "hashtags": [
+          "xQc",
+          "AIAgents",
+          "VibeCoding",
+          "GameDevelopment",
+          "NeuralXO"
+        ],
+        "music": {
+          "author": "NEURAL XO",
+          "id": "7724371958858599201",
+          "original": false,
+          "title": "original sound"
+        },
+        "post_id": "7724371912339557665",
+        "stats": {
+          "comments": 0,
+          "likes": 4,
+          "plays": 176,
+          "saves": 0,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@neural.xo/video/7724371912339557665"
+      },
+      {
+        "author": {
+          "avatar": "https://p16-common-sign.tiktokcdn-us.com/tos-useast5-avt-0068-tx/24250622b2def0ca41a3835c2b76765d~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=9d4a8611&x-expires=1798646400&x-signature=wnRgMVKERNgAOue3FiEvwkckO64%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 609,
+          "id": "6764785264528262149",
+          "name": "Scott Tolinski",
+          "sec_uid": "MS4wLjABAAAAygAwKV8ib6-Wh-1rRcuT3bJoR2sZtfcIuXD7h8oVutsn2GnzmNe72SQIHii7Cna1",
+          "username": "stolinski",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p19-common-sign.tiktokcdn-us.com/tos-useast5-p-0068-tx/okJBGApAiAbAISiw1uvA6Fgfoq8KBVBlsEBdwY~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=bnOptZh%2BWnU%2FoJY3GVBr4obNs4g%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-27T19:00:00Z",
+        "description": "Get shorter AI replies without losing the details. I keep this line in my AGENTS.md: Respond in ISO 24495-1:2023 plain language It's a real international standard, and the models already know it. All 5 prompts are in the full video on my YouTube, Scott Tolinski. #webdev #coding #programming #aicoding",
+        "duration_s": 47.0,
+        "hashtags": [
+          "webdev",
+          "coding",
+          "programming",
+          "aicoding"
+        ],
+        "music": {
+          "author": "Scott Tolinski",
+          "id": "7722571111162628877",
+          "original": false,
+          "title": "original sound - Scott Tolinski"
+        },
+        "post_id": "7722571004609924366",
+        "stats": {
+          "comments": 16,
+          "likes": 2728,
+          "plays": 51000,
+          "saves": 3119,
+          "shares": 576
+        },
+        "url": "https://www.tiktok.com/@stolinski/video/7722571004609924366"
+      },
+      {
+        "author": {
+          "avatar": "https://p19-common-sign.tiktokcdn-us.com/tos-useast8-avt-0068-tx2/8fc23d147d40f23aa8de91fa3dbd13de~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=9640&refresh_token=96f4318b&x-expires=1798646400&x-signature=%2FWeCtdz3LFhkiOAhEUNMx7CG5iY%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=useast5",
+          "followers": 0,
+          "id": "7708594538345022478",
+          "name": "ClipCreator",
+          "sec_uid": "MS4wLjABAAAAMDzd4isl6ykqMISZoHNnTaR_fn8hfzwoifzjhU81He9d-V-yLhqSc7-74tv3ZvdB",
+          "username": "clipcreatortv",
+          "verified": false
+        },
+        "corrected_query": null,
+        "cover": "https://p16-common-sign.tiktokcdn-us.com/tos-useast8-p-0068-tx2/oMfiAFGCEQBIASMhnkf6iAWAVAMbrDVIEAOpCM~tplv-tiktokx-origin.image?dr=9636&x-expires=1798646400&x-signature=JPindJwr4zy5RD2MnXkv4M671pg%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=0d52deaf&idc=useast5",
+        "created_at": "2026-12-28T15:23:27Z",
+        "description": "xQc built an entire virtual office for his AI agents, and now he's taking his role as their boss WAY too seriously 💀 Imagine working for xQc. Credit: xQc #xQc #AIAgents #VibeCoding #LivestreamFail #ClipCreator",
+        "duration_s": 63.0,
+        "hashtags": [
+          "xQc",
+          "AIAgents",
+          "VibeCoding",
+          "LivestreamFail",
+          "ClipCreator"
+        ],
+        "music": {
+          "author": "ClipCreator",
+          "id": "7724375853828393759",
+          "original": false,
+          "title": "original sound - ClipCreator"
+        },
+        "post_id": "7724375794700635423",
+        "stats": {
+          "comments": 1,
+          "likes": 0,
+          "plays": 133,
+          "saves": 0,
+          "shares": 0
+        },
+        "url": "https://www.tiktok.com/@clipcreatortv/video/7724375794700635423"
+      }
+    ],
+    "took_ms": 1382,
+    "tool": "tiktok-search",
+    "usage": {
+      "credits": 0.5
+    }
+  },
+  "_treg": {
+    "served_by": "crawl4ai.tiktok.search.videos",
+    "provider": "crawl4ai",
+    "tier": "platform",
+    "paging": "crawl4ai.tiktok.search.videos does not page. For more rows than one answer, ask a provider that does with X-Treg-Route-Prefer: tikhub,anyapi,scrapecreators,justoneapi and follow output.next_cursor.",
+    "outcome": "hit",
+    "tried": [
+      {
+        "endpoint_id": "crawl4ai.tiktok.search.videos",
+        "provider": "crawl4ai",
+        "outcome": "hit",
+        "status": 200,
+        "charged_micro": 500
+      }
+    ],
+    "charged_micro": 500
+  }
+}
