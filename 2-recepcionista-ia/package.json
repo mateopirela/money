@@ -1,0 +1,17 @@
+{
+  "name": "recepcionista-ia",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/servidor.js",
+    "migrar": "node src/nucleo/migrar.js",
+    "op": "node src/operador/cli.js",
+    "test": "node --test --test-concurrency=2 \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "pg": "^8.23.1"
+  }
+}
