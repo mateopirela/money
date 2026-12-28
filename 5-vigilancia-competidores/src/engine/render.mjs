@@ -2,7 +2,7 @@
 // Todo texto se escapa aquí, venga de donde venga, y solo salen enlaces https.
 import { esc, safeUrl } from '../core/util.mjs';
 
-const C = { ink: '#16211d', soft: '#56645e', line: '#dfe5e1', bg: '#f3f5f3', card: '#ffffff', brand: '#0f5c46', tint: '#e8f1ed', high: '#a8321c', mid: '#8a5a00', low: '#56645e' };
+const C = { ink: '#3a0d19', soft: '#6d4a50', line: '#ecdcd2', bg: '#fbf3e6', card: '#ffffff', brand: '#b42c10', tint: '#ffefc4', high: '#b42c10', mid: '#8a5a00', low: '#6d4a50' };
 const FONT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 const LEVEL = { 3: ['Act on this', C.high], 2: ['Worth knowing', C.mid], 1: ['Minor', C.low] };
 const EMAIL_CHANGES = 4;
@@ -125,7 +125,7 @@ ${body}
 
 // ---------- página ----------
 const CSS = `
-.rp-root{color:${C.ink};font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:920px;margin:0 auto;overflow-wrap:anywhere}
+.rp-root{color:${C.ink};font:16px/1.55 Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:920px;margin:0 auto;overflow-wrap:anywhere}
 .rp-root *{box-sizing:border-box}.rp-root a{color:${C.brand}}.rp-root a:focus-visible,.rp-root summary:focus-visible{outline:2px solid ${C.brand};outline-offset:2px}
 .rp-week{color:${C.soft};font-size:14px;margin:0 0 8px}.rp-h1{font-size:clamp(25px,4.4vw,38px);line-height:1.2;margin:0 0 12px;text-wrap:balance}.rp-intro{color:${C.soft};font-size:18px;margin:0 0 28px;max-width:62ch}
 .rp-do{background:${C.tint};border-radius:10px;padding:24px 26px;margin:0 0 32px}.rp-h2{font-size:21px;line-height:1.3;margin:0 0 4px}.rp-do ol{margin:0;padding:0 0 0 24px}.rp-do li{padding:12px 0 0 6px}.rp-do li::marker{font-weight:700;color:${C.brand}}.rp-do p{margin:2px 0 0;max-width:66ch}

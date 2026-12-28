@@ -16,7 +16,10 @@ import { SAMPLE_REPORT } from './sample.mjs';
 // La herramienta gratuita comparte con los clientes el gasto diario de treg: 60 consultas son unos $0.18.
 export const LIMITS = { freePerVisitor: 5, freeGlobal: 60, signupPerVisitor: 8, signupGlobal: 200, linkPerVisitor: 5, linkGlobal: 200, rivalEdits: 10, codeTries: 10 };
 const FREE_WAIT_MS = 90_000;
-const STATIC = { '/style.css': 'text/css', '/site.js': 'text/javascript', '/favicon.svg': 'image/svg+xml' };
+const STATIC = {
+  '/style.css': 'text/css; charset=utf-8', '/site.js': 'text/javascript; charset=utf-8', '/scene.js': 'text/javascript; charset=utf-8', '/favicon.svg': 'image/svg+xml; charset=utf-8',
+  '/font.woff2': 'font/woff2', '/street.webp': 'image/webp', '/streetm.webp': 'image/webp',
+};
 const PRIVATE = /^\/(confirm|manage|r|unsubscribe|checkout|billing|signup|api)(\/|$)/;
 
 const ROUTES = {
@@ -108,7 +111,8 @@ async function home(r) {
   return page(r, {
     title: `Competitor Price Monitoring for Shopify Brands | ${r.brand}`, canonical: '/',
     description: 'One email every Monday with what changed at up to five Shopify competitors: prices, new products, ads and complaints, plus what to do about it. Free trial, no card.',
-    jsonLd: pages.faqJsonLd(r.brand, ctx.config.baseUrl), body: pages.landing({ sampleHtml, form, monday }),
+    jsonLd: pages.faqJsonLd(r.brand, ctx.config.baseUrl), home: true,
+    body: pages.landing({ sampleHtml, form, monday, rival: rivals[0] || '', from: { ...source(r.q), code: r.q('code').slice(0, 60) } }),
   });
 }
 
@@ -506,5 +510,5 @@ function llms(r) {
 const cache = new Map();
 async function asset(path) {
   if (!cache.has(path)) cache.set(path, await readFile(new URL(`../../public${path}`, import.meta.url)));
-  return new Response(cache.get(path), { headers: { 'Content-Type': `${STATIC[path]}; charset=utf-8`, 'Cache-Control': 'public, max-age=3600' } });
+  return new Response(cache.get(path), { headers: { 'Content-Type': STATIC[path], 'Cache-Control': 'public, max-age=3600' } });
 }

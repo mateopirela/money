@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, PLANS } from '../core/config.mjs';
@@ -11,16 +12,19 @@ import { esc, money, storeLabel, plural } from './html.mjs';
 
 export const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), 'public');
 const exampleImages = () => { try { return readdirSync(join(PUBLIC, 'examples')).filter((f) => /^[\w-]+\.(png|jpe?g|webp)$/.test(f)).sort().slice(0, 8); } catch { return []; } };
+/** La dirección cambia con el archivo: los navegadores guardan un día lo de /assets. */
+const asset = (f) => `/assets/${f}?v=${createHash('sha256').update(readFileSync(join(PUBLIC, f))).digest('hex').slice(0, 10)}`;
+const CSS_URL = asset('site.css'); const SCENE_URL = asset('scene.js');
 const { pack10, monthly20 } = PLANS;
 
-export function layout({ title, description = '', body, path = null, refresh = 0 }) {
+export function layout({ title, description = '', body, path = null, refresh = 0, scene = false }) {
   const url = path && config().publicUrl + path;
   return `<!doctype html>
 <html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}
 ${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">` : '<meta name="robots" content="noindex">'}
-${refresh ? `<meta http-equiv="refresh" content="${refresh}">` : ''}<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/app.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a>
+${refresh ? `<meta http-equiv="refresh" content="${refresh}">` : ''}<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${CSS_URL}"><script src="/assets/app.js" defer></script>${scene ? `<script src="${SCENE_URL}" defer></script>` : ''}</head>
+<body${scene ? ' class="home"' : ''}><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="/">${esc(siteName())}</a><nav aria-label="Main"><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/free">Free ads</a></nav></div></header>
 <main id="main">${body}</main>
 <footer><div class="wrap"><span class="who">${esc([config().business.name || siteName(), config().business.postalAddress].filter(Boolean).join(', '))}</span><a href="/ideas">Ad data by niche</a><a href="/partners">Partners</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a>${contactEmail() ? `<a href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a>` : ''}</div></footer></body></html>`;
@@ -37,45 +41,59 @@ export function messagePage(title, text, { cta, refresh } = {}) {
 const storeField = (v = {}) => `<div class="row"><label for="store">Shopify store URL</label><input id="store" name="store" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourstore.com" required maxlength="300" value="${esc(v.store)}"></div>`;
 const emailField = (v = {}) => `<div class="row"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(v.email)}"></div>`;
 
+const FICTION = 'NorthPaw is a fictional store. Its reviews are made up for this demo.';
+const ALT = ['Will a picky eater go for it? A review quote beside the bag', 'What if it doesn’t work? The refund policy beside the bag', 'A review quote about the ingredient list', '4.6 out of 5 from 1,284 reviews', '$34, was $40, save $6', '60 soft chews per bag, with three facts from the store', 'A review quote: one chew with breakfast and that is it', 'No corn, wheat, soy or artificial colors'];
+
+/** El viaje por el plató: el texto vive en la página y la escena (escenas/anuncios.js) lo acompaña. */
+function journey({ ref, samples }) {
+  const ask = samples.on
+    ? `<form class="ask" method="post" action="/free">${storeField()}${emailField()}${honeypot}${hidden('ref', ref)}<button class="btn" type="submit" data-busy="Sending">Get 2 free ads</button><p class="fine">No card. We email you a link to confirm, then make the ads.</p></form>`
+    : '<p class="ask-off"><a class="btn" href="#pricing">See pricing</a></p>';
+  return `<section class="viaje" data-viaje>
+<div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="/assets/studiom.webp"><img src="/assets/studio.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
+<div class="rotulos"><p class="tag" data-rotulo="fuente"><b>Buyer’s words</b>Verified review, 5 stars</p><p class="tag" data-rotulo="foto"><b>Real product photo</b>From the product page</p><p class="tag no" data-rotulo="sin"><b>Thrown out</b>No source for “#1”</p></div></div>
+<div class="cap primero" data-capitulo><h1>Your reviews, made into ads</h1><div class="pie-portada"><p class="lede">Give us your Shopify URL. We send finished image ads with the source beside every claim.</p>${ask}</div></div>
+<div class="cap" data-capitulo id="how"><div class="txt"><h2>We read what buyers say</h2><p>Your published reviews, your product page and your policies. We look for what makes people hesitate, and for the buyers who already answered it.</p><p class="fine">${FICTION}</p></div></div>
+<div class="cap der" data-capitulo><div class="txt"><h2>Their words, your photo</h2><p>A buyer’s sentence answers the doubt, next to your real product photo. We do not redraw your product, and we do not use AI‑generated people.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>No source, no ad</h2><p>Each line must match a review or your own site. An ad that fails that check is thrown out, not softened.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>Ready to upload</h2><p>Finished PNG files for Meta, each with its primary text and headline.</p><p class="cta">${samples.on ? '<a class="btn" href="/free">Get 2 free ads</a>' : '<a class="btn" href="#pricing">See pricing</a>'}</p></div></div>
+</section>`;
+}
+
+const SOURCES = [['60 soft chews per bag', 'Product page', '60 soft chews per bag.'], ['Free shipping on US orders over $50', 'Shipping policy', 'Free shipping on US orders over $50.'],
+  ['No corn, wheat, soy or artificial colors', 'Product page', 'No corn, wheat, soy or artificial colors.'], ['Made in the USA in a cGMP certified facility', 'Product page', 'Made in the USA in a cGMP certified facility.']];
+
 export function landing({ ref = '' } = {}) {
   const sw = switches(); const ex = exampleImages(); const { samples, payments } = sw;
-  const ask = samples.on
-    ? `<form class="ask" method="post" action="/free">${storeField()}${emailField()}${honeypot}${hidden('ref', ref)}<button class="btn" type="submit" data-busy="Sending">Get 2 free ads</button><p class="small soft fine">No card. We email you a link to confirm, then make the ads.</p></form>`
-    : `<p><a class="btn" href="#pricing">See pricing</a></p>`;
   const buy = (plan, label) => `<a class="btn${plan === 'pack10' ? '' : ' alt'}" href="/order?plan=${plan}${ref ? `&amp;ref=${encodeURIComponent(ref)}` : ''}">${payments.on ? label : 'Opens soon'}</a>`;
-  const body = `
-<section class="hero"><div class="wrap"><div>
-<h1>Static ads where every claim has a source</h1>
-<p class="lede">Give us your Shopify URL. We read your real reviews, your product page and the Meta ads your competitors are running, then send finished image ads with the evidence next to each line.</p>
-${ask}</div>
-<figure class="exhibit"><div class="mockad"><p class="q">Picky beagle? “<mark>She takes these like a treat</mark>”<sup>1</sup></p><p class="foot"><span><mark>60 soft chews per bag</mark><sup>2</sup></span><span>NorthPaw</span></p></div>
-<div class="slip"><span class="n">1</span><div><p>“My picky beagle spits out everything. <mark>She takes these like a treat</mark>, no cheese needed.”</p><p class="from">Verified review, 5 stars</p></div></div>
-<div class="slip"><span class="n">2</span><div><p>“Made with green-lipped mussel, glucosamine and turmeric in a real chicken base. <mark>60 soft chews per bag</mark>.”</p><p class="from">Product page</p></div></div>
-<figcaption>Example for a fictional store. The store and its reviews are made up for this demo.</figcaption></figure>
-</div></section>
-${ex.length ? `<section class="white"><div class="wrap"><h2>What the files look like</h2><div class="gallery">${ex.map((f, i) => `<figure><img src="/examples/${f}" alt="Static ad example ${i + 1} for a fictional pet supplement store" loading="lazy"><figcaption>Example for a fictional store</figcaption></figure>`).join('')}</div></div></section>` : ''}
-<section id="how"${ex.length ? '' : ' class="white"'}><div class="wrap"><h2>From store URL to finished ads</h2><ol class="steps">
-<li><h3>We read what buyers say</h3><p>Your published reviews, your product page and your policies. We look for what makes people hesitate, and for the buyers who already answered it.</p></li>
-<li><h3>We check your market</h3><p>Which angles competitors keep paying to run on Meta, and for how long. We use the pattern, never their words or images.</p></li>
-<li><h3>We write, draw and verify</h3><p>Each line must match a review or your own site. An ad that fails that check is thrown out, not softened.</p></li></ol></div></section>
-<section class="${ex.length ? 'white' : ''}"><div class="wrap kit"><div class="frames" aria-hidden="true"><div><span class="f11">1:1</span>Feed</div><div><span class="f45">4:5</span>Feed, tall</div><div><span class="f916">9:16</span>Stories, Reels</div></div>
-<div><h2>What you receive</h2><ul class="ticks">
+  const free = (cls = '') => `<a class="btn${cls}" href="/free">${samples.on ? 'Get 2 free ads' : 'Opens soon'}</a>`;
+  const body = `${journey({ ref, samples })}
+<section class="fuentes"><div class="wrap"><figure><img src="/examples/06.webp" width="720" height="900" alt="Example ad for a fictional store: 60 soft chews per bag, free shipping on US orders over $50, no corn, wheat, soy or artificial colors, made in the USA in a cGMP certified facility" loading="lazy"><figcaption>Example for a fictional store</figcaption></figure>
+<div><h2>Every line has a source</h2><p class="lede">Each ad arrives with an evidence table: what it says, and the exact sentence it came from.</p>
+<ul>${SOURCES.map(([claim, where, quote]) => `<li><mark>${claim}</mark><p>“${quote}” <span>${where}</span></p></li>`).join('')}</ul></div></div></section>
+${ex.length ? `<section class="muestra"><div class="wrap"><h2>One product, ${ex.length} different ads</h2><p class="lede">Each one starts from a different review or fact.</p></div>
+<div class="tira" role="region" aria-label="Example ads" tabindex="0">${ex.map((f, i) => `<img src="/examples/${f}" width="720" height="900" alt="Example ad: ${esc(ALT[i] || `number ${i + 1}`)}" loading="lazy">`).join('')}</div>
+<div class="wrap"><p class="fine">${FICTION}</p></div></section>` : ''}
+<section class="mercado"><div class="wrap"><h2>We use the pattern, never their words</h2><p>We check which angles your competitors keep paying to run on Meta, and for how long. We never use their words or images.</p></div></section>
+<section class="kit"><div class="wrap"><div><h2>What you receive</h2><ul class="ticks">
 <li><strong>PNG files sized for Meta placements</strong>Download them one by one or as a ZIP.</li>
 <li><strong>Primary text and headline for each ad</strong>Ready to paste into Ads Manager.</li>
 <li><strong>An evidence table</strong>Every claim beside the exact sentence it came from, with a link.</li>
-<li><strong>Your real product photo</strong>We do not redraw your product, and we do not use AI-generated people.</li></ul></div></div></section>
-<section id="pricing"><div class="wrap"><h2>Pricing</h2><div class="plans">
-<div class="plan"><h3>Free set</h3><p class="price nums">$0</p><ul><li>2 ads for one product</li><li>Copy and evidence table</li><li>One set per store</li></ul>${samples.on ? '<a class="btn alt" href="/free">Get 2 free ads</a>' : '<a class="btn alt" href="/free">Opens soon</a>'}</div>
-<div class="plan"><h3>10 ads</h3><p class="price nums">$${pack10.usd} <span>once</span></p><ul><li>10 different ads, for the product you choose or your best sellers</li><li>Copy and evidence table</li><li>One free revision within ${REVISION_DAYS} days</li></ul>${buy('pack10', 'Order 10 ads')}</div>
-<div class="plan"><h3>20 ads every month</h3><p class="price nums">$${monthly20.usd} <span>per month</span></p><ul><li>20 new ads each month</li><li>One free revision per month</li><li>Cancel yourself, any time, from your order page</li></ul>${buy('monthly20', 'Start monthly')}</div></div></div></section>
-<section class="white"><div class="wrap narrow"><h2>Before you order</h2>
+<li><strong>Your real product photo</strong>We do not redraw your product, and we do not use AI-generated people.</li></ul></div>
+<div class="frames" aria-hidden="true"><div><span class="f11">1:1</span>Feed</div><div><span class="f45">4:5</span>Feed, tall</div><div><span class="f916">9:16</span>Stories, Reels</div></div></div></section>
+<section class="precios" id="pricing"><div class="wrap"><h2>Pricing</h2>
+<div class="plan"><p class="price nums">$0</p><div><h3>Free set</h3><p>2 ads for one product, with copy and evidence table. One set per store.</p></div>${free(' alt')}</div>
+<div class="plan mejor"><p class="price nums">$${pack10.usd} <span>once</span></p><div><h3>10 ads</h3><p>10 different ads, for the product you choose or your best sellers, with copy and evidence table. One free revision within ${REVISION_DAYS} days.</p></div>${buy('pack10', 'Order 10 ads')}</div>
+<div class="plan"><p class="price nums">$${monthly20.usd} <span>per month</span></p><div><h3>20 ads every month</h3><p>20 new ads each month, with one free revision per month. Cancel yourself, any time, from your order page.</p></div>${buy('monthly20', 'Start monthly')}</div></div></section>
+<section class="dudas"><div class="wrap"><h2>Before you order</h2><div>
 <details><summary>Who else uses this?</summary><p>We are new, so we have no customer results to show you. That is why the first two ads are free: judge the work on your own product.</p></details>
 <details><summary>What if you cannot make all the ads I paid for?</summary><p>Sometimes a store does not have enough evidence for ten strong ads. We send the ones that pass and refund the rest automatically: on the $${pack10.usd} plan, $${(pack10.usd / 10).toFixed(2)} per missing ad.</p></details>
 <details><summary>What if my store has few reviews?</summary><p>We need at least five usable ones. If we cannot read them on your site, we ask you for an export from your review app. If you would rather not send it, we make the ads we can support and refund the rest. If we cannot make any, a paid order is refunded in full.</p></details>
 <details><summary>Do you need access to my store or ad account?</summary><p>No. We only read public pages. You upload the ads yourself.</p></details>
 <details><summary>Will these ads be profitable?</summary><p>We cannot promise that, and nobody honestly can before you test. We can promise that each claim is one your buyers or your own site already made.</p></details>
-<details><summary>Is a person making these?</summary><p>No. Software does the research, the writing, the layout and the checks. You review the result before you run it.</p></details></div></section>`;
-  return layout({ title: `${siteName()}: static ads for Shopify stores, every claim sourced`, description: 'Finished static image ads for Shopify stores, written from your real reviews, with the source beside every claim. 2 free, 10 for $149, 20 a month for $399.', body, path: '/' });
+<details><summary>Is a person making these?</summary><p>No. Software does the research, the writing, the layout and the checks. You review the result before you run it.</p></details></div></div></section>
+<section class="final"><div class="wrap"><h2>${samples.on ? 'See two on your own product' : 'The first two will be free'}</h2><p>${samples.on ? 'Free, no card. One set per store.' : 'We are not taking free requests yet. One set per store when we do.'}</p>${samples.on ? free() : '<a class="btn" href="#pricing">See pricing</a>'}</div></section>`;
+  return layout({ title: `${siteName()}: static ads for Shopify stores, every claim sourced`, description: 'Finished static image ads for Shopify stores, written from your real reviews, with the source beside every claim. 2 free, 10 for $149, 20 a month for $399.', body, path: '/', scene: true });
 }
 
 export function freePage({ error, v = {}, ref = '' } = {}) {

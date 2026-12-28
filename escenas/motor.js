@@ -16,7 +16,7 @@ function montar(raiz, crear) {
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
   r.toneMapping = T.NeutralToneMapping;
   const escena = new T.Scene(), camara = new T.PerspectiveCamera(30, 1, 0.5, 260);
-  const mundo = crear({ T, r, escena, camara, rotulos: Object.fromEntries(Object.entries(rotulos).map(([k, x]) => [k, x.el])) });
+  const mundo = crear({ T, r, raiz, escena, camara, rotulos: Object.fromEntries(Object.entries(rotulos).map(([k, x]) => [k, x.el])) });
   const claves = mundo.claves.map((k) => ({ ...k, p: new T.Vector3(...k.p), a: new T.Vector3(...k.a) }));
   r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
 
@@ -50,7 +50,7 @@ function montar(raiz, crear) {
     camara.setViewOffset(W, H, -dx * W, dy * H, W, H);
     camara.updateProjectionMatrix(); camara.updateMatrixWorld();
     if (estrecho) raiz.style.setProperty('--velo', (1 - tramo(s, 0, 0.5)).toFixed(3));
-    mundo.paso(s, quieto.matches ? 0 : t, dt, estrecho);
+    mundo.paso(s, quieto.matches ? 0 : t, dt, estrecho, camara);
     for (const [k, x] of Object.entries(rotulos)) {
       const an = mundo.anclas[k]; if (!an) continue;
       const v = Math.max(0, Math.min(1, an.v ?? 0));
@@ -77,6 +77,6 @@ function montar(raiz, crear) {
   new IntersectionObserver(([x]) => { const era = visible; visible = x.isIntersecting; if (visible && !era) { antes = performance.now(); requestAnimationFrame(bucle); } }).observe(raiz);
   medir(); s = destino; dibujar(0, 0.016); raiz.classList.add('vivo');
   // Para sacar la imagen fija y las capturas de revisión.
-  raiz.__ir = (x) => { visible = false; s = x; dibujar(3, 5); for (let i = 0; i < 40; i++) mundo.paso(s, 3, 0.1, estrecho); dibujar(3, 0.1); };
+  raiz.__ir = (x) => { visible = false; s = x; dibujar(3, 5); for (let i = 0; i < 40; i++) mundo.paso(s, 3, 0.1, estrecho, camara); dibujar(3, 0.1); };
   requestAnimationFrame(bucle);
 }

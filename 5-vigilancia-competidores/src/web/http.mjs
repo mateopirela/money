@@ -77,7 +77,7 @@ export const styleHashes = (body) => [...String(body || '').matchAll(/<style>([\
   .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
 
 const csp = (styles) => [
-  "default-src 'none'", ["style-src 'self'", ...new Set(styles)].join(' '), "script-src 'self'", "img-src 'self' data:", "connect-src 'self'",
+  "default-src 'none'", ["style-src 'self'", ...new Set(styles)].join(' '), "script-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'",
   // Chrome aplica form-action también a la redirección que sigue al envío.
   "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
   "base-uri 'none'", "frame-ancestors 'none'",

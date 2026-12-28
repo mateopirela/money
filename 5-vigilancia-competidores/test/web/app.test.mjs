@@ -306,7 +306,7 @@ test('robots, mapa, llms, salud, legales, 404, HEAD y método incorrecto', async
   const ctx = await makeCtx();
   assert.match(await (await get(ctx, '/robots.txt')).text(), /Sitemap: https:\/\/app\.test\/sitemap\.xml/);
   assert.match(await (await get(ctx, '/sitemap.xml')).text(), /<loc>https:\/\/app\.test\/reports\/pet\/2026-12-28<\/loc><lastmod>2026-12-28/);
-  for (const p of ['/llms.txt', '/health', '/privacy', '/terms', '/style.css', '/site.js', '/favicon.svg']) assert.equal((await get(ctx, p)).status, 200, p);
+  for (const p of ['/llms.txt', '/health', '/privacy', '/terms', '/style.css', '/site.js', '/scene.js', '/font.woff2', '/street.webp', '/streetm.webp', '/favicon.svg']) assert.equal((await get(ctx, p)).status, 200, p);
   assert.equal((await get(ctx, '/nada')).status, 404);
   assert.equal((await get(ctx, '/api/nada')).status, 404);
   assert.equal((await get(ctx, '/style.css/../../src/core/config.mjs')).status, 404);

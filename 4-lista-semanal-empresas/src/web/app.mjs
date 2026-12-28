@@ -8,13 +8,14 @@ import { stopped } from '../growth/measure.mjs';
 import { CSS } from '../growth/style.mjs';
 import * as page from '../growth/pages.mjs';
 
-const CSP = [
-  "default-src 'none'", `style-src 'sha256-${createHash('sha256').update(CSS).digest('base64')}'`, "font-src 'self'", "img-src 'self'",
+// Solo la portada lleva un script, el de su escena, servido desde aquí.
+const csp = (script) => [
+  "default-src 'none'", ...(script ? ["script-src 'self'"] : []), `style-src 'sha256-${createHash('sha256').update(CSS).digest('base64')}'`, "font-src 'self'", "img-src 'self'",
   // Stripe está porque algunos navegadores aplican form-action también a la redirección que sigue al POST.
   "form-action 'self' https://checkout.stripe.com https://billing.stripe.com", "base-uri 'none'", "frame-ancestors 'none'",
 ].join('; ');
 const HEADERS = {
-  'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'cross-origin-opener-policy': 'same-origin',
+  'content-security-policy': csp(false), 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'cross-origin-opener-policy': 'same-origin',
   'strict-transport-security': 'max-age=63072000', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 };
 // En las páginas con enlace firmado el secreto va en la dirección: ni caché, ni buscadores, ni referencia a terceros.
@@ -87,7 +88,7 @@ const GET = {
   async '/'(req, url, ctx) {
     const source = cleanSource(url.searchParams.get('utm_source'));
     const cards = await Promise.all(niches().map(async (niche) => ({ niche, companies: (await currentIssue(ctx, niche.id))?.items.length ?? null })));
-    return respond(page.homePage(ctx, { cards, source }), { open: true });
+    return respond(page.homePage(ctx, { cards, source }), { open: true, headers: { 'content-security-policy': csp(true) } });
   },
   async '/confirm'(req, url, ctx) {
     const t = url.searchParams.get('token'), r = await peekConfirm(ctx, t);

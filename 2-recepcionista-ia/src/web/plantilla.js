@@ -3,7 +3,15 @@ import { readFileSync } from 'node:fs';
 import { escapar, hash } from '../nucleo/util.js';
 import { leerConfig } from '../nucleo/config.js';
 
-export const CSS = readFileSync(new URL('./estilo.css', import.meta.url), 'utf8');
+// Fuentes, imagen fija y escena en 3D, servidas desde aquí con la versión en la dirección.
+const leer = (f) => readFileSync(new URL(f, import.meta.url));
+const TIPOS = { woff2: 'font/woff2', webp: 'image/webp', js: 'text/javascript; charset=utf-8' };
+export const archivos = Object.fromEntries(['barlow-400.woff2', 'barlow-600.woff2', 'condensed-600.woff2', 'condensed-700.woff2', 'noche.webp', 'nochem.webp', 'escena.js'].map((n) => {
+  const datos = leer(n === 'escena.js' ? './escena.js' : `./activos/${n}`);
+  return [n, { datos, tipo: TIPOS[n.split('.').pop()], version: hash(datos.toString('latin1')).slice(0, 10) }];
+}));
+export const activo = (n) => `/activos/${n}?v=${archivos[n].version}`;
+export const CSS = leer('./estilo.css').toString('utf8').replace(/url\(([\w.-]+)\)/g, (_, n) => `url(${activo(n)})`);
 const VERSION = hash(CSS).slice(0, 10);
 const e = escapar;
 
@@ -13,10 +21,10 @@ export const fecha = (d, zona = 'America/New_York', o = { month: 'long', day: 'n
 export const fechaHora = (d, zona) => fecha(d, zona, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 export const telefono = (t) => { const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(t ?? ''); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : (t ?? ''); };
 
-const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path class="hoja" d="M3 2h21l5 5v23H3z"/><path class="linea" d="M8 10h13M8 15.5h16M8 21h9"/></svg>';
+const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle class="luna" cx="16" cy="16" r="16"/><path class="auricular" d="M8 19.5a8 7 0 0 1 16 0"/><path class="auricular" d="M8 19.5v2M24 19.5v2"/></svg>';
 
 /** config y panel son opcionales: captación llama solo con los campos del contrato. */
-export function pagina({ titulo, descripcion = '', cuerpo, indexar = true, ruta = '/', config = leerConfig(), panel = false, clase = '' }) {
+export function pagina({ titulo, descripcion = '', cuerpo, indexar = true, ruta = '/', config = leerConfig(), panel = false, clase = '', guion = '' }) {
   const m = e(config.marca), url = e(config.urlPublica + ruta);
   return `<!doctype html>
 <html lang="en">
@@ -27,10 +35,12 @@ export function pagina({ titulo, descripcion = '', cuerpo, indexar = true, ruta 
 ${descripcion ? `<meta name="description" content="${e(descripcion)}">` : ''}
 ${indexar ? `<link rel="canonical" href="${url}">
 <meta property="og:title" content="${e(titulo)}"><meta property="og:description" content="${e(descripcion)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website">` : '<meta name="robots" content="noindex, nofollow">'}
-<meta name="theme-color" content="#14222e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4dc7a' d='M3 2h21l5 5v23H3z'/%3E%3Cpath stroke='%231d2f7a' stroke-width='2.5' d='M8 10h13M8 15.5h16M8 21h9'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#121738">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle fill='%23ff6a4a' cx='16' cy='16' r='16'/%3E%3Cpath fill='none' stroke='%23121738' stroke-width='4.5' stroke-linecap='round' d='M8 21.5v-2a8 7 0 0 1 16 0v2'/%3E%3C/svg%3E">
+<link rel="preload" href="${activo('condensed-700.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=${VERSION}">
-</head>
+${guion ? `<script src="${guion}" defer></script>
+` : ''}</head>
 <body class="${e(clase)}">
 <a class="saltar" href="#contenido">Skip to content</a>
 <header class="cabecera"><div class="ancho">
@@ -61,7 +71,7 @@ export function correo(ctx, parrafos, boton) {
   return {
     texto: [...parrafos, ...(boton ? [`${boton[1]}: ${boton[0]}`] : []), pie].join('\n\n'),
     html: `<div style="font:16px/1.5 Arial,sans-serif;color:#17212b;max-width:560px">${parrafos.map((p) => `<p>${e(p)}</p>`).join('')}${
-      boton ? `<p><a href="${e(boton[0])}" style="display:inline-block;background:#1d2f7a;color:#fff;padding:12px 18px;text-decoration:none;border-radius:3px">${e(boton[1])}</a></p><p style="font-size:13px;color:#52606b">${e(boton[0])}</p>` : ''
+      boton ? `<p><a href="${e(boton[0])}" style="display:inline-block;background:#ff6a4a;color:#121738;font-weight:bold;padding:12px 18px;text-decoration:none;border-radius:6px">${e(boton[1])}</a></p><p style="font-size:13px;color:#52606b">${e(boton[0])}</p>` : ''
     }<p style="font-size:13px;color:#52606b">${e(pie)}</p></div>`,
   };
 }

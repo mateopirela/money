@@ -37,6 +37,7 @@ test('todas las rutas GET responden, con CSP y sin cambiar nada', async () => {
     const r = await get(ctx, p); assert.equal(r.status, 200, p);
     assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
     assert.doesNotMatch(r.headers.get('content-security-policy'), /unsafe/);
+    assert.equal(/script-src 'self'/.test(r.headers.get('content-security-policy')), p === '/', `solo la portada lleva script: ${p}`);
   }
   assert.equal(dump(ctx.store), before); assert.deepEqual(ctx.calls, []); assert.equal(ctx.mails.length, 0);
 });

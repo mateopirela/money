@@ -48,35 +48,43 @@ const FAQ = [
   ['Do my competitors find out?', 'We don\'t contact them or tell them who is watching. We only open their public pages.'],
 ];
 
-export function landing({ sampleHtml, form, monday }) {
-  const rows = [
-    ['Tidewater Kettle', 'Price cut', 'Harbor Gooseneck Kettle', '<s>$95</s> <b class="hl">$76</b>'],
-    ['Tidewater Kettle', 'New product', 'Harbor Travel Dripper', '<b>$34</b>'],
-    ['Oddfellow Pour', 'Sold out', 'Stoneware Server, 600 ml', '<b>All sizes</b>'],
-    ['Oddfellow Pour', 'Complaint', 'Slow replies to customers', '<b>2 reviews</b>'],
-  ].map((r) => `<tr><th scope="row">${r[0]}</th><td class="kind">${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
-  return `<section class="hero"><div class="wrap">
-<h1>Competitor price monitoring, in one email every Monday</h1>
-<div class="hero-side"><p class="lede">Name up to five Shopify competitors. Each Monday you read what they changed over the week in prices, products, ads and reviews, and what to do about it.</p>
-<p class="acts"><a class="btn" href="#start">Start free trial</a> <a class="more" href="/free-check">Or check one competitor now</a></p>
-<p class="fine">Next edition goes out ${esc(monday)}. No card for the trial.</p></div>
-</div></section>
-<section class="wrap" aria-label="Example of a week's changes"><div class="table-box"><table class="bulletin"><caption><span class="tag">Sample</span> A week at two made-up coffee gear stores</caption>
-<thead><tr><th scope="col">Competitor</th><th scope="col">Change</th><th scope="col">Item</th><th scope="col" class="num">Now</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-<section class="wrap split"><h2>What we read for you</h2><dl class="reads">
-<dt>Prices and stock</dt><dd>The whole public catalog, product by product: cuts, increases, sellouts and restocks.</dd>
-<dt>New products</dt><dd>What they launched this week and the price they launched it at.</dd>
-<dt>Ads</dt><dd>New Meta and Google ads, plus the ones that have been running for months. Brands rarely keep paying for an ad that doesn't work.</dd>
-<dt>Complaints</dt><dd>Fresh low-star reviews. Their unhappy customers tell you what to promise yours.</dd>
-<dt>What to do</dt><dd>A short list of moves for the week, each tied to the change that prompted it.</dd></dl></section>
-${sampleHtml ? `<section class="sample" id="sample"><div class="wrap"><h2>See a full report</h2><p class="note"><span class="tag">Sample</span> These stores, products and numbers are invented to show the format. Your report uses your real competitors.</p><div class="paper">${sampleHtml}</div></div></section>` : '<div id="sample"></div>'}
-<section class="wrap split" id="price"><h2>One plan, one price</h2><div>
-<p class="price"><b>$${PRICE.standard}</b> a month</p>
+// La calle en 3D (escenas/rivales.js) usa los mismos datos inventados que el informe de muestra.
+const chapter = (h2, p, extra = '') => `<div class="cap" data-capitulo><div class="txt"><h2>${h2}</h2><div><p>${p}</p>${extra}</div></div></div>`;
+const street = ({ monday, start }) => `<section class="viaje" data-viaje>
+<div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="/streetm.webp"><img src="/street.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
+<div class="rotulos"><div class="bocadillo" data-rotulo="queja">“Nobody answers.”<small>1 of 2 new bad reviews</small></div></div><p class="ejemplo">Example with invented stores</p></div>
+<div class="cap primero" data-capitulo><div class="txt"><h1>What did your rivals change?</h1><div><p class="lede">Every Monday, one email with the week’s price, product, ad and review changes at up to five Shopify competitors.</p>
+${start}<p class="fine">No card for the trial. Next edition: ${esc(monday).replace(/ (\d+)$/, '&nbsp;$1')}.<br><a href="/free-check">Or check one store now</a></p></div></div></div>
+${chapter('A price drops', 'Tidewater’s best-known kettle went from $95 to $76. We compare the public catalog, product by product.')}
+${chapter('A product launches', 'A travel dripper, launched at $34. You see it the Monday after, with the price it launched at.')}
+${chapter('An ad keeps running', 'This one has been live for 99 days. Brands tend to switch off ads that lose money.')}
+${chapter('A shelf empties', 'Oddfellow’s server is sold out, and two buyers complained about slow replies. That is your opening.')}
+${chapter('Monday, you know', 'All of it in one email, with what to do about it.', '<p class="acts"><a class="btn" href="#start">Start free trial</a> <a class="more" href="#sample">Read the example</a></p>')}
+</section>`;
+
+const READS = [
+  ['Prices and stock', 'Cuts, increases, sellouts and restocks across the public catalog.', '<s>$95</s> <b class="hl">$76</b>', 'Harbor Gooseneck Kettle'],
+  ['New products', 'What they launched this week and the price they launched it at.', '<b>$34</b>', 'Harbor Travel Dripper'],
+  ['Ads', 'New Meta and Google ads, plus the ones that have been running for months.', '<b>99 days</b>', '“Boils in 3 minutes. Pours like a pro.”'],
+  ['Complaints', 'Fresh low-star reviews. Their unhappy customers tell you what to promise yours.', '<b>2 reviews</b>', 'Slow replies to customers'],
+  ['What to do', 'A short list of moves for the week, each tied to the change that prompted it.', '<b>Hold</b>', 'Don’t match a cut that may be a short sale'],
+];
+
+export function landing({ sampleHtml, form, monday, rival = '', from = {} }) {
+  // El primer paso se da en la portada: la tienda escrita llega puesta al alta.
+  const start = (id) => `<form class="empezar" method="get" action="/signup"><label class="vh" for="${id}">A competitor’s store address</label><input id="${id}" name="rival" type="text" value="${esc(rival)}" required inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="200" placeholder="theirstore.com">${hidden(from)}<button class="btn">Start free trial</button></form>`;
+  return `${street({ monday, start: start('h-rival') })}
+${sampleHtml ? `<section class="sample" id="sample"><div class="wrap"><div class="head"><h2>Read a whole report</h2><p>These stores, products and numbers are invented to show the format. Yours uses your real competitors.</p></div>
+<div class="correo"><div class="sobre"><span class="tag">Sample</span><p><b>Tidewater Kettle cut its best-known kettle by 20%</b></p><p>To: you, every Monday</p></div><div class="paper">${sampleHtml}</div></div></div></section>` : '<div id="sample"></div>'}
+<section class="reads"><div class="wrap"><h2>What we read for you</h2><ul>${READS.map(([t, d, v, x]) => `<li><h3>${t}</h3><p>${d}</p><div class="valor">${v}<span>${x}</span></div></li>`).join('')}</ul><p class="fine">Figures from the invented example above.</p></div></section>
+<section class="honest"><div class="wrap"><p class="frase">Only what anyone can open.</p><p>Store catalogs, ad libraries and public reviews. We don’t see a competitor’s sales, ad spend, traffic or margins, and we don’t estimate them. When a source fails, the report says so.</p></div></section>
+<section class="precio" id="price"><div class="wrap"><div class="etiqueta"><p>One plan</p><p class="price"><b>$${PRICE.standard}</b> a month</p></div><div>
+<h2>Two reports free, then one price</h2>
 <ul class="ticks"><li>Up to five competitors, all sources, every Monday</li><li>Past reports stay on your account page</li><li>Change competitors whenever you want</li><li>Month to month, cancel with one button</li></ul>
-<p>Have a partner code? It brings the price to $${PRICE.bundle} a month. Enter it when you sign up.</p>
-<p><strong>The trial is two reports:</strong> one on where your competitors stand today, one the following Monday on what moved. No card, and nothing starts charging by itself.</p></div></section>
-<section class="wrap split" id="faq"><h2>Straight answers</h2><div>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
-<section class="start" id="start"><div class="wrap split"><div><h2>Start with your closest competitor</h2><p>Add one now and the rest later. We start on the first report as soon as you confirm your email.</p></div>${form}</div></section>`;
+<p><strong>The trial is two reports:</strong> one on where your competitors stand today, one the following Monday on what moved. No card, and nothing starts charging by itself.</p>
+<p>Have a partner code? It brings the price to $${PRICE.bundle} a month. Enter it when you sign up.</p></div></div></section>
+<section class="faq" id="faq"><div class="wrap"><h2>Straight answers</h2><div>${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
+<section class="start" id="start"><div class="wrap split"><div><h2>Start with your closest rival</h2><p>Add one now and the rest later. We start on the first report as soon as you confirm your email.</p></div>${form}</div></section>`;
 }
 
 export const faqJsonLd = (brand, baseUrl) => ({
