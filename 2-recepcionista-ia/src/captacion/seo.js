@@ -1,6 +1,7 @@
 // Guías públicas y página para agencias. Las guías son datos; las versiones nuevas de la base pasan los mismos controles.
 import { nuevoId, escapar, emailValido, ErrorHttp } from '../nucleo/util.js';
 import { pagina } from '../web/plantilla.js'; // no desde index.js: web importa captación y el ciclo falla según quién cargue primero
+import { cabe, hashIp } from '../web/seguridad.js';
 import { diaLocal, norm } from './reglas.js';
 import { alertar, comprar, parada } from './comun.js';
 import { textoWeb } from './fuente.js';
@@ -128,6 +129,8 @@ export async function enviarSocios(ctx, req) {
   const f = req.formulario(), hecho = '<p class="entrada">Thank you. We have sent you an email. If it does not arrive, check the address and send the form again.</p>';
   if (f.url2) return paginaSocios(ctx, hecho);
   if (!f.name?.trim() || !f.agency?.trim() || !emailValido(f.email)) return paginaSocios(ctx, terminos(ctx.config) + formulario(f, 'Please fill in your name, a valid email and your agency.'), 422);
+  // Mismo cupo por IP que el formulario de la demo: que nadie lo use para escribir a terceros ni agote el correo del día.
+  if (!await cabe(ctx, `interes:${hashIp(ctx, req.ip)}`, 5, 60)) return paginaSocios(ctx, '<p class="entrada">Too many attempts. Please try again in an hour.</p>', 429);
   await registrarInteres(ctx, { nombre: f.name, email: f.email, origen: 'partners', nota: [f.agency, f.note].filter(Boolean).join('. ') });
   return paginaSocios(ctx, hecho);
 }

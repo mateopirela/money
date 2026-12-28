@@ -428,6 +428,9 @@ test('guías y socios: páginas públicas, fuentes y formulario', async () => {
   assert.match(p.correos()[0].cuerpo.text, /\/partners/);
   await p.pedir('POST', '/partners', { cuerpo: 'name=A&email=b%40agency.example.com&agency=B&url2=spam' });
   assert.equal(p.correos().length, 1);
+  const pedirSocio = (n) => p.pedir('POST', '/partners', { cuerpo: `name=A&email=v${n}%40agency.example.com&agency=B` });
+  for (let i = 0; i < 4; i++) assert.equal((await pedirSocio(i)).estado, 200);
+  assert.equal((await pedirSocio(9)).estado, 429); assert.equal(p.correos().length, 5);
   await p.cerrar();
 });
 
