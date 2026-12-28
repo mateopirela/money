@@ -53,4 +53,6 @@ Comprobado el 28-12-2026 en Docker, sin claves: se construyen las cinco imágene
 
 También: `publicar primera` sin preguntas con una dirección provisional, y `aws.sh` con un `aws` de mentira.
 
-Sin comprobar: `aws.sh` y `servidor.sh` en una cuenta real, los certificados públicos, y Stripe, Resend y treg con claves reales.
+En AWS real, el 28-12-2026: `aws.sh` creó el servidor, se instaló solo y las cinco webs abren con certificados públicos.
+
+Sin comprobar: que Chromium dibuje en el servidor real, y Stripe, Resend, Claude y treg con claves reales.
