@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-28",
+  "note": "use=list: puede llegar a un cliente. use=discover: solo para encontrar tableros. use=never: no se usa. 'unknown' = la fuente no publica licencia ni prohibición para quien lee; no es un permiso.",
+  "sources": [
+    { "id": "greenhouse", "use": "list", "verdict": "unknown", "quote": "Only the application submission endpoint… requires Basic Auth", "url": "https://docs.greenhouse.io/job-board.html" },
+    { "id": "lever", "use": "list", "verdict": "unknown", "quote": "These jobs may be scraped by third parties.", "url": "https://github.com/lever/postings-api", "minDelayMs": 1000 },
+    { "id": "ashby", "use": "list", "verdict": "unknown", "quote": "get data for all currently published Job Postings for your organization", "url": "https://developers.ashbyhq.com/docs/public-job-posting-api" },
+    { "id": "wikidata", "use": "discover", "verdict": "allowed", "quote": "CC0", "url": "https://www.wikidata.org/wiki/Wikidata:Licensing" },
+    { "id": "treg.google.serp.organic", "use": "discover", "verdict": "conditional", "quote": "Some providers restrict reselling, redistributing, or storing their data", "url": "https://treg.to/terms" },
+    { "id": "theirstack", "use": "never", "verdict": "conditional", "quote": "Each Downstream Recipient needs its own request", "url": "https://theirstack.com/en/docs/legal/terms-and-conditions" },
+    { "id": "hirebase", "use": "never", "verdict": "conditional", "quote": "sell, license or redistribute… as raw data, a dataset, a file, a feed", "url": "https://hirebase.org/terms" },
+    { "id": "predictleads", "use": "never", "verdict": "conditional", "quote": "as a product of its own, for example as a dataset", "url": "https://predictleads.com/terms_and_conditions" },
+    { "id": "jobspipe", "use": "never", "verdict": "conditional", "quote": "resell, sublicense or redistribute the data in bulk, or as a dataset", "url": "https://jobspipe.dev/terms" },
+    { "id": "mobiusengine", "use": "never", "verdict": "prohibited", "quote": "resell, redistribute or publish the data in bulk", "url": "https://jobs.mobiusengine.ai/terms" },
+    { "id": "linkedin", "use": "never", "verdict": "prohibited", "quote": "scrape or copy the Services", "url": "https://www.linkedin.com/legal/user-agreement" },
+    { "id": "indeed", "use": "never", "verdict": "prohibited", "quote": "may not crawl, scrape, extract data from… sell… or resell any part of the Site", "url": "https://www.indeed.com/legal" },
+    { "id": "smartrecruiters", "use": "never", "verdict": "unknown", "quote": "robots.txt: Disallow: /", "url": "https://api.smartrecruiters.com/robots.txt" }
+  ]
+}
