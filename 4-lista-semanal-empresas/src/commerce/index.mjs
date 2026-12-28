@@ -231,7 +231,7 @@ export async function portalUrl(ctx, sub) {
   if (!d?.customerId) return null;
   try {
     const back = `${siteUrl(ctx)}/account?t=${encodeURIComponent(tokenFor(ctx, idOf(sub)))}`;
-    return (await stripePost(ctx, 'billing_portal/sessions', { customer: d.customerId, return_url: back }, `portal:${idOf(sub)}:${ctx.now().getTime()}`)).url;
+    return (await stripePost(ctx, 'billing_portal/sessions', { customer: d.customerId, return_url: back, ...(ctx.env.STRIPE_PORTAL_CONFIG ? { configuration: ctx.env.STRIPE_PORTAL_CONFIG } : {}) }, `portal:${idOf(sub)}:${ctx.now().getTime()}`)).url;
   } catch (e) { ctx.log(`portal failed: ${e.message}`); return null; }
 }
 

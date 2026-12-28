@@ -20,6 +20,7 @@ export function invoicePaid(inv) {
   const ref = subscriptionOf(inv);
   if (!ref.subId) return 'not_subscription';
   const root = rootOf(ref);
+  if (!root && !ref.orderId) return 'foreign'; // la cuenta de Stripe es de varios productos; las nuestras llevan siempre order_id
   if (!root) { logEvent('alert', 'unmatched_invoice', { invoice: inv.id }); return 'unmatched'; }
   if (inv.billing_reason === 'subscription_create') {
     markPaid(root.id, { invoice: inv.id, subId: ref.subId, stripeCustomer: idOf(inv.customer), amountCents: inv.amount_paid });

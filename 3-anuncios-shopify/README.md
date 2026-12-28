@@ -41,11 +41,10 @@ node src/research/cli.mjs <tienda>  # lee una tienda real; gasta como mucho unos
 Las claves van en las variables del alojamiento, nunca en este repo, que es público. `npm run status` dice qué está encendido y qué falta.
 
 ### Sandbox de Chromium
-En producción, si Chromium no puede arrancar con su sandbox no se dibuja, y ventas y muestras quedan apagadas (`status` lo enseña como `cannot_draw`). Los pedidos ya pagados esperan hasta 3 días y luego se devuelven. El servidor tiene que correr sin ser root en un equipo que permita espacios de nombres de usuario. El perfil seccomp por defecto de Docker suele bloquearlos: conviene un alojamiento con máquinas virtuales propias, o un perfil seccomp que los permita. No se ha probado en ningún alojamiento.
+En producción, si Chromium no puede arrancar con su sandbox no se dibuja, y ventas y muestras quedan apagadas (`status` lo enseña como `cannot_draw`). Los pedidos ya pagados esperan hasta 3 días y luego se devuelven. El servidor tiene que correr sin ser root en un equipo que permita espacios de nombres de usuario. El perfil seccomp por defecto de Docker suele bloquearlos: conviene un alojamiento con máquinas virtuales propias, o un perfil seccomp que los permita. Con `despliegue/seccomp-chromium.json` arranca y dibuja en Docker (comprobado el 28-12-2026); falta verlo en el servidor real.
 
 ## Sin comprobar
 - Stripe, Resend, la API de Claude, SMTP e IMAP se probaron con simulaciones, no con cuentas reales.
-- La imagen de Docker no se ha construido.
 - Nadie ha pagado todavía. No hay datos de si estos anuncios venden.
 
 ## Límites conocidos

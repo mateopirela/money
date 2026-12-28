@@ -1,6 +1,7 @@
 // Almacén de documentos: { collection, id, data }.
 // create() inserta solo si no existe y dice si ganó: es la base de plazas, idempotencia y envíos únicos.
 import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
 const copy = (v) => structuredClone(v);
@@ -65,8 +66,27 @@ export class SupabaseStore {
   }
 }
 
+// Para un servidor propio. La web y el turno diario son dos procesos sobre el mismo archivo.
+export class SqliteStore {
+  constructor(path) {
+    mkdirSync(dirname(path), { recursive: true });
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite'); // solo aquí: Vercel y GitHub no lo cargan
+    this.db = new DatabaseSync(path);
+    this.db.exec(`PRAGMA busy_timeout=10000; PRAGMA journal_mode=WAL;
+      CREATE TABLE IF NOT EXISTS docs (collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (collection, id)) WITHOUT ROWID`);
+  }
+  async get(c, id) { const r = this.db.prepare('SELECT data FROM docs WHERE collection=? AND id=?').get(c, id); return r ? JSON.parse(r.data) : null; }
+  async put(c, id, data) { this.db.prepare('INSERT INTO docs VALUES (?,?,?) ON CONFLICT(collection,id) DO UPDATE SET data=excluded.data').run(c, id, JSON.stringify(data)); }
+  async create(c, id, data) { return Number(this.db.prepare('INSERT OR IGNORE INTO docs VALUES (?,?,?)').run(c, id, JSON.stringify(data)).changes) === 1; }
+  async del(c, id) { this.db.prepare('DELETE FROM docs WHERE collection=? AND id=?').run(c, id); }
+  async list(c, { prefix = '' } = {}) {
+    return this.db.prepare('SELECT id, data FROM docs WHERE collection=? AND substr(id,1,length(?))=? ORDER BY id').all(c, prefix, prefix).map((r) => ({ id: r.id, data: JSON.parse(r.data) }));
+  }
+}
+
 export function openStore(env = process.env) {
+  if (env.LSE_SQLITE) return new SqliteStore(env.LSE_SQLITE);
   if (env.SUPABASE_URL && env.SUPABASE_SERVICE_KEY) return new SupabaseStore({ url: env.SUPABASE_URL, key: env.SUPABASE_SERVICE_KEY });
-  if (env.NODE_ENV === 'production' || env.VERCEL || env.GITHUB_ACTIONS) throw new Error('Faltan SUPABASE_URL y SUPABASE_SERVICE_KEY');
+  if (env.NODE_ENV === 'production' || env.VERCEL || env.GITHUB_ACTIONS) throw new Error('Faltan SUPABASE_URL y SUPABASE_SERVICE_KEY, o LSE_SQLITE');
   return new FileStore(env.LSE_STORE || new URL('../../.local/store.json', import.meta.url).pathname);
 }

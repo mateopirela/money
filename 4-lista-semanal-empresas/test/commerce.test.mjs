@@ -406,3 +406,17 @@ test('CSV: ninguna celda se ejecuta como fórmula', () => {
   assert.match(csv, /"a ""b"", c"/);
   assert.equal(c.toCsv(null).split('\r\n').length, 2);
 });
+
+test('SqliteStore cumple el mismo contrato que el resto de almacenes, también entre dos conexiones', async () => {
+  const { SqliteStore } = await import('../src/core/store.mjs');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const dir = mkdtempSync(`${(await import('node:os')).tmpdir()}/lse-`), a = new SqliteStore(`${dir}/x.sqlite`), b = new SqliteStore(`${dir}/x.sqlite`);
+  try {
+    assert.equal(await a.create('seats', 'n:1', { at: 1 }), true);
+    assert.equal(await b.create('seats', 'n:1', { at: 2 }), false);
+    await b.put('seats', 'n:2', { at: 3 }); await a.put('seats', 'n%', {}); await a.put('seats', 'm:1', {});
+    assert.deepEqual((await a.list('seats', { prefix: 'n:' })).map((r) => [r.id, r.data.at]), [['n:1', 1], ['n:2', 3]]);
+    await a.del('seats', 'n:1');
+    assert.equal(await b.get('seats', 'n:1'), null);
+  } finally { a.db.close(); b.db.close(); rmSync(dir, { recursive: true }); }
+});

@@ -1,4 +1,3 @@
-# SIN PROBAR: esta imagen no se ha construido nunca (no había Docker donde se escribió). Constrúyela y mira /healthz antes de publicar.
 FROM node:22-bookworm-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends chromium chromium-sandbox fonts-liberation fonts-noto-color-emoji ca-certificates tini \
