@@ -6,6 +6,7 @@ export function loadConfig(env = process.env) {
     brand: env.BRAND_NAME || 'Rival Monday',
     baseUrl: (env.BASE_URL || 'http://localhost:8787').replace(/\/$/, ''),
     port: num(env.PORT, 8787),
+    trustProxy: env.TRUST_PROXY === 'true', // solo server.mjs: creer X-Forwarded-For; apagado porque se puede falsificar
     appSecret: env.APP_SECRET || '', // firma los enlaces de gestión, baja y confirmación
     cronSecret: env.CRON_SECRET || '',
     postalAddress: env.POSTAL_ADDRESS || '', // obligatoria por CAN-SPAM en correo comercial

@@ -1,10 +1,10 @@
 // Entrada única de la web: handleRequest(ctx, Request) -> Response. server.mjs y api/index.mjs solo adaptan.
 import { readFile } from 'node:fs/promises';
-import { addDays, esc, isEmail, normDomain, normEmail, safeEqual, sha, signToken, verifyToken, weekKey } from '../core/util.mjs';
+import { addDays, esc, isEmail, normDomain, normEmail, readToken, safeEqual, sha, signToken, verifyToken, weekKey } from '../core/util.mjs';
 import { billingOpen, createCheckout, createPortal, handleStripeWebhook, refundLastCharge, syncCheckoutSession } from '../billing/stripe.mjs';
 import {
   InputError, LIVE, applyPartnerCode, cancelCustomer, checkoutUrl, clearOwnUnsubscribe, confirmCustomer, confirmUrl,
-  createPendingCustomer, keepPlan, manageUrl, reportUrl, updateRivals,
+  createPendingCustomer, keepPlan, manageUrl, reportUrl, revokeLinks, updateRivals,
 } from './customers.mjs';
 import { background, dep, errName } from './deps.mjs';
 import { track } from './events.mjs';
@@ -225,9 +225,10 @@ async function freeCheck(r) {
 
 // ---------- confirmación y cuenta ----------
 const byToken = async (r, purpose, token) => {
-  const id = verifyToken(r.ctx.config.appSecret, purpose, token, r.ctx.now().getTime());
-  const c = id && (await r.ctx.store.get('customers', id));
-  return c?.email ? c : null; // las fichas borradas por privacidad quedan sin correo
+  const t = readToken(r.ctx.config.appSecret, purpose, token, r.ctx.now().getTime());
+  const c = t && (await r.ctx.store.get('customers', t.id));
+  if (!c?.email) return null; // las fichas borradas por privacidad quedan sin correo
+  return t.issuedAt >= (c.linksValidFrom || 0) ? c : null; // anulado desde la página de cuenta
 };
 const tokenField = (t) => `<input type="hidden" name="t" value="${esc(t)}">`;
 
@@ -242,7 +243,7 @@ async function confirmPage(r) {
 async function confirm(r) {
   const { ctx } = r;
   const f = await readForm(r.request);
-  const c = await confirmCustomer(ctx, f.get('t'));
+  const c = (await byToken(r, 'confirm', f.get('t'))) && (await confirmCustomer(ctx, f.get('t')));
   if (!c) return message(r, 'This confirmation link has expired', '<p><a href="/#start">Sign up again</a> and we\'ll send a new one.</p>', 410);
   // El primer informe sale en segundo plano; si el proceso muere, el ciclo diario lo encuentra en "trial".
   if (c.status === 'trial' && !c.reportsSent) background(ctx, firstReport(ctx), 'tick');
@@ -318,6 +319,7 @@ async function manageAction(r) {
       return await oops('There is no charge from the last 7 days to refund on this account. You can still cancel below so nothing else is charged.', 409);
     }
     if (action === 'keep') { await keepPlan(ctx, c.id); return done('kept'); }
+    if (action === 'revoke') { await revokeLinks(ctx, c.id); return done('links'); }
     if (action === 'portal') return redirect(await createPortal(ctx, c));
     throw new HttpError(400, 'unknown action');
   } catch (e) {
@@ -362,8 +364,9 @@ async function unsubscribe(r) {
   const c = idx && (await ctx.store.get('customers', idx.customerId));
   await track(ctx, 'unsubscribed', { customerId: c?.id, channel: c?.source?.channel });
   if (/One-Click/i.test(raw)) return text('Unsubscribed'); // a quien paga, ops le avisa de que el plan sigue cobrando
+  // El enlace de baja no caduca y viaja en cada correo: no puede abrir la cuenta, así que lleva al formulario.
   const plan = c && LIVE.includes(c.status) && !c.cancelAtPeriodEnd
-    ? `<p class="gap">Your paid plan is still running and still charges each month. <a href="${esc(manageUrl(ctx, c.id))}">Cancel it on your account page</a> if you want that to stop too.</p>` : '';
+    ? `<p class="gap">Your paid plan is still running and still charges each month. <a href="/manage">Cancel it on your account page</a> if you want that to stop too.</p>` : '';
   return message(r, "You're unsubscribed", `<p>We won't send you more reports or offers. You'll only hear from us about payments or links you ask for.</p>${plan}`);
 }
 

@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import { sha, signToken } from '../../src/core/util.mjs';
 import { LIMITS } from '../../src/web/app.mjs';
-import { checkoutUrl, manageUrl, reportUrl, unsubscribeUrl } from '../../src/web/customers.mjs';
+import { checkoutUrl, confirmUrl, manageUrl, reportUrl, unsubscribeUrl } from '../../src/web/customers.mjs';
 import { SIGNUP, STRIPE_ENV, get, linkIn, makeCtx, post, signedUp, snapshot, tokenIn } from './helpers.mjs';
 
 test('portada: muestra etiquetada, un solo h1, cabeceras y CSP con la huella del estilo del informe', async () => {
@@ -176,6 +176,33 @@ test('los enlaces caducan y se piden de nuevo sin revelar si hay cuenta', async 
   assert.equal((await get(ctx, linkIn(ctx.calls.email.at(-1)))).status, 200);
 });
 
+test('los enlaces de cuenta duran 30 días', async () => {
+  const ctx = await makeCtx();
+  const { manage } = await signedUp(ctx);
+  ctx.setNow('2027-01-28T15:00:00Z');
+  assert.equal((await get(ctx, manage.href)).status, 200);
+  ctx.setNow('2027-01-30T15:00:00Z');
+  assert.equal((await get(ctx, manage.href)).status, 410);
+});
+
+test('anular enlaces corta los anteriores de cuenta, pago y confirmación, y deja uno nuevo que sirve', async () => {
+  const ctx = await makeCtx();
+  const { customer, manage } = await signedUp(ctx);
+  const old = [manage.href, checkoutUrl(ctx, customer.id), confirmUrl(ctx, customer.id)];
+  ctx.setNow('2026-12-31T15:00:00Z');
+  const res = await post(ctx, '/manage', { t: manage.searchParams.get('t'), action: 'revoke' });
+  const fresh = res.headers.get('location');
+  assert.equal(res.status, 303);
+  assert.match(await (await get(ctx, fresh)).text(), /Older links no longer work/);
+  for (const url of old) assert.equal((await get(ctx, url)).status, 410, new URL(url).pathname);
+  assert.equal((await post(ctx, '/confirm', { t: tokenIn(old[2]) })).status, 410);
+  assert.equal((await post(ctx, '/manage', { t: tokenIn(old[0]), action: 'cancel' })).status, 410);
+  assert.equal((await ctx.store.get('customers', customer.id)).status, 'trial');
+  await post(ctx, '/manage/link', { email: customer.email });
+  await Promise.all(ctx.calls.bg);
+  assert.equal((await get(ctx, linkIn(ctx.calls.email.at(-1)))).status, 200);
+});
+
 test('cancelar en la prueba termina en el acto y guarda el motivo', async () => {
   const ctx = await makeCtx();
   const { customer, manage } = await signedUp(ctx);
@@ -217,6 +244,7 @@ test('quien paga y se da de baja ve que el plan sigue, y puede reactivar los cor
   await ctx.store.update('customers', customer.id, (c) => ({ ...c, status: 'active' }));
   const body = await (await post(ctx, unsubscribeUrl(ctx, customer.email), 'x=1')).text();
   assert.match(body, /still charges/);
+  assert.doesNotMatch(body, /\/manage\?t=/); // el enlace de baja no caduca: no puede dar acceso a la cuenta
   ctx.setNow('2026-12-31T00:00:00Z');
   await ctx.store.put('suppressions', sha(customer.email), { reason: 'unsubscribe', at: ctx.now().toISOString() });
   assert.match(await (await get(ctx, manage.href)).text(), /Turn emails back on/);

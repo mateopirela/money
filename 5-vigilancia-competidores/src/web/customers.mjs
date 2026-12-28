@@ -144,13 +144,23 @@ export async function clearOwnUnsubscribe(ctx, email) {
   return !s;
 }
 
+/** Anula todos los enlaces de cuenta, pago y confirmación emitidos hasta ahora; los nuevos siguen valiendo. */
+export async function revokeLinks(ctx, customerId) {
+  const at = ctx.now().getTime();
+  await ctx.store.update('customers', customerId, (c) => (c ? { ...c, linksValidFrom: at } : undefined));
+  await track(ctx, 'links_revoked', { customerId });
+}
+
+// Cada informe semanal lleva un enlace nuevo, así que 30 días bastan a quien sigue recibiéndolos.
+const ACCOUNT_LINK_DAYS = 30;
 // Enlaces firmados. El dato viaja dentro del token, nunca suelto en la dirección.
 const link = (ctx, path, purpose, id, days) => {
-  const exp = days ? ctx.now().getTime() + days * DAY : 0;
-  return `${ctx.config.baseUrl}${path}?t=${encodeURIComponent(signToken(ctx.config.appSecret, purpose, id, exp))}`;
+  const now = ctx.now().getTime();
+  const exp = days ? now + days * DAY : 0;
+  return `${ctx.config.baseUrl}${path}?t=${encodeURIComponent(signToken(ctx.config.appSecret, purpose, id, exp, now))}`;
 };
 export const confirmUrl = (ctx, customerId) => link(ctx, '/confirm', 'confirm', customerId, 14);
-export const manageUrl = (ctx, customerId) => link(ctx, '/manage', 'manage', customerId, 180);
-export const checkoutUrl = (ctx, customerId) => link(ctx, '/checkout', 'checkout', customerId, 180);
+export const manageUrl = (ctx, customerId) => link(ctx, '/manage', 'manage', customerId, ACCOUNT_LINK_DAYS);
+export const checkoutUrl = (ctx, customerId) => link(ctx, '/checkout', 'checkout', customerId, ACCOUNT_LINK_DAYS);
 export const unsubscribeUrl = (ctx, email) => link(ctx, '/unsubscribe', 'unsubscribe', normEmail(email), 0);
 export const reportUrl = (ctx, reportId) => link(ctx, `/r/${encodeURIComponent(reportId)}`, 'report', reportId, 365);

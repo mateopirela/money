@@ -157,6 +157,7 @@ const NOTICES = {
   rivals: 'Competitors saved. The next Monday report uses this list; a new competitor starts with a snapshot of where it stands.',
   code: 'Partner code applied.', kept: 'Your plan stays on. The cancellation was undone.', emails: 'Report emails are back on.',
   refunded: 'Refund sent. Your bank usually shows it in 5 to 10 days. Your plan has ended.',
+  links: 'Older links no longer work. This page now has a new one, so bookmark it again if you saved it.',
   cancelled: 'Done, cancelled. The status below shows exactly where that leaves you.',
 };
 
@@ -181,7 +182,9 @@ ${c.plan === 'bundle' ? '<p class="fine">Partner price applied.</p>' : act('code
 ${c.status === 'cancelled' || c.cancelAtPeriodEnd ? '' : `<section class="leave"><h2>Cancel</h2><p>${c.status === 'active' ? 'Reports continue until the end of the month you paid for. After that, no more charges.' : c.status === 'past_due' ? "Your plan ends right away and we stop trying to charge the unpaid invoice." : 'Your reports stop right away. There is nothing to pay.'}</p>
 ${act('cancel', '<div class="field"><label for="reason">What made you leave? (optional)</label><textarea id="reason" name="reason" rows="2" maxlength="500"></textarea></div><button class="btn danger" data-busy="Cancelling…">Cancel now</button>')}</section>`}
 ${live && c.stripeSubscriptionId && !c.refundedAt ? `<section class="leave"><h2>Refund</h2><p>If your latest charge is 7 days old or less, you get all of it back and your plan ends right away. One refund per account.</p>
-${act('refund', '<button class="btn danger" data-busy="Refunding…">Refund and end my plan</button>')}</section>` : ''}</section>`;
+${act('refund', '<button class="btn danger" data-busy="Refunding…">Refund and end my plan</button>')}</section>` : ''}
+<section class="leave"><h2>Account links</h2><p>Anyone with a link to this page can open your account. If you forwarded one of our emails or shared a link, turn the old ones off. You can always ask for a new link with your email.</p>
+${act('revoke', '<button class="btn alt">Turn off older links</button>')}</section></section>`;
 }
 
 export const checkout = ({ c, token, open }) => simple('Start your plan', `

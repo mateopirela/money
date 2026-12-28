@@ -29,19 +29,21 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : '#'; } catch { return '#'; } };
 
 /** Token firmado: propósito + id, con caducidad opcional en ms. */
-export function signToken(secret, purpose, id, expiresAt = 0) {
+export function signToken(secret, purpose, id, expiresAt = 0, issuedAt = 0) {
   if (!secret) throw new Error('falta APP_SECRET');
-  const body = Buffer.from(JSON.stringify([purpose, id, expiresAt])).toString('base64url');
+  const body = Buffer.from(JSON.stringify([purpose, id, expiresAt, issuedAt])).toString('base64url');
   return `${body}.${createHmac('sha256', secret).update(body).digest('base64url')}`;
 }
-export function verifyToken(secret, purpose, token, now = Date.now()) {
+export const verifyToken = (secret, purpose, token, now) => readToken(secret, purpose, token, now)?.id ?? null;
+/** Como verifyToken, pero devuelve también cuándo se emitió, para poder anular enlaces anteriores a una fecha. */
+export function readToken(secret, purpose, token, now = Date.now()) {
   if (!secret) return null;
   const [body, mac] = String(token || '').split('.');
   if (!body || !mac) return null;
   if (!safeEqual(mac, createHmac('sha256', secret).update(body).digest('base64url'))) return null;
   try {
-    const [p, id, exp] = JSON.parse(Buffer.from(body, 'base64url').toString());
-    return p === purpose && (!exp || exp > now) ? id : null;
+    const [p, id, exp, issuedAt] = JSON.parse(Buffer.from(body, 'base64url').toString());
+    return p === purpose && (!exp || exp > now) ? { id, issuedAt: issuedAt || 0 } : null;
   } catch { return null; }
 }
 export function safeEqual(a, b) {
