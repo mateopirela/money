@@ -11,7 +11,10 @@ dc() { docker compose --env-file "$DATOS/compose.env" -f "$REPO/despliegue/compo
 configurar() { docker run --rm $1 --network host -e DATOS=/datos -e DOMINIO="${DOMINIO_INICIAL:-}" -e DATOS_FUERA="$DATOS" -v "$DATOS:/datos" -v "$REPO/despliegue/configurar.mjs:/configurar.mjs:ro" node:22-slim node /configurar.mjs ${2:-}; }
 turno() { exec 9>/run/lock/money; flock "$@" 9; }
 # money-espera es la página de progreso de servidor.sh: ocupa el puerto 80 hasta que hay imágenes.
-subir() { dc build --quiet && { systemctl stop money-espera 2>/dev/null || true; } && dc up -d --remove-orphans && docker image prune -f >/dev/null; }
+fase() { [ ! -d /run/money-espera ] || echo "$(date -u +%T) $*" >> /run/money-espera/estado.txt; }
+# De una en una: con 2 GB, construirlas a la vez puede agotar la memoria.
+construir() { local s; for s in informe recepcionista anuncios lista vigilancia; do fase "construyendo $s"; dc build --quiet "$s" || { fase "FALLO al construir $s"; return 1; }; done; fase "arrancando las webs"; }
+subir() { construir && { systemctl stop money-espera 2>/dev/null || true; } && dc up -d --remove-orphans && docker image prune -f >/dev/null; }
 
 estado() {
   local d; d=$(sed -n 's/^DOMINIO=//p' "$DATOS/compose.env")
