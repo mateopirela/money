@@ -1,11 +1,12 @@
 /* sistema:inicio (se edita en diseno/medidas.css y se copia con node diseno/aplicar.mjs) */
 :root{
   --e2:.125rem;--e4:.25rem;--e8:.5rem;--e12:.75rem;--e16:1rem;--e24:1.5rem;--e32:2rem;--e48:3rem;--e64:4rem;--e96:6rem;--e128:8rem;
+  --t1:.875rem;--t2:1rem;--t3:1.125rem;--t4:1.3125rem;--t5:1.75rem;--t6:clamp(2rem,2.8vw,2.5rem);--t7:clamp(2.75rem,4.45vw,4rem);--t8:clamp(4rem,7.25vw,6.5rem);
   --linea:1px;--trazo:2px;--foco:3px;
   --control:3.5rem;--control-s:2.75rem;--cabecera:4.5rem;
   --ancho:80rem;--lado:var(--e48);--seccion:var(--e128);--caja:calc(var(--ancho) + var(--lado)*2);--margen:max(var(--lado),calc((100vw - var(--ancho))/2));
 }
-@media (max-width:900px){:root{--cabecera:4rem;--lado:var(--e16);--seccion:var(--e64)}}
+@media (max-width:900px){:root{--cabecera:4rem;--lado:var(--e16);--seccion:var(--e64);--t4:1.25rem;--t5:1.5rem;--t6:2rem;--t7:2.5rem;--t8:clamp(2.75rem,13vw,4rem)}}
 summary{position:relative;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:0;top:50%;width:var(--e24);height:var(--e24);margin-top:calc(var(--e12)*-1);background:linear-gradient(currentColor,currentColor) center/1rem var(--trazo) no-repeat,linear-gradient(currentColor,currentColor) center/var(--trazo) 1rem no-repeat}
 details[open]>summary::after{background-size:1rem var(--trazo),0 0}

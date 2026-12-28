@@ -18,7 +18,7 @@ function lamina(w, h, pinta, px = 220) {
   const hacer = () => { const g = c.getContext('2d'); g.save(); g.scale(px, px); g.textAlign = 'center'; g.textBaseline = 'middle'; pinta(g, w, h); g.restore(); t.needsUpdate = true; };
   hacer(); lienzos.push(hacer); return Object.assign(t, { hacer });
 }
-const letra = (g, texto, x, y, alto, color, { ancho = 99, peso = 800, estira = 'expanded', al = 'center' } = {}) => { g.font = `${peso} ${alto}px Archivo, "Arial Black", Arial, sans-serif`; if ('fontStretch' in g) g.fontStretch = estira; g.textAlign = al; g.fillStyle = color; g.fillText(texto, x, y, ancho); };
+const letra = (g, texto, x, y, alto, color, { ancho = 99, peso = 800, al = 'center' } = {}) => { g.font = `${peso} ${alto}px Gabarito, "Arial Black", Arial, sans-serif`; g.textAlign = al; g.fillStyle = color; g.fillText(texto, x, y, ancho); };
 const plancha = (w, h, mapa) => new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: mapa, toneMapped: false }));
 const fondo = (g, w, h, color) => { g.fillStyle = color; g.fillRect(0, 0, w, h); };
 
@@ -175,7 +175,7 @@ function crear({ escena, camara }) {
   const gente = [[persona(C.tomate, '#c98a62', '#3a1a12', C.cielo), -14, 1.7, 0.42], [persona(C.azul, '#f0c09a', '#8a4a22'), 0.4, 2.3, -0.36], [persona('#fff', '#8a5a3c', '#1e0f0c', C.tomate), 21, 1.8, 0.38], [persona(C.verde, '#f0c09a', '#d9a03c', '#fff'), 34, 2.4, -0.45], [persona(C.rosa, '#e0a47c', '#4a1020'), 7.5, 2.2, 0.3]].map(([o, x, z, v]) => { o.rotation.y = v > 0 ? Math.PI / 2 : -Math.PI / 2; o.traverse((m) => { m.castShadow = false; }); escena.add(o); const s = new T.Mesh(new T.CircleGeometry(0.3, 20), new T.MeshBasicMaterial({ color: '#8a5630', transparent: true, opacity: 0.35, depthWrite: false })); s.rotation.x = -Math.PI / 2; escena.add(s); return { o, s, x, z, v }; });
   // Pasean por los huecos entre escaparates: nadie tapa un cartel.
   { const fijos = [v1, v2, vx, w1 + 0.4, sx].sort((a, b) => a - b), cortes = [-26, ...fijos.flatMap((x) => [x - 2.3, x + 2.3]), 42]; const huecos = []; for (let i = 0; i < cortes.length; i += 2) if (cortes[i + 1] - cortes[i] > 2) huecos.push([cortes[i], cortes[i + 1]]); gente.forEach((p, i) => { p.tramo = huecos[i % huecos.length]; }); }
-  document.fonts?.load('800 40px Archivo').then(() => lienzos.forEach((f) => f())).catch(() => {});
+  document.fonts?.load('800 40px Gabarito').then(() => lienzos.forEach((f) => f())).catch(() => {});
 
   const caps = [...document.querySelectorAll('[data-capitulo] .txt')]; let sombra = true;
   const an = (x, y, z, o = {}) => ({ p: new T.Vector3(x, y, z), v: 0, ...o });

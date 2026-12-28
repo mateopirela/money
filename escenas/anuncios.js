@@ -167,7 +167,7 @@ const crear = (tx) => ({ T: _, r, escena, camara }) => {
       const xs = [0, 0, MONTAJE, CRIBA, PARED], i = Math.min(3, Math.floor(s)), cx = mezcla(xs[i], xs[i + 1], s - i); sol.target.position.set(cx, 2, 0); sol.position.set(cx - 9, 17, 15);
       pouch.rotation.y = Math.sin(t * 0.55) * 0.22 + tramo(s, 0, 1) * 0.12;
 alza.forEach((o, k) => { const { x, y } = o.userData, v = 1 - tramo(s, 0.05 + k * 0.05, 0.5 + k * 0.05); o.position.set(x * (estrecho ? 0.47 : 1), (estrecho ? 3.4 : y) + (1 - v) * 11, o.position.z); if (estrecho) o.position.z = -1.95; o.visible = v > 0.01 && !(estrecho && k === 1); });
-      focos[0].position.x = -7.9 - tramo(s, 0, 0.7) * 9;
+      focos[0].position.x = -7.9 - tramo(s, 0, 0.7) * 13;
       for (const o of cartas) {
         const { p, d, g, i: n } = o.userData, v = tramo(s, 0.15 + n * 0.055, 0.6 + n * 0.045), fuera = tramo(s, 1.15 + n * 0.02, 1.65 + n * 0.02);
         aux.copy(d).lerp(p, v); aux.y += Math.sin(t * 0.8 + n * 1.7) * 0.1 + fuera * 13; if (estrecho) aux.x *= mezcla(1, 0.62, v); o.position.copy(aux); o.rotation.set(0, (1 - v) * 2.4 * (n % 2 ? 1 : -1) - p.x * 0.05 + 0.12, g + (1 - v) * 0.8); o.visible = s > 0.1 && fuera < 0.99;

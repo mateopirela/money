@@ -16,6 +16,10 @@ Cinco marcas distintas con las mismas medidas. Cada marca elige su color, su let
 
 **Las secciones respiran igual.** 128 px arriba y abajo en ordenador, 64 px en móvil (`--seccion`). El cambio de ordenador a móvil es a 900 px.
 
+**Ocho tamaños de letra.** De `--t1` a `--t8`: notas 14, botones y campos 16, texto 18, entradas y preguntas 21, subtítulos 28, títulos menores 40, secciones 64 y portada 104. En móvil bajan solos. Una portada puede encoger el suyo para caber en una línea, con `min(var(--t8), …)`, pero nunca agrandarlo.
+
+**Cada marca, su letra.** Instrument Sans, Barlow, Archivo ancha, Schibsted Grotesk y Gabarito, en ese orden. Ninguna se repite.
+
 **Abrir y cerrar se ve igual.** Todo lo que se despliega lleva a la derecha un signo más, que pasa a menos al abrirse, con el trazo de lo que se pulsa. El dibujo va en `medidas.css`; cada hoja solo deja sitio con el relleno derecho.
 
 **Cada nombre lleva su símbolo.** Va a la izquierda del nombre, a 12 px.
