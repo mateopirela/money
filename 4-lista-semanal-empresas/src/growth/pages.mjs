@@ -246,7 +246,7 @@ export function privacyPage(ctx) {
 <h2>If you buy</h2><p>We keep your email, the list you bought, the Stripe reference numbers, the status of the subscription and when you accepted the terms. Stripe handles the payment. We never see your card number.</p>
 <h2>If you ask us to remove a company</h2><p>We use your email once to send the confirmation link. We keep the company's domain on a list of companies to leave out, and a scrambled version of your address for up to a few days to limit repeated requests.</p>
 <h2>If you only visit</h2><p>There are no cookies or analytics services on this site. The home page runs one script of ours, which draws the city and sends nothing. We count page views per day, list and type of link, with nothing about who the visitor is. When you send a form we keep a scrambled code made from your IP address for up to two days, to stop abuse. Our hosting provider keeps its own short-term technical logs, which include IP addresses.</p>
-<h2>Who processes the data for us</h2><p>Vercel hosts the site, Supabase stores the records, Resend sends the email and Stripe takes payments. We don't sell personal data or share it for advertising.</p>
+<h2>Who processes the data for us</h2><p>Amazon Web Services hosts the site and its records, Resend sends the email and Stripe takes payments. We don't sell personal data or share it for advertising.</p>
 <h2>Your choices</h2><p>Every free email has an unsubscribe link. To see, correct or delete what we hold about you, write to ${contactLink(ctx)}.</p><p>Responsible for this data: ${esc(operator(ctx))}.</p></article></section>`,
   });
 }
