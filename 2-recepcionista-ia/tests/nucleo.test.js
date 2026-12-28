@@ -4,6 +4,7 @@ import { montar } from './ayuda.js';
 import { e164 } from '../src/nucleo/util.js';
 import { validar, reservar, completar } from '../src/nucleo/ia.js';
 import { tick } from '../src/nucleo/rutinas.js';
+import { avisar, enviarPendientes } from '../src/nucleo/avisos.js';
 
 test('treg: tope, idempotencia, etiqueta y registro de gasto', async () => {
   const p = await montar({ env: { TREG_TOPE_DIARIO_USD: '4' }, respuestas: { 'agentline.numbers.buy': { json: { id: 'num_1' }, coste: 3 } } });
@@ -54,4 +55,15 @@ test('utilidades', () => {
   assert.equal(e164('(813) 555-0142'), '+18135550142');
   assert.equal(e164('123'), null);
   assert.equal(validar({ type: 'integer' }, 1.5) !== null, true);
+});
+
+test('SMS: el 409 de un número nuevo se espera, no agota los intentos', async () => {
+  let n = 0;
+  const p = await montar({ respuestas: { 'agentline.messages.send': () => (++n < 9 ? { estado: 409, json: { error: 'new_number' } } : { json: { id: 'm1' } }) } });
+  await p.ctx.db.filas(`insert into clientes (id, nombre_negocio, email, estado) values ('cli_9','A','a@example.com','activo')`);
+  await p.ctx.db.filas(`insert into lineas (id, tipo, cliente_id, estado, agente_id, numero) values ('lin_9','cliente','cli_9','activa','ag_9','+18135550100')`);
+  await avisar(p.ctx, { clave: 'u1', canal: 'sms', para: '+18135550111', texto: 'x', clienteId: 'cli_9', urgente: true });
+  for (let i = 0; i < 9; i++) { p.avanzar(11); await enviarPendientes(p.ctx); }
+  assert.equal((await p.ctx.db.una(`select estado from avisos where clave='u1'`)).estado, 'enviado');
+  await p.cerrar();
 });

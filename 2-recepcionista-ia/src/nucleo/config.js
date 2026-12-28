@@ -13,7 +13,7 @@ export function leerConfig(env = process.env) {
     // treg
     tregToken: env.TREG_TOKEN || '',
     tregPorProxy: si(env.TREG_POR_PROXY),      // entorno que inyecta el token en la red
-    topeTregDiarioUsd: num(env.TREG_TOPE_DIARIO_USD, 5),
+    topeTregDiarioUsd: num(env.TREG_TOPE_DIARIO_USD, 25),
     topeTregClienteMesUsd: num(env.TREG_TOPE_CLIENTE_MES_USD, 95),
     // Claude
     anthropicKey: env.ANTHROPIC_API_KEY || '',
@@ -23,7 +23,12 @@ export function leerConfig(env = process.env) {
     resendKey: env.RESEND_API_KEY || '',
     resendWebhookSecret: env.RESEND_WEBHOOK_SECRET || '',
     correoServicio: env.CORREO_SERVICIO || '', // p. ej. "Afterhours Desk <hello@dominio>"
-    correoVentas: env.CORREO_VENTAS || '',     // subdominio aparte para captación
+    correoDueno: env.CORREO_DUENO || '',       // informe diario
+    // Captación por correo: buzón propio en un dominio aparte, de un proveedor que acepte correo comercial en frío.
+    correoVentas: env.CORREO_VENTAS || '',
+    ventasSmtp: env.VENTAS_SMTP_URL || '',     // smtps://usuario:clave@servidor:465
+    ventasImap: env.VENTAS_IMAP_URL || '',     // imaps://usuario:clave@servidor:993
+    correoFrioAutorizado: si(env.CORREO_FRIO_AUTORIZADO), // el dueño confirma que su proveedor lo permite
     direccionPostal: env.DIRECCION_POSTAL || '',
     razonSocial: env.RAZON_SOCIAL || '',
     // Stripe
@@ -53,10 +58,12 @@ export function faltantes(c) {
   falta(c.anthropicKey || c.operadorToken, 'ANTHROPIC_API_KEY', 'las tareas con criterio');
   falta(c.resendKey && c.correoServicio, 'RESEND_API_KEY y CORREO_SERVICIO', 'enviar correo');
   falta(c.stripeKey && c.stripeWebhookSecret, 'STRIPE_SECRET_KEY y STRIPE_WEBHOOK_SECRET', 'cobrar');
+  falta(c.resendWebhookSecret, 'RESEND_WEBHOOK_SECRET', 'recibir correo de clientes');
+  falta(c.correoDueno, 'CORREO_DUENO', 'mandarte el informe con resultados');
   if (c.captacionActiva) {
-    falta(c.correoVentas, 'CORREO_VENTAS', 'escribir a posibles clientes');
+    falta(c.correoVentas && c.ventasSmtp && c.ventasImap, 'CORREO_VENTAS, VENTAS_SMTP_URL y VENTAS_IMAP_URL', 'escribir a posibles clientes y leer sus respuestas');
+    falta(c.correoFrioAutorizado, 'CORREO_FRIO_AUTORIZADO', 'confirmar que el proveedor del buzón acepta correo comercial en frío');
     falta(c.direccionPostal && c.razonSocial, 'DIRECCION_POSTAL y RAZON_SOCIAL', 'cumplir CAN-SPAM');
-    falta(c.resendWebhookSecret, 'RESEND_WEBHOOK_SECRET', 'recibir respuestas, rebotes y bajas');
   }
   return f;
 }

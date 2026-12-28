@@ -135,3 +135,80 @@ create table if not exists visitas (
   id bigint generated always as identity primary key,
   tipo text not null, lead_id text, detalle jsonb not null default '{}', creado timestamptz not null default now()
 );
+-- Operador: alarmas sin duplicados, auditoría de escrituras y repesca de tareas fallidas
+create table if not exists alertas (
+  id text primary key, clave text unique not null,   -- la clave identifica el problema, no la ocasión
+  tipo text not null, gravedad text not null default 'aviso' check (gravedad in ('info','aviso','critica')),
+  mensaje text not null, detalle jsonb not null default '{}',
+  estado text not null default 'abierta' check (estado in ('abierta','reconocida','resuelta')),
+  necesita_dueno boolean not null default false,
+  veces integer not null default 1, nota text,
+  primera timestamptz not null, ultima timestamptz not null, resuelta timestamptz, avisada timestamptz
+);
+create index if not exists alertas_estado on alertas (estado, gravedad);
+create table if not exists auditoria_operador (
+  id bigint generated always as identity primary key,
+  accion text not null, detalle jsonb not null default '{}', resultado text not null default 'iniciada',
+  ip text, creado timestamptz not null
+);
+alter table tareas_agente add column if not exists reencolados integer not null default 0;
+alter table tareas_agente add column if not exists reencolada timestamptz;
+
+-- Web: alta, cobro y panel
+alter table clientes add column if not exists alta_token text unique;
+alter table clientes add column if not exists stripe_sesion text;
+alter table clientes add column if not exists stripe_sesion_url text;
+alter table clientes add column if not exists stripe_sesion_expira timestamptz;
+alter table clientes add column if not exists stripe_revisado timestamptz;
+alter table clientes add column if not exists precio_centimos integer;        -- lo que este cliente aceptó, aunque luego cambie la configuración
+alter table clientes add column if not exists instalacion_centimos integer;
+alter table clientes add column if not exists instalacion_item text;          -- partida pendiente en Stripe
+alter table clientes add column if not exists instalacion_pagada timestamptz;
+alter table clientes add column if not exists periodo_desde timestamptz;
+alter table clientes add column if not exists periodo_hasta timestamptz;
+alter table clientes add column if not exists cancela_el timestamptz;
+alter table clientes add column if not exists cancelacion_pedida timestamptz;
+alter table clientes add column if not exists impago_desde timestamptz;
+alter table clientes add column if not exists borrado timestamptz;
+create table if not exists consentimientos (
+  id text primary key, cliente_id text not null references clientes(id),
+  tipo text not null, texto text not null, ip_hash text, creado timestamptz not null default now()
+);
+create table if not exists accesos (                 -- enlaces de un solo uso (solo su hash)
+  hash text primary key, cliente_id text not null references clientes(id),
+  email_nuevo text, expira timestamptz not null, usado timestamptz
+);
+create table if not exists sesiones (
+  hash text primary key, cliente_id text not null references clientes(id),
+  expira timestamptz not null, creado timestamptz not null default now()
+);
+create table if not exists limites (
+  clave text primary key, n integer not null default 1, hasta timestamptz not null
+);
+-- Captación (añadidos)
+alter table leads add column if not exists zona_horaria text;
+alter table leads add column if not exists sitio jsonb;                       -- ficha pública y texto de su web, de donde salen los hechos
+alter table leads add column if not exists variante text;
+alter table leads add column if not exists muestra text;
+alter table leads add column if not exists intentos integer not null default 0;
+alter table leads add column if not exists calificado timestamptz;
+alter table envios add column if not exists variante text;
+alter table envios add column if not exists mensaje jsonb;                    -- petición exacta reservada: un reintento debe ser idéntico
+alter table envios add column if not exists huella text;                      -- hash del texto que aprobó el revisor
+alter table envios add column if not exists version integer not null default 1;
+alter table envios add column if not exists entregado timestamptz;
+alter table envios add column if not exists reservado timestamptz;
+create index if not exists envios_proveedor on envios (proveedor_id);
+alter table respuestas add column if not exists proveedor_id text unique;
+alter table respuestas add column if not exists mensaje_id text;
+alter table respuestas add column if not exists reservado timestamptz;
+create table if not exists guias (                                            -- versiones que propone editor_seo
+  id text primary key, slug text not null, contenido jsonb not null,
+  estado text not null check (estado in ('publicada','rechazada')), motivos jsonb not null default '[]',
+  creado timestamptz not null default now()
+);
+create index if not exists guias_slug on guias (slug, creado desc);
+-- recepcion
+alter table lineas add column if not exists bloqueada_hasta timestamptz;
+create index if not exists eventos_por_llamada on eventos_externos ((payload->>'call_id')) where origen = 'habilidad';
+create index if not exists eventos_por_repetir on eventos_externos (creado) where estado <> 'procesado';

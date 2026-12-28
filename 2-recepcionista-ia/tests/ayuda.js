@@ -9,8 +9,18 @@ export const ENV = {
   STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_stripe', DIRECCION_POSTAL: '1 Main St, Tampa, FL 33602', RAZON_SOCIAL: 'Example LLC',
 };
 
+/** Buzón de ventas falso: cada envío pasa por la red falsa como "POST buzon.prueba/enviar". */
+export const buzonDePrueba = (fetch) => ({
+  async enviar({ de, para, asunto, texto, cabeceras, idem }) {
+    const r = await fetch('https://buzon.prueba/enviar', { method: 'POST', headers: { 'Idempotency-Key': idem }, body: JSON.stringify({ from: de, to: [para], subject: asunto, text: texto, headers: cabeceras }) });
+    if (!r.ok) throw Object.assign(new Error(`SMTP ${r.status}`), r.status === 550 ? { rebote: true } : r.status < 500 ? { definitivo: true } : { noSalio: true });
+    return { simulado: false, id: (await r.json()).id };
+  },
+  leer: async () => ({ posicion: { validez: '1', uid: 0 }, mensajes: [] }),
+});
+
 /** respuestas: { 'agentline.agents.create': (peticion) => ({ estado, json, coste, cabeceras }) }. La clave es la herramienta de treg o "METODO host/ruta". */
-export async function montar({ respuestas = {}, env = {}, fecha = '2026-12-28T18:00:00Z', claude } = {}) {
+export async function montar({ respuestas = {}, env = {}, fecha = '2026-12-28T18:00:00Z', claude, buzon } = {}) {
   const peticiones = [];
   let reloj = new Date(fecha);
   const fetch = async (url, o = {}) => {
@@ -25,7 +35,7 @@ export async function montar({ respuestas = {}, env = {}, fecha = '2026-12-28T18
     return new Response(r.texto ?? JSON.stringify(r.json ?? {}), { status: r.estado ?? 200, headers: {
       'content-type': 'application/json', 'x-treg-cost-micro': String(Math.round((r.coste ?? 0) * 1e6)), 'x-treg-call-id': `c${peticiones.length}`, ...(r.cabeceras ?? {}) } });
   };
-  const ctx = await crearApp({ env: { ...ENV, ...env }, fetch, ahora: () => new Date(reloj), claude });
+  const ctx = await crearApp({ env: { ...ENV, ...env }, fetch, buzon: buzon ?? buzonDePrueba(fetch), ahora: () => new Date(reloj), claude });
   return {
     ctx, peticiones, respuestas,
     avanzar: (min) => { reloj = new Date(reloj.getTime() + min * 60000); },

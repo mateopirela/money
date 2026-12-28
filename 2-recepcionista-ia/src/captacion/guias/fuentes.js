@@ -1,0 +1,15 @@
+// Fuentes comprobadas el 28 de diciembre de 2026. `cita` resume lo que dice la página; el editor la cambia por texto literal al actualizar.
+export const F = {
+  salario: { titulo: 'U.S. Bureau of Labor Statistics, Occupational Outlook Handbook: Receptionists', url: 'https://www.bls.gov/ooh/office-and-administrative-support/receptionists.htm', cita: 'Median pay, May 2025: $18.27 per hour, $38,010 per year' },
+  beneficios: { titulo: 'U.S. Bureau of Labor Statistics, Employer Costs for Employee Compensation, September 2026', url: 'https://www.bls.gov/news.release/ecec.nr0.htm', cita: 'Private industry: wages 70.0 percent, benefits 30.0 percent of employer cost' },
+  ruby: { titulo: 'Ruby, plans and pricing', url: 'https://ruby.com/pricing', cita: '50 minutes $250 or $255; 100 minutes $395 or $405; 200 minutes $720 or $740; 500 minutes $1,725 or $1,770' },
+  smith: { titulo: 'G2, Smith.ai AI Receptionist pricing', url: 'https://www.g2.com/products/smith-ai-ai-receptionist/pricing', cita: '75 calls $150; 150 calls $270; 300 calls $500 per month' },
+  rosie: { titulo: 'Quo, Rosie AI pricing (September 2026)', url: 'https://www.quo.com/blog/rosie-ai-pricing/', cita: 'Monthly billing: 250 minutes $49; 1,000 minutes $149; 2,000 minutes $299' },
+  verizon: { titulo: 'Verizon, call forwarding', url: 'https://www.verizon.com/articles/call-forwarding-everything-you-need-to-know/', cita: '*71 plus the number for no answer/busy; *72 plus the number for all calls; *73 to turn off' },
+  tmobile: { titulo: 'T-Mobile, self-service short codes', url: 'https://www.t-mobile.com/support/plans-features/self-service-short-codes/', cita: '**61* no reply; **67* busy; **62* not reachable; delay 5 to 30 seconds; ##004# resets' },
+  attFijo: { titulo: 'AT&T, home phone call forwarding', url: 'https://www.att.com/support/article/home-phone/KM1000582', cita: '*72 on and *73 off for all calls; busy and no-answer forwarding are set by an agent at 800.288.2020' },
+  attMovil: { titulo: 'AT&T, wireless call forwarding', url: 'https://www.att.com/support/article-modal/wireless/KM1011513/about:blank', cita: 'Set from the phone, not online; forwarding overrides voicemail' },
+  gas: { titulo: 'U.S. DOT, Pipeline and Hazardous Materials Safety Administration: leak recognition and what to do', url: 'https://www.phmsa.dot.gov/safety-awareness/pipeline/pipeline-leak-recognition-and-what-do', cita: 'Leave the area on foot, do not use electrical switches or a phone near the leak, call 911 from a safe location' },
+  co: { titulo: 'U.S. Consumer Product Safety Commission: carbon monoxide questions and answers', url: 'https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center/Carbon-Monoxide-Questions-and-Answers', cita: 'Get outside to fresh air, call 911 or the fire department, do a head count, do not go back in until responders say it is safe' },
+  fcc: { titulo: 'Federal Communications Commission: AI-generated voices in robocalls', url: 'https://www.fcc.gov/document/fcc-makes-ai-generated-voices-robocalls-illegal', cita: 'Calls made with AI-generated voices are "artificial" under the TCPA' },
+};

@@ -2,8 +2,13 @@
 export function crearCorreo(ctx) {
   const { config } = ctx;
   return {
-    async enviar({ de, para, asunto, texto, html, responderA, cabeceras, idem }) {
+    async enviar(m) {
+      const { de, para, asunto, texto, html, responderA, cabeceras, idem, canal } = m;
       if (/[\r\n]/.test(`${de}${para}${asunto}`)) throw new Error('Salto de línea en una cabecera de correo');
+      if (canal === 'ventas') {
+        if (!ctx.buzon) throw Object.assign(new Error('Falta el buzón de ventas'), { noSalio: true });
+        return ctx.buzon.enviar(m);
+      }
       if (!config.resendKey) return { simulado: true, id: null };
       const r = await ctx.fetch('https://api.resend.com/emails', {
         method: 'POST',

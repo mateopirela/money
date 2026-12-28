@@ -2,6 +2,8 @@
 import { nuevoId, e164, emailValido } from './util.js';
 
 const MAX_INTENTOS = 6;
+// Un número recién comprado devuelve 409 a los SMS durante una hora o más: se espera con calma en vez de agotar los intentos.
+const MAX_INTENTOS_409 = 24, ESPERA_409 = 10;
 
 export async function avisar(ctx, a) {
   const { clave, canal, para, asunto = null, texto, html = null, clienteId = null, lineaId = null, urgente = false } = a;
@@ -43,8 +45,8 @@ export async function enviarAviso(ctx, id) {
       [id, r.simulado ? 'simulado' : 'enviado', r.id, ahora]);
     return { enviado: !r.simulado, simulado: r.simulado };
   } catch (e) {
-    const fin = e.definitivo || a.intentos >= MAX_INTENTOS || (e.estado >= 400 && e.estado < 500 && ![409, 424, 429].includes(e.estado));
-    const espera = a.urgente ? 1 : Math.min(2 ** a.intentos, 60);
+    const fin = e.definitivo || a.intentos >= (e.estado === 409 ? MAX_INTENTOS_409 : MAX_INTENTOS) || (e.estado >= 400 && e.estado < 500 && ![409, 424, 429].includes(e.estado));
+    const espera = e.estado === 409 ? ESPERA_409 : a.urgente ? 1 : Math.min(2 ** a.intentos, 60);
     await ctx.db.filas(`update avisos set estado=$2, error=$3, proximo=$4 where id=$1`,
       [id, fin ? 'fallido' : 'pendiente', String(e.message).slice(0, 500), new Date(ahora.getTime() + espera * 60000)]);
     return { enviado: false, error: e.message };
