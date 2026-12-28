@@ -2,7 +2,7 @@
 // Todo texto se escapa aquí, venga de donde venga, y solo salen enlaces https.
 import { esc, safeUrl } from '../core/util.mjs';
 
-const C = { ink: '#3a0d19', soft: '#6d4a50', line: '#ecdcd2', bg: '#fbf3e6', card: '#ffffff', brand: '#b42c10', tint: '#ffefc4', high: '#b42c10', mid: '#8a5a00', low: '#6d4a50' };
+const C = { ink: '#3a0d19', soft: '#5a383f', line: '#ecdcd2', bg: '#fbf3e6', card: '#ffffff', brand: '#b42c10', tint: '#ffefc4', high: '#b42c10', mid: '#6e4700', low: '#5a383f' };
 const FONT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
 const LEVEL = { 3: ['Act on this', C.high], 2: ['Worth knowing', C.mid], 1: ['Minor', C.low] };
 const EMAIL_CHANGES = 4;

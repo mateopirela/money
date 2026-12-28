@@ -15,7 +15,7 @@ summary::after{content:"";position:absolute;right:0;top:50%;width:var(--e24);hei
 details[open]>summary::after{background-size:1rem var(--trazo),0 0}
 /* sistema:fin */
 :root{--radio:4px;--radio-l:4px;--radio-b:var(--radio)}
-:root{color-scheme:light;--ink:#171612;--soft:#5d594f;--model:#e6e2d9;--paper:#fff;--line:#d9d4c8;--mark:#ffd90f;--warn:#a3260a}
+:root{color-scheme:light;--ink:#171612;--soft:#48443b;--model:#e6e2d9;--paper:#fff;--line:#d9d4c8;--mark:#ffd90f;--warn:#a3260a}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:var(--e24)}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t3)/1.5 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;overflow-x:clip}

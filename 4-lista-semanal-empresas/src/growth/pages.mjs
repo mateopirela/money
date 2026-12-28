@@ -60,7 +60,7 @@ function bars(caption, rows, max) {
   return `<table class="bars"><caption>${esc(caption)}</caption><tbody>${rows.map((r) => `<tr${r.now ? ' class="now"' : ''}><th scope="row">${esc(r.name)}</th><td><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="${Math.max(0.6, (r.n / top) * 100).toFixed(1)}" height="10" fill="currentColor"/></svg></td><td>${esc(r.n)}</td></tr>`).join('')}</tbody></table>`;
 }
 
-const signupForm = (n, source, label) => `<form class="signup" method="post" action="/subscribe" id="sample"><input type="hidden" name="niche" value="${esc(n.id)}"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>${esc(label)}</button><p class="small">We send a link to confirm first. After that, one email a week. Every one has an unsubscribe link.</p></form>`;
+const signupForm = (n, source, label) => `<form class="signup" method="post" action="/subscribe" id="sample"><input type="hidden" name="niche" value="${esc(n.id)}"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>${esc(label)}</button><p class="small">We send a link to confirm. Then one email a week, unsubscribe anytime.</p></form>`;
 
 // Por qué no se puede comprar, dicho tal cual.
 export function blockedReason(n, sale) {
@@ -149,11 +149,11 @@ function journey(cards, total) {
   return `<section class="viaje" data-viaje>
 <div class="fijo" aria-hidden="true"><picture><source media="(max-aspect-ratio: 19/20)" srcset="${CITYM}"><img src="${CITY}" alt="" width="1600" height="1000" fetchpriority="high"></picture><canvas></canvas>
 <div class="rotulos"><div class="slip" data-rotulo="vacante"><b>${esc(a.company)}</b>${esc(a.role)}<br>${esc(a.location)}, posted ${esc(a.posted)}</div>${tag('uno', c)}${tag('dos', g)}${tag('tres', a)}<div class="tag" data-rotulo="entra"><b>${esc(a.company)}</b>On the list</div><div class="tag out" data-rotulo="fuera"><b>A staffing firm</b>Left out</div></div></div>
-<div class="cap primero" data-capitulo><div class="txt"><h1>Know which companies just started hiring</h1><p class="lead">Every week, a list of US companies that just posted a job your agency could do.${total ? '' : ' We are counting the first issues now.'}</p><div class="pick"><p>What does your agency sell?</p><div class="chips">${chips(cards)}</div></div></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>A company posts a job</h2><p>It needs the work your agency does, and the seat is still empty.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>We read the boards</h2><p>The public ones companies run themselves on Greenhouse, Lever and Ashby. We keep the US roles that match your field.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>Your competitors stay out</h2><p>We drop staffing firms and other agencies when we can spot them.</p></div></div>
-<div class="cap" data-capitulo><div class="txt"><h2>What’s left is your list</h2><p>One row per company, a new issue every week. The companies in this example are invented.</p></div></div>
+<div class="cap primero" data-capitulo><div class="txt"><h1>Know which companies just started hiring</h1><p class="lead">A weekly list of US companies that just posted a job your agency could do.${total ? '' : ' We are counting the first issues now.'}</p><div class="pick"><p>What does your agency sell?</p><div class="chips">${chips(cards)}</div></div></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>A company posts a job</h2><p>It needs the work your agency does.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>We read the boards</h2><p>Greenhouse, Lever and Ashby, US roles only.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>Your competitors stay out</h2><p>We drop the staffing firms and agencies we can spot.</p></div></div>
+<div class="cap" data-capitulo><div class="txt"><h2>What’s left is your list</h2><p>A new issue every week. These companies are invented.</p></div></div>
 </section>`;
 }
 
@@ -168,17 +168,17 @@ export function homePage(ctx, { cards, source }) {
     description: 'Weekly lists for US B2B agencies of companies that just posted a job opening in the thing the agency does. No personal contacts, three buyers per list.',
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebSite', name: brand(ctx), url: siteUrl(ctx) },
     body: `${journey(cards, total)}
-<section class="band sheet" id="example"><div class="head"><h2>Read one issue</h2><p>Open any row. The companies are invented; the notes are what our software writes from facts like these.</p></div>
+<section class="band sheet" id="example"><div class="head"><h2>Read one issue</h2><p>Open any row. The companies are invented.</p></div>
 <div class="cols" aria-hidden="true"><span>Company</span><span>Opening</span><span>Where</span><span>Posted</span><span>Score</span></div>
-${example().map((s, i) => exampleRow(s, i === 0)).join('')}
-<p class="small">Example issue, customer support list. A full issue has up to ${any.maxItems} companies, each with a link to its posting, and a CSV file.</p></section>
+${[0, 1, 2, 6].map((n, i) => exampleRow(example()[n], i === 0)).join('')}
+<p class="small">A full issue has up to ${any.maxItems} companies, with links and a CSV file.</p></section>
 <section class="band lists" id="lists"><div class="head"><h2>Five lists. Pick yours.</h2><p>${total ? `${total} rows across the current issues.` : 'The first issues are being measured now.'}</p></div>
 <ul>${cards.map(({ niche: n, companies }) => `<li><a href="/n/${esc(n.id)}"><b>${esc(upper(copyFor(n).noun))}</b><span>For ${esc(n.buyer)}</span><i>${companies ? `${plural(companies, 'company', 'companies')} in the latest issue` : 'Still counting, no issue yet'}</i></a></li>`).join('')}</ul></section>
-<section class="band terms" id="price"><div class="cost"><h2>${money(any.priceUsd)}</h2><p>a month for one list${total ? '' : ', once it goes on sale'}. Cancel anytime, and get your first payment back on request within 14 days.</p></div>
-<div class="seats"><svg viewBox="0 0 330 150" aria-hidden="true">${Array.from({ length: any.seats }, (_, i) => { const y = [26, 0, 48][i % 3], x = i * 115; return `<rect x="${x}" y="${y}" width="100" height="${150 - y}"/>${Array.from({ length: Math.floor((140 - y) / 12) }, (_, k) => `<rect class="hueco" x="${x + 4}" y="${y + 10 + k * 12}" width="92" height="4"/>`).join('')}`; }).join('')}</svg><h3>${any.seats === 3 ? 'Three' : any.seats} buyers per list, then it closes</h3><p>We only sell a list while it averages at least ${any.minWeekly} companies a week.</p></div>
-<div class="nope"><h3>No names, emails or phone numbers of people</h3><p>We tell you the job title to look for at each company. You find the person with the tools you already use.</p></div></section>
-<section class="band try" id="free"><div><h2>Try one list free</h2><p>${total ? 'Up to 10 companies now, then 3 a week.' : 'Join now and get up to 10 companies from the first issue, then 3 a week.'}</p></div>
-<form class="signup pickform" method="post" action="/subscribe"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="niche">List</label><select id="niche" name="niche">${cards.map(({ niche: n }) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></div><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>${total ? 'Send the sample' : 'Join the waitlist'}</button><p class="small">We send a link to confirm first. After that, one email a week. Every one has an unsubscribe link.</p></form></section>`,
+<section class="band terms" id="price"><div class="cost"><h2>${money(any.priceUsd)}</h2><p>a month for one list${total ? '' : ', once it goes on sale'}. Cancel anytime. First payment back on request within 14 days.</p></div>
+<div class="seats"><svg viewBox="0 0 330 150" aria-hidden="true">${Array.from({ length: any.seats }, (_, i) => { const y = [26, 0, 48][i % 3], x = i * 115; return `<rect x="${x}" y="${y}" width="100" height="${150 - y}"/>${Array.from({ length: Math.floor((140 - y) / 12) }, (_, k) => `<rect class="hueco" x="${x + 4}" y="${y + 10 + k * 12}" width="92" height="4"/>`).join('')}`; }).join('')}</svg><h3>${any.seats === 3 ? 'Three' : any.seats} buyers per list, then it closes</h3><p>Sold only while it averages ${any.minWeekly} companies a week.</p></div>
+<div class="nope"><h3>No names, emails or phone numbers of people</h3><p>We tell you which job title to look for.</p></div></section>
+<section class="band try" id="free"><div><h2>Try one list free</h2><p>${total ? 'Up to 10 companies now, then 3 a week.' : 'Up to 10 companies from the first issue, then 3 a week.'}</p></div>
+<form class="signup pickform" method="post" action="/subscribe"><input type="hidden" name="source" value="${esc(source)}"><div class="field"><label for="niche">List</label><select id="niche" name="niche">${cards.map(({ niche: n }) => `<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></div><div class="field"><label for="email">Work email</label><input id="email" type="email" name="email" autocomplete="email" required maxlength="254"></div><button>${total ? 'Send the sample' : 'Join the waitlist'}</button><p class="small">We send a link to confirm. Then one email a week, unsubscribe anytime.</p></form></section>`,
   });
 }
 
