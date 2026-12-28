@@ -2,7 +2,13 @@
 # Prepara un servidor Ubuntu nuevo. Se pega en el panel del alojamiento al crearlo, como «user data»:
 #   #!/bin/bash
 #   curl -fsSL https://raw.githubusercontent.com/mateopirela/money/main/despliegue/servidor.sh | bash
+# Con DOMINIO en el entorno, además publica los cinco sin preguntar nada.
 set -euxo pipefail
+mkdir -p /run/money-espera
+exec > >(tee -a /run/money-espera/estado.txt) 2>&1
+# Mientras no haya web, el puerto 80 enseña esta instalación: es la única forma de verla sin SSH. No contiene claves.
+systemctl is-active -q money-espera || [ -f /etc/money/publicado ] || systemd-run --unit=money-espera python3 -m http.server 80 --directory /run/money-espera || true
+trap 'echo "FALLO en la línea $LINENO"' ERR
 export DEBIAN_FRONTEND=noninteractive
 if ! swapon --show | grep -q .; then
   fallocate -l 4G /swap && chmod 600 /swap && mkswap /swap && swapon /swap && echo '/swap none swap sw 0 0' >> /etc/fstab
@@ -34,3 +40,4 @@ WantedBy=timers.target
 U
 systemctl daemon-reload && systemctl enable --now money-actualizar.timer
 touch /root/servidor-listo
+if [ -n "${DOMINIO:-}" ]; then publicar primera "$DOMINIO"; fi

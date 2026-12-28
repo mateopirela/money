@@ -16,11 +16,17 @@ Un servidor AWS Lightsail de 2 GB corre los cinco, con Docker, certificados auto
    ```
    curl -fsSL https://raw.githubusercontent.com/mateopirela/money/main/despliegue/aws.sh | bash
    ```
-   Crea el servidor, su IP fija y las copias. Al acabar enseña la IP.
+   Crea el servidor, su IP fija y las copias, y publica los cinco solos, sin claves, en una dirección provisional: `visibility.1-2-3-4.sslip.io`, con la IP real. El progreso se ve en `http://IP/estado.txt` hasta que abren las webs. Con `SOLO_VER=1` delante de `bash` enseña el precio y no crea nada.
 2. En el DNS del dominio, dos registros `A` con esa IP: `@` y `*`. En Cloudflare, con la nube en gris («DNS only»).
 3. En [Lightsail](https://lightsail.aws.amazon.com), abrir «money», pulsar **Connect using SSH** y escribir `publicar`. Pregunta el dominio y las claves; todo menos el dominio se puede dejar para después.
 
 `publicar` se puede repetir cuando llegue una clave nueva. Lo que falta queda apagado y el resto funciona. `publicar estado` dice qué abre.
+
+## Que lo haga el agente
+
+`aws.sh` funciona igual desde una sesión de Claude Code en la nube: instalar `awscli` con pip y usar una clave de AWS guardada como secreto de red del entorno, que el proxy añade a cada petición. En la sesión, `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` llevan valores ficticios. Desde ahí no hay SSH: se comprueba por las webs y por `estado.txt`. Las claves de Stripe, Resend, Claude y treg se escriben en el servidor con `publicar`, nunca en los datos de arranque, que AWS guarda en claro.
+
+Para este script basta un usuario IAM con `lightsail:*`; no necesita ser administrador.
 
 ## Qué hace solo
 
@@ -44,5 +50,7 @@ Las claves se guardan en `/etc/money` del servidor, solo legibles por root. Nunc
 ## Comprobado y sin comprobar
 
 Comprobado el 28-12-2026 en Docker, sin claves: se construyen las cinco imágenes, abren las cinco webs, Chromium dibuja con su sandbox y la memoria en uso ronda los 700 MB con el pico de dibujo. `node --test despliegue/test/*.test.mjs` prueba Stripe, Resend y el correo con dobles.
+
+También: `publicar primera` sin preguntas con una dirección provisional, y `aws.sh` con un `aws` de mentira.
 
 Sin comprobar: `aws.sh` y `servidor.sh` en una cuenta real, los certificados públicos, y Stripe, Resend y treg con claves reales.
